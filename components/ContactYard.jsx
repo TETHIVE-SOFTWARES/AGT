@@ -4,19 +4,37 @@ import { useEffect, useRef, useState } from "react";
 import Media from "@/components/Media";
 import PageHero from "@/components/PageHero";
 import { initGsap } from "@/lib/anim";
-import { enquiryWhatsAppUrl, submitEnquiry } from "@/lib/api";
-import { cementBrands, tmtBrands, tmtSizesMm } from "@/data/catalog";
-import { getProducts } from "@/lib/api";
+import { enquiryWhatsAppUrl, getEnquiryMaterials, submitEnquiry } from "@/lib/api";
+import {
+  tmtBarDetailLabel,
+  tmtBarOptions,
+  tmtBrands,
+  tmtRingBrands,
+  tmtRingDetailLabel,
+  tmtRingOptions,
+} from "@/data/catalog";
 import { areas, company } from "@/lib/data";
 
-const STAGES = ["Foundation", "Slab", "Plaster", "Finishing", "Not sure"];
 const REPLIES = ["Call", "WhatsApp"];
 
 const LINE =
   "min-h-12 w-full border-b border-bone/35 bg-transparent px-0 py-3.5 text-[17px] font-medium text-bone outline-none transition-colors placeholder:text-bone-500 focus:border-steel";
 
 const SELECT =
-  "mt-1.5 w-full border border-bone/15 bg-ink-800 px-3 py-2.5 text-sm text-bone outline-none focus:border-steel";
+  "mt-1.5 w-full border border-bone/25 bg-ink-800 px-3 py-3 text-[16px] font-medium text-bone outline-none focus:border-steel";
+
+const READOUT = `${SELECT} text-bone-400`;
+
+function FieldLabel({ children }) {
+  return (
+    <span className="font-mono text-[13px] font-semibold uppercase tracking-[0.12em] text-bone-300">{children}</span>
+  );
+}
+
+function dash(value, unit = "") {
+  if (value == null || value === "") return "—";
+  return unit ? `${value} ${unit}` : String(value);
+}
 
 const PILL = "btn btn-ghost cursor-pointer !px-4 !py-2.5 text-[13px] tracking-[0.1em]";
 const PILL_ON = "!border-steel !bg-steel !text-white";
@@ -162,15 +180,14 @@ function validPhone(value) {
   return /^[6-9]\d{9}$/.test(local);
 }
 
-function validate(form, materials, stage) {
+function validate(form, selectedIds) {
   const errors = {};
   if (!form.name.trim()) errors.name = "Add your name.";
   if (!validPhone(form.phone)) errors.phone = "Enter a 10-digit mobile number.";
   if (form.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
     errors.email = "That email does not look right.";
   }
-  if (!materials.length) errors.materials = "Choose at least one material.";
-  if (!stage) errors.stage = "Tell us the stage.";
+  if (!selectedIds.length) errors.materials = "Choose at least one material.";
   if (!form.preferred) errors.preferred = "Choose how we should reply.";
   return errors;
 }
@@ -178,25 +195,48 @@ function validate(form, materials, stage) {
 export default function ContactYard() {
   const root = useRef(null);
   const [form, setForm] = useState(emptyForm);
-  const [materials, setMaterials] = useState([]);
-  const [materialOptions, setMaterialOptions] = useState([]);
-  const [cementBrand, setCementBrand] = useState(cementBrands[0]);
+  const [catalogue, setCatalogue] = useState([]);
+  const [selectedIds, setSelectedIds] = useState([]);
+  const [fieldValues, setFieldValues] = useState({});
+  const [packValues, setPackValues] = useState({});
   const [tmtBrand, setTmtBrand] = useState(tmtBrands[0]);
-  const [tmtSize, setTmtSize] = useState(tmtSizesMm[0]);
-  const [ringBrand, setRingBrand] = useState(tmtBrands[0]);
-  const [ringSize, setRingSize] = useState(tmtSizesMm[0]);
-  const [stage, setStage] = useState("");
+  const [tmtSize, setTmtSize] = useState(Object.keys(tmtBarOptions[tmtBrands[0]] || {})[0] || "8");
+  const [tmtQty, setTmtQty] = useState("");
+  const [ringBrand, setRingBrand] = useState(tmtRingBrands[0]);
+  const [ringDia, setRingDia] = useState("8");
+  const [ringSize, setRingSize] = useState(Object.keys(tmtRingOptions[tmtRingBrands[0]]?.["8"] || {})[0] || "");
+  const [ringQty, setRingQty] = useState("");
+  const [materialQtys, setMaterialQtys] = useState({});
   const [errors, setErrors] = useState({});
   const [sending, setSending] = useState("");
   const [sent, setSent] = useState(null);
   const [toast, setToast] = useState("");
 
-  const wantsCement = materials.includes("Cement");
-  const wantsTmt = materials.includes("TMT Bars");
-  const wantsRings = materials.includes("TMT Rings");
+  const selectedMaterials = catalogue.filter((item) => selectedIds.includes(item.id));
+  const wantsTmt = selectedMaterials.some((item) => item.kind === "tmt-bars");
+  const wantsRings = selectedMaterials.some((item) => item.kind === "tmt-rings");
+
+  const tmtSizes = Object.keys(tmtBarOptions[tmtBrand] || {});
+  const tmtRow = tmtBarOptions[tmtBrand]?.[tmtSize] || null;
+  const ringDias = Object.keys(tmtRingOptions[ringBrand] || {});
+  const ringSizes = Object.keys(tmtRingOptions[ringBrand]?.[ringDia] || {});
+  const ringRow = tmtRingOptions[ringBrand]?.[ringDia]?.[ringSize] || null;
 
   useEffect(() => {
-    getProducts().then((list) => setMaterialOptions(list.map((product) => product.title)));
+    const next = Object.keys(tmtBarOptions[tmtBrand] || {});
+    if (!next.includes(tmtSize)) setTmtSize(next[0] || "");
+  }, [tmtBrand, tmtSize]);
+
+  useEffect(() => {
+    const nextDias = Object.keys(tmtRingOptions[ringBrand] || {});
+    const nextDia = nextDias.includes(ringDia) ? ringDia : nextDias[0] || "8";
+    if (nextDia !== ringDia) setRingDia(nextDia);
+    const nextSizes = Object.keys(tmtRingOptions[ringBrand]?.[nextDia] || {});
+    if (!nextSizes.includes(ringSize)) setRingSize(nextSizes[0] || "");
+  }, [ringBrand, ringDia, ringSize]);
+
+  useEffect(() => {
+    getEnquiryMaterials().then(setCatalogue);
   }, []);
 
   useEffect(() => {
@@ -247,32 +287,139 @@ export default function ContactYard() {
     setErrors((current) => ({ ...current, [key]: undefined }));
   };
 
-  const toggleMaterial = (title) => {
-    setMaterials((current) =>
-      current.includes(title) ? current.filter((item) => item !== title) : [...current, title]
-    );
+  const toggleMaterial = (material) => {
+    const id = material.id;
+    setSelectedIds((current) => {
+      if (current.includes(id)) {
+        setMaterialQtys((qtys) => {
+          const next = { ...qtys };
+          delete next[id];
+          return next;
+        });
+        setFieldValues((values) => {
+          const next = { ...values };
+          delete next[id];
+          return next;
+        });
+        setPackValues((values) => {
+          const next = { ...values };
+          delete next[id];
+          return next;
+        });
+        return current.filter((item) => item !== id);
+      }
+      const defaults = {};
+      const defaultPacks = {};
+      for (const field of material.selects || []) {
+        defaults[field.id] = field.options[0] || "";
+        if (field.packs) {
+          const packs = field.packs[defaults[field.id]] || [];
+          defaultPacks[field.id] = packs[0] || "";
+        }
+      }
+      if (Object.keys(defaults).length) {
+        setFieldValues((values) => ({ ...values, [id]: defaults }));
+      }
+      if (Object.keys(defaultPacks).length) {
+        setPackValues((values) => ({ ...values, [id]: defaultPacks }));
+      }
+      return [...current, id];
+    });
     setErrors((current) => ({ ...current, materials: undefined }));
   };
 
+  const setMaterialQty = (id) => (event) => {
+    setMaterialQtys((current) => ({ ...current, [id]: event.target.value }));
+  };
+
+  const setFieldValue = (materialId, fieldId, value, packs) => {
+    setFieldValues((current) => ({
+      ...current,
+      [materialId]: { ...(current[materialId] || {}), [fieldId]: value },
+    }));
+    if (packs) {
+      const nextPacks = packs[value] || [];
+      setPackValues((current) => ({
+        ...current,
+        [materialId]: { ...(current[materialId] || {}), [fieldId]: nextPacks[0] || "" },
+      }));
+    }
+  };
+
+  const setPackValue = (materialId, fieldId, value) => {
+    setPackValues((current) => ({
+      ...current,
+      [materialId]: { ...(current[materialId] || {}), [fieldId]: value },
+    }));
+  };
+
+  const qtyNote = (material) => {
+    if (material.kind === "tmt-bars") return tmtQty.trim();
+    if (material.kind === "tmt-rings") return ringQty.trim();
+    if (!material.quantity) return "";
+    return (materialQtys[material.id] || "").trim();
+  };
+
+  const withQty = (base, material) => {
+    const qty = qtyNote(material);
+    return qty ? `${base} · qty ${qty}` : base;
+  };
+
+  const labelMaterial = (material) => {
+    if (material.kind === "tmt-bars") {
+      const detail = tmtBarDetailLabel(tmtSize, tmtRow);
+      return withQty(`${material.title} (${tmtBrand} · ${detail})`, material);
+    }
+    if (material.kind === "tmt-rings") {
+      const detail = tmtRingDetailLabel(ringSize, ringRow);
+      return withQty(`${material.title} (${ringBrand} · ${ringDia} mm · ${detail})`, material);
+    }
+    const parts = [];
+    for (const field of material.selects || []) {
+      const chosen = fieldValues[material.id]?.[field.id];
+      if (chosen) parts.push(chosen);
+      if (field.packs) {
+        const pack = packValues[material.id]?.[field.id];
+        if (pack) parts.push(pack);
+      }
+    }
+    const detail = parts.length ? ` (${parts.join(" · ")})` : "";
+    return withQty(`${material.title}${detail}`, material);
+  };
+
   const payload = () => {
-    const labeled = materials.map((title) => {
-      if (title === "Cement") return `Cement (${cementBrand})`;
-      if (title === "TMT Bars") return `TMT Bars (${tmtBrand} · ${tmtSize} mm)`;
-      if (title === "TMT Rings") return `TMT Rings (${ringBrand} · ${ringSize} mm)`;
-      return title;
-    });
+    const labeled = selectedMaterials.map(labelMaterial);
+    const qtysPayload = Object.fromEntries(
+      selectedMaterials
+        .map((material) => [material.title, qtyNote(material)])
+        .filter(([, qty]) => qty)
+    );
+    const details = Object.fromEntries(
+      selectedMaterials.map((material) => [
+        material.title,
+        {
+          kind: material.kind,
+          fields: fieldValues[material.id] || undefined,
+          packs: packValues[material.id] || undefined,
+          qty: qtyNote(material) || undefined,
+        },
+      ])
+    );
     return {
       name: form.name.trim(),
       phone: form.phone.trim(),
       email: form.email.trim(),
       products: labeled,
       service: labeled.join(", "),
-      cementBrand: wantsCement ? cementBrand : undefined,
       tmtBrand: wantsTmt ? tmtBrand : undefined,
-      tmtSize: wantsTmt ? `${tmtSize} mm` : undefined,
+      tmtSize: wantsTmt ? tmtBarDetailLabel(tmtSize, tmtRow) : undefined,
+      tmtQty: wantsTmt && tmtQty.trim() ? tmtQty.trim() : undefined,
       ringBrand: wantsRings ? ringBrand : undefined,
-      ringSize: wantsRings ? `${ringSize} mm` : undefined,
-      stage,
+      ringDia: wantsRings ? `${ringDia} mm` : undefined,
+      ringSize: wantsRings ? tmtRingDetailLabel(ringSize, ringRow) : undefined,
+      ringQty: wantsRings && ringQty.trim() ? ringQty.trim() : undefined,
+      materialDetails: details,
+      materialQtys: Object.keys(qtysPayload).length ? qtysPayload : undefined,
       town: form.town.trim(),
       message: form.notes.trim(),
       preferred: form.preferred,
@@ -281,7 +428,7 @@ export default function ContactYard() {
 
   const submit = async (event) => {
     event.preventDefault();
-    const next = validate(form, materials, stage);
+    const next = validate(form, selectedIds);
     setErrors(next);
     if (Object.keys(next).length) return;
     const body = payload();
@@ -292,7 +439,7 @@ export default function ContactYard() {
   };
 
   const sendWhatsApp = () => {
-    const next = validate(form, materials, stage);
+    const next = validate(form, selectedIds);
     setErrors(next);
     if (Object.keys(next).length) return;
     const body = payload();
@@ -322,7 +469,7 @@ export default function ContactYard() {
         eyebrow="08 — Contact · We reply the same day"
         title="One call."
         accent="The full bill of materials."
-        intro="Retail counter and wholesale loading, Erachakulam, Nagercoil. Tell us the stage you're at and we'll send an itemised quote."
+        intro="Retail counter and wholesale loading, Erachakulam, Nagercoil. Tell us what you need and we'll send an itemised quote."
         crumb="Contact"
         actions={
           <>
@@ -470,7 +617,7 @@ export default function ContactYard() {
               What do you need?
             </h2>
             <p className="mt-5 max-w-[60ch] text-[17px] leading-relaxed text-bone-600">
-              Tell us the stage and the materials. The yard sends an itemised quote the same day.
+              Tell us the materials. The yard sends an itemised quote the same day.
             </p>
             <div className="mt-10 border border-bone/10 bg-ink">
             {sent ? (
@@ -479,7 +626,6 @@ export default function ContactYard() {
                 <h2 className="display max-w-[14ch] text-4xl text-bone md:text-6xl">We&apos;ll call you back today.</h2>
                 <p className="mt-6 max-w-[60ch] text-[17px] leading-relaxed text-bone-600">
                   {sent.products.join(", ")}
-                  {sent.stage ? ` · ${sent.stage}` : ""}
                   {sent.town ? ` · ${sent.town}` : ""}
                   {sent.preferred ? ` · reply by ${sent.preferred}` : ""}
                 </p>
@@ -489,8 +635,12 @@ export default function ContactYard() {
                   onClick={() => {
                     setSent(null);
                     setForm(emptyForm);
-                    setMaterials([]);
-                    setStage("");
+                    setSelectedIds([]);
+                    setFieldValues({});
+                    setPackValues({});
+                    setMaterialQtys({});
+                    setTmtQty("");
+                    setRingQty("");
                     setErrors({});
                   }}
                 >
@@ -524,49 +674,96 @@ export default function ContactYard() {
                 <div className="mt-8">
                   <p className="eyebrow mb-4">Materials</p>
                   <div className="flex flex-wrap gap-2" role="group" aria-label="Materials">
-                    {materialOptions.map((title, index) => {
-                      const on = materials.includes(title);
+                    {catalogue.map((material, index) => {
+                      const on = selectedIds.includes(material.id);
                       return (
                         <button
-                          key={title}
+                          key={material.id}
                           id={index === 0 ? "product-chip-0" : undefined}
                           type="button"
                           aria-pressed={on}
-                          onClick={() => toggleMaterial(title)}
+                          onClick={() => toggleMaterial(material)}
                           className={`${PILL} ${on ? PILL_ON : ""}`}
                         >
-                          {title}
+                          {material.title}
                         </button>
                       );
                     })}
                   </div>
                   {errors.materials ? <p role="alert" className="mt-3 font-mono text-[13px] text-sand">{errors.materials}</p> : null}
 
-                  {wantsCement ? (
-                    <label className="mt-5 block max-w-md">
-                      <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-bone-500">
-                        Cement brand
-                      </span>
-                      <select
-                        value={cementBrand}
-                        onChange={(e) => setCementBrand(e.target.value)}
-                        className={SELECT}
-                      >
-                        {cementBrands.map((brand) => (
-                          <option key={brand} value={brand}>
-                            {brand}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                  ) : null}
+                  {selectedMaterials
+                    .filter((material) => material.kind === "fields")
+                    .map((material) => {
+                      const hasSelects = (material.selects || []).length > 0;
+                      if (!hasSelects && !material.quantity) return null;
+                      return (
+                        <div key={material.id} className="mt-5 grid max-w-2xl gap-3 sm:grid-cols-2">
+                          {(material.selects || []).map((field) => {
+                            const chosen = fieldValues[material.id]?.[field.id] || field.options[0] || "";
+                            const packs = field.packs?.[chosen] || [];
+                            return (
+                              <div key={field.id} className="contents">
+                                <label className={`block ${field.packs ? "sm:col-span-2" : ""}`}>
+                                  <FieldLabel>
+                                    {material.title} — {field.label}
+                                  </FieldLabel>
+                                  <select
+                                    value={chosen}
+                                    onChange={(e) =>
+                                      setFieldValue(material.id, field.id, e.target.value, field.packs)
+                                    }
+                                    className={SELECT}
+                                  >
+                                    {field.options.map((option) => (
+                                      <option key={option} value={option}>
+                                        {option}
+                                      </option>
+                                    ))}
+                                  </select>
+                                </label>
+                                {field.packs ? (
+                                  <label className="block sm:col-span-2">
+                                    <FieldLabel>{material.title} — pack size</FieldLabel>
+                                    <select
+                                      value={packValues[material.id]?.[field.id] || packs[0] || ""}
+                                      onChange={(e) => setPackValue(material.id, field.id, e.target.value)}
+                                      className={SELECT}
+                                    >
+                                      {packs.map((pack) => (
+                                        <option key={pack} value={pack}>
+                                          {pack}
+                                        </option>
+                                      ))}
+                                    </select>
+                                  </label>
+                                ) : null}
+                              </div>
+                            );
+                          })}
+                          {material.quantity ? (
+                            <label className="block">
+                              <FieldLabel>{material.title} — quantity</FieldLabel>
+                              <input
+                                type="number"
+                                min="0"
+                                step="any"
+                                inputMode="decimal"
+                                value={materialQtys[material.id] || ""}
+                                onChange={setMaterialQty(material.id)}
+                                placeholder="0"
+                                className={SELECT}
+                              />
+                            </label>
+                          ) : null}
+                        </div>
+                      );
+                    })}
 
                   {wantsTmt ? (
-                    <div className="mt-5 grid max-w-xl gap-3 sm:grid-cols-2">
-                      <label className="block">
-                        <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-bone-500">
-                          TMT bar brand
-                        </span>
+                    <div className="mt-5 grid max-w-2xl gap-3 sm:grid-cols-2">
+                      <label className="block sm:col-span-2">
+                        <FieldLabel>TMT bar brand</FieldLabel>
                         <select
                           value={tmtBrand}
                           onChange={(e) => setTmtBrand(e.target.value)}
@@ -580,34 +777,57 @@ export default function ContactYard() {
                         </select>
                       </label>
                       <label className="block">
-                        <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-bone-500">Size</span>
+                        <FieldLabel>Size</FieldLabel>
                         <select
                           value={tmtSize}
                           onChange={(e) => setTmtSize(e.target.value)}
                           className={SELECT}
                         >
-                          {tmtSizesMm.map((mm) => (
+                          {tmtSizes.map((mm) => (
                             <option key={mm} value={mm}>
                               {mm} mm
                             </option>
                           ))}
                         </select>
                       </label>
+                      <div className="block">
+                        <FieldLabel>Pieces per bundle</FieldLabel>
+                        <div className={READOUT}>{dash(tmtRow?.pcs)}</div>
+                      </div>
+                      <div className="block">
+                        <FieldLabel>Normal bundle weight</FieldLabel>
+                        <div className={READOUT}>{dash(tmtRow?.bundle, "kg")}</div>
+                      </div>
+                      <div className="block">
+                        <FieldLabel>Weight in 1 pc</FieldLabel>
+                        <div className={READOUT}>{dash(tmtRow?.weight, "kg")}</div>
+                      </div>
+                      <label className="block">
+                        <FieldLabel>Quantity (rods)</FieldLabel>
+                        <input
+                          type="number"
+                          min="0"
+                          step="1"
+                          inputMode="numeric"
+                          value={tmtQty}
+                          onChange={(e) => setTmtQty(e.target.value)}
+                          placeholder="0"
+                          className={SELECT}
+                        />
+                      </label>
                     </div>
                   ) : null}
 
                   {wantsRings ? (
-                    <div className="mt-5 grid max-w-xl gap-3 sm:grid-cols-2">
+                    <div className="mt-5 grid max-w-2xl gap-3 sm:grid-cols-2">
                       <label className="block">
-                        <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-bone-500">
-                          TMT ring brand
-                        </span>
+                        <FieldLabel>TMT ring brand</FieldLabel>
                         <select
                           value={ringBrand}
                           onChange={(e) => setRingBrand(e.target.value)}
                           className={SELECT}
                         >
-                          {tmtBrands.map((brand) => (
+                          {tmtRingBrands.map((brand) => (
                             <option key={brand} value={brand}>
                               {brand}
                             </option>
@@ -615,50 +835,61 @@ export default function ContactYard() {
                         </select>
                       </label>
                       <label className="block">
-                        <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-bone-500">Size</span>
+                        <FieldLabel>Bar (mm)</FieldLabel>
+                        <select
+                          value={ringDia}
+                          onChange={(e) => setRingDia(e.target.value)}
+                          className={SELECT}
+                        >
+                          {ringDias.map((d) => (
+                            <option key={d} value={d}>
+                              {d} mm
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                      <label className="block">
+                        <FieldLabel>Size</FieldLabel>
                         <select
                           value={ringSize}
                           onChange={(e) => setRingSize(e.target.value)}
                           className={SELECT}
                         >
-                          {tmtSizesMm.map((mm) => (
-                            <option key={mm} value={mm}>
-                              {mm} mm
+                          {ringSizes.map((s) => (
+                            <option key={s} value={s}>
+                              {s}
                             </option>
                           ))}
                         </select>
                       </label>
+                      <div className="block">
+                        <FieldLabel>Weight in 1 pc</FieldLabel>
+                        <div className={READOUT}>{dash(ringRow?.weight, "kg")}</div>
+                      </div>
+                      <label className="block">
+                        <FieldLabel>Quantity</FieldLabel>
+                        <input
+                          type="number"
+                          min="0"
+                          step="1"
+                          inputMode="numeric"
+                          value={ringQty}
+                          onChange={(e) => setRingQty(e.target.value)}
+                          placeholder="0"
+                          className={SELECT}
+                        />
+                      </label>
                     </div>
                   ) : null}
+
                 </div>
 
-                <div className="mt-8">
-                  <p className="eyebrow mb-4">Build stage</p>
-                  <div className="flex flex-wrap gap-2" role="group" aria-label="Build stage">
-                    {STAGES.map((item) => (
-                      <button
-                        key={item}
-                        type="button"
-                        aria-pressed={stage === item}
-                        onClick={() => {
-                          setStage(item);
-                          setErrors((current) => ({ ...current, stage: undefined }));
-                        }}
-                        className={`${PILL} ${stage === item ? PILL_ON : ""}`}
-                      >
-                        {item}
-                      </button>
-                    ))}
-                  </div>
-                  {errors.stage ? <p role="alert" className="mt-3 font-mono text-[13px] text-sand">{errors.stage}</p> : null}
-                </div>
-
-                <label className="mt-6 block">
-                  <span className="sr-only">Quantity and notes</span>
+                <label className="mt-8 block">
+                  <span className="sr-only">Notes</span>
                   <textarea
                     className={`${LINE} min-h-12 resize-none leading-normal`}
                     rows={1}
-                    placeholder="Quantity, site, when you need it"
+                    placeholder="Anything else we should know"
                     value={form.notes}
                     onChange={set("notes")}
                   />

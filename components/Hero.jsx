@@ -98,11 +98,12 @@ export default function Hero({ ready }) {
 
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         const show = (progress) => {
-          const p = Math.min(1, Math.max(0, progress));
+          const p = Math.min(0.9999, Math.max(0, progress));
           const current = Math.min(n - 1, Math.floor(p * n));
           const local = Math.min(1, Math.max(0, (p - current / n) * n));
-          // Same slow pull-in as the inner-page heroes: each photo starts wide and settles as you scroll.
-          const zoom = 1.18 - local * 0.13;
+          // Hold the natural frame for a beat, then ease the zoom in.
+          const zoomT = Math.max(0, (local - 0.22) / 0.78);
+          const zoom = 1 + zoomT * 0.15;
 
           for (let s = 0; s < n; s++) {
             const on = s === current;
@@ -113,7 +114,7 @@ export default function Hero({ ready }) {
               rotateX: 0,
               opacity: on ? 1 : 0,
             });
-            gsap.set(`.hero-img-${s}`, { autoAlpha: on ? 1 : 0, scale: on ? zoom : 1.18 });
+            gsap.set(`.hero-img-${s}`, { autoAlpha: on ? 1 : 0, scale: on ? zoom : 1 });
           }
         };
 
@@ -122,9 +123,9 @@ export default function Hero({ ready }) {
         const trigger = ScrollTrigger.create({
           trigger: root.current,
           start: "top top",
-          end: `+=${n * 85}%`,
+          end: `+=${n * 160}%`,
           pin: true,
-          scrub: 0.6,
+          scrub: 0.85,
           anticipatePin: 1,
           onRefresh: (self) => show(self.progress),
           onUpdate: (self) => show(self.progress),
@@ -142,10 +143,10 @@ export default function Hero({ ready }) {
   return (
     <section id="top" ref={root} className="relative h-screen w-full overflow-hidden bg-ink">
       {/* ---------- Background stack, on a drifting camera ---------- */}
-      <div ref={cam} className="absolute inset-[-4%] will-change-transform">
+      <div ref={cam} className="absolute inset-0 will-change-transform">
         <div className="hero-handheld absolute inset-0 will-change-transform">
           {heroSlides.map((s, i) => (
-            <div key={s.img} className={`hero-img-${i} absolute inset-[-6%] origin-center will-change-transform`}>
+            <div key={s.img} className={`hero-img-${i} absolute inset-0 origin-center will-change-transform`}>
               <Image
                 src={s.img}
                 alt=""
@@ -184,20 +185,22 @@ export default function Hero({ ready }) {
               data-slide={i}
               className={i === 0 ? "relative" : "absolute inset-x-0 bottom-0"}
             >
-              <p className="h-fade eyebrow mb-5 md:mb-7">{s.kicker}</p>
+              <p className="h-fade mb-5 font-mono text-[13px] font-bold uppercase tracking-[0.2em] text-white drop-shadow-[0_1px_8px_rgba(0,0,0,0.55)] md:mb-7 md:text-[15px] md:tracking-[0.22em]">
+                {s.kicker}
+              </p>
 
               <h1 className="display text-bone">
                 <span className="h-line block text-[clamp(2.15rem,10vw,3.25rem)] leading-[1.05] md:text-[6.1vw]">
-                  <span className="sweep block">{s.line1}</span>
+                  <span className="sweep block drop-shadow-[0_2px_12px_rgba(0,0,0,0.45)]">{s.line1}</span>
                 </span>
                 <span className="h-line block text-[clamp(2.15rem,10vw,3.25rem)] leading-[1.05] md:text-[6.1vw]">
-                  <span className="sweep block text-steel-400">
+                  <span className="sweep block text-steel-400 drop-shadow-[0_2px_12px_rgba(0,0,0,0.4)]">
                     {s.line2}
                   </span>
                 </span>
               </h1>
 
-              <p className="h-fade mt-6 max-w-[46ch] text-[17px] leading-relaxed text-bone-600 md:mt-8 md:text-base">
+              <p className="h-fade mt-6 max-w-[48ch] text-[18px] font-semibold leading-relaxed text-white drop-shadow-[0_1px_10px_rgba(0,0,0,0.55)] md:mt-8 md:text-[20px] md:leading-[1.55]">
                 {s.sub}
               </p>
             </div>
@@ -209,7 +212,7 @@ export default function Hero({ ready }) {
           <a href="/products" className="btn btn-solid w-full justify-center sm:w-auto">
             View the catalogue
           </a>
-          <a href="/contact#enquiry" className="btn btn-ghost w-full justify-center sm:w-auto">
+          <a href="/contact#enquiry" className="btn btn-solid w-full justify-center sm:w-auto">
             Get a quote
           </a>
         </div>

@@ -1,33 +1,84 @@
 /**
- * Rate card for /products.
- * Fill `price` (and optional `mrp`) to show amounts. Leave null to show “Call for today’s rate”.
- * discountPct is derived when both mrp and price are set.
+ * Catalogue helpers for /products rates and the contact enquiry form.
+ * Weight charts from the yard sheets. Rates filled later — omit for now.
  */
 
-export const tmtSizesMm = ["8", "10", "12", "16", "20", "25", "32"];
-
-export const tmtBrands = ["Tata Tiscon", "Agni", "Tirumala"];
-
 export const cementBrands = [
-  "UltraTech",
-  "UltraTech Super",
-  "Dalmia",
+  "Ultratech PPC",
+  "Ultratech Super",
+  "Ultratech OPC",
+  "Dalmia PPC",
   "Dalmia DSP",
-  "Ramco",
+  "Dalmia Weather 365",
+  "Ramco PPC",
   "Ramco Crete",
+  "Ramco Plaster",
 ];
 
-/** @type {Record<string, { mrp: number | null, price: number | null, unit: string }>} */
-export const cementRates = {
-  UltraTech: { mrp: null, price: null, unit: "per bag" },
-  "UltraTech Super": { mrp: null, price: null, unit: "per bag" },
-  Dalmia: { mrp: null, price: null, unit: "per bag" },
-  "Dalmia DSP": { mrp: null, price: null, unit: "per bag" },
-  Ramco: { mrp: null, price: null, unit: "per bag" },
-  "Ramco Crete": { mrp: null, price: null, unit: "per bag" },
+/** Contact enquiry only — no catalogue image yet. */
+export const tileFlexVariants = [
+  "TileFlex VT Grey",
+  "TileFlex VT White",
+  "TileFlex NT Grey",
+  "TileFlex NT White",
+];
+
+/**
+ * Bitu Pro enquiry cascade — pick a line, then pack size.
+ * Contact form only when the Bitu Pro chip is selected.
+ */
+export const bituProLines = {
+  "Weather Pro": ["1L", "5L", "20L"],
+  "Seal & Dry SBR": ["1L", "5L"],
+  "Seal & Dry 5 plus": ["1L", "5L"],
 };
 
-/** brand → size mm → { mrp, price } ; unit is always per kg */
+export const bituProLineNames = Object.keys(bituProLines);
+
+/** Seal & Dry Hi-Flex enquiry pack sizes. */
+export const hiFlexPacks = ["12Kg", "24kg"];
+
+/** @type {Record<string, { mrp: number | null, price: number | null, unit: string }>} */
+export const cementRates = Object.fromEntries(
+  cementBrands.map((brand) => [brand, { mrp: null, price: null, unit: "per bag" }])
+);
+
+/**
+ * TMT Bars — AGNI / TATA from the weight list.
+ * pcs = pieces per bundle, bundle = normal bundle weight (kg), weight = kg per rod.
+ */
+export const tmtBarOptions = {
+  "TATA TMT": {
+    "8": { pcs: 12, bundle: 56.88, weight: 4.74 },
+    "10": { pcs: 8, bundle: 59.23, weight: 7.4 },
+    "12": { pcs: 6, bundle: 63.94, weight: 10.66 },
+    "16": { pcs: 3, bundle: 56.88, weight: 18.96 },
+    "20": { pcs: 2, bundle: 59.28, weight: 29.64 },
+    "25": { pcs: 1, bundle: 46.2, weight: 46.2 },
+  },
+  "AGNI TMT": {
+    "8": { pcs: 10, bundle: 46.1, weight: 4.61 },
+    "10": { pcs: 7, bundle: 50.4, weight: 7.2 },
+    "12": { pcs: 5, bundle: 52.5, weight: 10.5 },
+    "16": { pcs: 3, bundle: 56, weight: 18.66 },
+    "20": { pcs: 2, bundle: 59, weight: 29.5 },
+    "25": { pcs: 1, bundle: 46, weight: 46 },
+  },
+  "TIRUMALA TMT": {
+    "8": { pcs: null, bundle: null, weight: null },
+    "10": { pcs: null, bundle: null, weight: null },
+    "12": { pcs: null, bundle: null, weight: null },
+    "16": { pcs: null, bundle: null, weight: null },
+    "20": { pcs: null, bundle: null, weight: null },
+    "25": { pcs: null, bundle: null, weight: null },
+  },
+};
+
+export const tmtBrands = Object.keys(tmtBarOptions);
+
+export const tmtSizesMm = ["8", "10", "12", "16", "20", "25"];
+
+/** brand → size mm → { mrp, price } — rates later */
 export const tmtRates = Object.fromEntries(
   tmtBrands.map((brand) => [
     brand,
@@ -38,7 +89,63 @@ export const tmtRates = Object.fromEntries(
 export const tmtUnit = "per kg";
 
 /**
- * Flat rates for catalogue items that are not cement/TMT option matrices.
+ * TMT Rings — AGNI / TATA share the yard ring weight list (kg per piece).
+ * brand → bar mm → size label → weight
+ */
+const ringWeights = {
+  "8": {
+    "10 x 10": 0.394,
+    "10 x 3": 0.288,
+    "10 x 4": 0.304,
+    "10 x 7": 0.36,
+    "12 x 7": 0.37,
+    "15 x 4": 0.348,
+    "15 x 7": 0.46,
+    "7 x 3": 0.234,
+    "7 x 4": 0.172,
+    "7 x 7": 0.264,
+    "13 x 7": 0.43,
+    "13 x 4": 0.392,
+  },
+  "6": {
+    "4 x 4": 0.084,
+    "7 x 4": 0.128,
+    "7 x 3": 0.126,
+    "3 x 3": 0.08,
+    "10 x 3": 0.146,
+  },
+};
+
+function ringBrandMap() {
+  return {
+    "8": Object.fromEntries(
+      Object.entries(ringWeights["8"]).map(([size, weight]) => [size, { weight }])
+    ),
+    "6": Object.fromEntries(
+      Object.entries(ringWeights["6"]).map(([size, weight]) => [size, { weight }])
+    ),
+  };
+}
+
+export const tmtRingOptions = {
+  TATA: ringBrandMap(),
+  AGNI: ringBrandMap(),
+};
+
+export const tmtRingBrands = Object.keys(tmtRingOptions);
+
+export function tmtBarDetailLabel(sizeMm, row) {
+  if (!row || row.weight == null) return `${sizeMm} mm`;
+  return `${sizeMm} mm (${row.pcs} pcs/bundle · ${row.bundle} kg bundle · ${row.weight} kg/rod)`;
+}
+
+export function tmtRingDetailLabel(size, row) {
+  if (!row || row.weight == null) return size;
+  return `${size} (${row.weight} kg)`;
+}
+
+/**
+ * Flat rates for catalogue items.
  * Keys match `products[].title` from lib/data.js.
  */
 export const productRates = {
@@ -46,10 +153,11 @@ export const productRates = {
   "TMT Bars": { mrp: null, price: null, unit: "per kg" },
   "TMT Rings": { mrp: null, price: null, unit: "per piece" },
   "Binding Wire": { mrp: null, price: null, unit: "per kg" },
+  Jalli: { mrp: null, price: null, unit: "per unit" },
   "M-Sand": { mrp: null, price: null, unit: "per unit" },
   "P-Sand": { mrp: null, price: null, unit: "per unit" },
   Bricks: { mrp: null, price: null, unit: "per 1000" },
-  "Cement Blocks": { mrp: null, price: null, unit: "per piece" },
+  "Cement Bricks / Solid Blocks": { mrp: null, price: null, unit: "per piece" },
   Paints: { mrp: null, price: null, unit: "per litre" },
   Waterproofing: { mrp: null, price: null, unit: "per kg" },
   Doors: { mrp: null, price: null, unit: "per piece" },

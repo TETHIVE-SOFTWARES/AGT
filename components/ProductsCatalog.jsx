@@ -15,7 +15,8 @@ const groups = [
 
 function groupOf(title) {
   if (["Cement", "TMT Bars", "TMT Rings", "Binding Wire"].includes(title)) return "steel";
-  if (["M-Sand", "P-Sand", "Bricks", "Cement Blocks"].includes(title)) return "masonry";
+  if (["Jalli", "M-Sand", "P-Sand", "Bricks", "Cement Bricks / Solid Blocks"].includes(title))
+    return "masonry";
   if (
     [
       "Paints",
@@ -54,7 +55,9 @@ function PriceBlock({ mrp, price, unit }) {
           </span>
         ) : null}
       </div>
-      {unit ? <p className="mt-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-bone-500">{unit}</p> : null}
+      {unit ? (
+        <p className="mt-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-bone-500">{unit}</p>
+      ) : null}
     </div>
   );
 }
@@ -76,7 +79,9 @@ function CatalogCard({ product }) {
 
       <div className="flex flex-1 flex-col p-5 md:p-6">
         <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-bone-500">{product.n}</p>
-        <h2 className="mt-2 font-display text-[22px] leading-tight text-bone md:text-[24px]">{product.title}</h2>
+        <h2 className="mt-2 font-display text-[22px] leading-tight text-bone md:text-[24px]">
+          {product.title}
+        </h2>
         {product.brands ? (
           <p className="mt-2 line-clamp-2 text-[13px] leading-relaxed text-bone-500">{product.brands}</p>
         ) : null}

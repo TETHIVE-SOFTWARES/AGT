@@ -136,7 +136,7 @@ export default function About() {
 
         {/* ---------- Image + stats ---------- */}
         <div className="mt-20 grid gap-10 md:mt-28 lg:grid-cols-12 lg:gap-14">
-          <div className="ab-img graded-wrap relative aspect-[4/5] overflow-hidden lg:col-span-5">
+          <div className="ab-img graded-wrap relative aspect-[4/5] overflow-hidden lg:col-span-5 lg:aspect-auto lg:min-h-full lg:self-stretch">
             <Media
               src="/img/about-1.webp"
               alt="Reinforcement steel being tied on site"
