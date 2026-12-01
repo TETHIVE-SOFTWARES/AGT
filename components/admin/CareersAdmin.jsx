@@ -63,11 +63,11 @@ export default function CareersAdmin() {
               <div className="on-dark relative h-20 w-14 shrink-0 overflow-hidden border border-bone/15 bg-ink">
                 <Cover src={pictureOf(job)} alt="" sizes="56px" fit="contain" className="absolute inset-0" />
               </div>
-              <div className="min-w-0">
+            <div className="min-w-0">
                 <p className="font-mono text-[12px] uppercase tracking-[0.16em] text-bone-600">
                   {job.isOpen ? "Open" : "Closed"}
-                </p>
-                <p className="truncate font-display text-lg uppercase tracking-wide text-bone">{job.title}</p>
+              </p>
+              <p className="truncate font-display text-lg uppercase tracking-wide text-bone">{job.title}</p>
               </div>
             </div>
             <div className="flex flex-wrap gap-3">
@@ -88,7 +88,7 @@ export default function CareersAdmin() {
           onConfirm={onDelete}
           onCancel={() => setPending(null)}
         />
-      ) : null}
+        ) : null}
     </div>
   );
 }

@@ -47,7 +47,7 @@ export default function AdminLogin() {
             type={show ? "text" : "password"}
             autoComplete="current-password"
             required
-            className="w-full border-b border-bone/35 bg-transparent py-3.5 pr-10 text-[17px] font-medium text-bone outline-none focus:border-steel"
+            className="admin-password w-full border-b border-bone/35 bg-transparent py-3.5 pr-10 text-[17px] font-medium text-bone outline-none focus:border-steel"
           />
           <button
             type="button"

@@ -196,6 +196,12 @@ input::placeholder, textarea::placeholder {
 .btn-line { border-color: rgb(var(--c-bone) / 0.4); }
 .btn-line:hover { border-color: var(--steel); }
 
+/* Hide Edge/IE native password reveal so only our eye toggle shows. */
+.admin-password::-ms-reveal,
+.admin-password::-ms-clear {
+  display: none;
+}
+
 @media (max-width: 639px) {
   .btn {
     padding: 14px 18px;

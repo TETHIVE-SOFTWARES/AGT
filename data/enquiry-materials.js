@@ -56,23 +56,23 @@ export const seedEnquiryMaterials = [
   mat(9, "enq-blocks", "Cement Bricks / Solid Blocks"),
   mat(10, "enq-paints", "Paints"),
   mat(11, "enq-waterproofing", "Waterproofing"),
-  mat(12, "enq-hardware", "Hardware"),
-  mat(13, "enq-bitu-pro", "Bitu Pro", {
+  mat(12, "enq-bitu-pro", "Bitu Pro", {
     selects: [
       select("line", "Bitu Pro line", bituOptions, { ...bituProLines }),
     ],
   }),
-  mat(14, "enq-wp-compound", "Waterproofing Compound"),
-  mat(15, "enq-weather-pro", "Weather Pro"),
-  mat(16, "enq-seal-dry", "Seal & Dry"),
-  mat(17, "enq-hiflex", "Seal & Dry Hi-Flex", {
+  mat(13, "enq-wp-compound", "Waterproofing Compound"),
+  mat(14, "enq-weather-pro", "Weather Pro"),
+  mat(15, "enq-seal-dry", "Seal & Dry"),
+  mat(16, "enq-hiflex", "Seal & Dry Hi-Flex", {
     selects: [select("pack", "Hi-Flex pack size", [...hiFlexPacks])],
   }),
-  mat(18, "enq-tilefixo", "Tilefixo"),
-  mat(19, "enq-tile-flex", "Tile Flex", {
+  mat(17, "enq-tilefixo", "Tilefixo"),
+  mat(18, "enq-tile-flex", "Tile Flex", {
     selects: [select("variant", "Tile Flex variant", [...tileFlexVariants])],
   }),
-  mat(20, "enq-doors", "Doors"),
-  mat(21, "enq-windows", "Windows"),
-  mat(22, "enq-gates", "Gates"),
+  mat(19, "enq-doors", "Doors"),
+  mat(20, "enq-windows", "Windows"),
+  mat(21, "enq-gates", "Gates"),
+  mat(22, "enq-hardware", "Hardware"),
 ];

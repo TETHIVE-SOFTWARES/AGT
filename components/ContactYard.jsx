@@ -215,6 +215,7 @@ export default function ContactYard() {
   const selectedMaterials = catalogue.filter((item) => selectedIds.includes(item.id));
   const wantsTmt = selectedMaterials.some((item) => item.kind === "tmt-bars");
   const wantsRings = selectedMaterials.some((item) => item.kind === "tmt-rings");
+  const tmtShowsBundle = tmtBrand !== "TIRUMALA TMT";
 
   const tmtSizes = Object.keys(tmtBarOptions[tmtBrand] || {});
   const tmtRow = tmtBarOptions[tmtBrand]?.[tmtSize] || null;
@@ -790,14 +791,18 @@ export default function ContactYard() {
                           ))}
                         </select>
                       </label>
-                      <div className="block">
-                        <FieldLabel>Pieces per bundle</FieldLabel>
-                        <div className={READOUT}>{dash(tmtRow?.pcs)}</div>
-                      </div>
-                      <div className="block">
-                        <FieldLabel>Normal bundle weight</FieldLabel>
-                        <div className={READOUT}>{dash(tmtRow?.bundle, "kg")}</div>
-                      </div>
+                      {tmtShowsBundle ? (
+                        <>
+                          <div className="block">
+                            <FieldLabel>Pieces per bundle</FieldLabel>
+                            <div className={READOUT}>{dash(tmtRow?.pcs)}</div>
+                          </div>
+                          <div className="block">
+                            <FieldLabel>Normal bundle weight</FieldLabel>
+                            <div className={READOUT}>{dash(tmtRow?.bundle, "kg")}</div>
+                          </div>
+                        </>
+                      ) : null}
                       <div className="block">
                         <FieldLabel>Weight in 1 pc</FieldLabel>
                         <div className={READOUT}>{dash(tmtRow?.weight, "kg")}</div>

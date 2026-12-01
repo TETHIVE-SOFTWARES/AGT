@@ -57,28 +57,34 @@ export default function EnquiryMaterialsAdmin() {
         </p>
       ) : null}
 
-      <ul className="border-t border-bone/10">
+      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {items.map((material) => (
           <li
             key={material.id}
-            className="flex flex-col gap-4 border-b border-bone/10 py-5 sm:flex-row sm:items-center sm:justify-between"
+            className="flex flex-col border border-bone/10 bg-ink-800 p-5 md:p-6"
           >
-            <div className="min-w-0">
-              <p className="font-mono text-[12px] uppercase tracking-[0.16em] text-bone-600">
-                {String(material.order).padStart(2, "0")}
-                {material.managed ? " · Added here" : ""}
-                {" · "}
-                {kindLabel(material.kind)}
-                {material.quantity ? " · Qty" : ""}
-                {material.selects?.length ? ` · ${material.selects.length} dropdown${material.selects.length === 1 ? "" : "s"}` : ""}
-              </p>
-              <p className="truncate font-display text-lg uppercase tracking-wide text-bone">{material.title}</p>
-            </div>
-            <div className="flex flex-wrap gap-3">
-              <Link href={`/admin/enquiry/${material.id}`} className="btn btn-ghost !px-5 !py-3">
+            <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-bone-600">
+              {String(material.order).padStart(2, "0")}
+              {material.managed ? " · Added here" : ""}
+              {" · "}
+              {kindLabel(material.kind)}
+              {material.quantity ? " · Qty" : ""}
+              {material.selects?.length
+                ? ` · ${material.selects.length} dropdown${material.selects.length === 1 ? "" : "s"}`
+                : ""}
+            </p>
+            <p className="mt-3 font-display text-xl uppercase leading-tight tracking-wide text-bone">
+              {material.title}
+            </p>
+            <div className="mt-auto flex flex-wrap gap-2 pt-6">
+              <Link href={`/admin/enquiry/${material.id}`} className="btn btn-solid !px-4 !py-2.5">
                 Edit
               </Link>
-              <button type="button" onClick={() => setPending(material)} className="btn btn-ghost !px-5 !py-3">
+              <button
+                type="button"
+                onClick={() => setPending(material)}
+                className="btn btn-solid !px-4 !py-2.5"
+              >
                 Delete
               </button>
             </div>

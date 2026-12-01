@@ -65,12 +65,10 @@ export const tmtBarOptions = {
     "25": { pcs: 1, bundle: 46, weight: 46 },
   },
   "TIRUMALA TMT": {
-    "8": { pcs: null, bundle: null, weight: null },
-    "10": { pcs: null, bundle: null, weight: null },
-    "12": { pcs: null, bundle: null, weight: null },
-    "16": { pcs: null, bundle: null, weight: null },
-    "20": { pcs: null, bundle: null, weight: null },
-    "25": { pcs: null, bundle: null, weight: null },
+    "8": { weight: 4.62 },
+    "10": { weight: 7.14 },
+    "12": { weight: 10.38 },
+    "16": { weight: 18.54 },
   },
 };
 
@@ -136,6 +134,7 @@ export const tmtRingBrands = Object.keys(tmtRingOptions);
 
 export function tmtBarDetailLabel(sizeMm, row) {
   if (!row || row.weight == null) return `${sizeMm} mm`;
+  if (row.pcs == null || row.bundle == null) return `${sizeMm} mm (${row.weight} kg/rod)`;
   return `${sizeMm} mm (${row.pcs} pcs/bundle · ${row.bundle} kg bundle · ${row.weight} kg/rod)`;
 }
 
