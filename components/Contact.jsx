@@ -283,6 +283,7 @@ export default function Contact({ lead = true, withMap = false }) {
                       ["Facebook", company.social.facebook],
                       ["Instagram", company.social.instagram],
                       ["WhatsApp", company.social.whatsapp],
+                      ["YouTube", company.social.youtube],
                     ].map(([label, href]) => (
                       <a
                         key={label}

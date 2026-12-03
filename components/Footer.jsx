@@ -35,6 +35,7 @@ export default function Footer() {
                 ["Facebook", company.social.facebook],
                 ["Instagram", company.social.instagram],
                 ["WhatsApp", company.social.whatsapp],
+                ["YouTube", company.social.youtube],
               ].map(([label, href]) => (
                 <a
                   key={label}
