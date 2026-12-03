@@ -1,10 +1,10 @@
 import PageHero from "@/components/PageHero";
 import AdminNav from "@/components/admin/AdminNav";
-import ProductForm from "@/components/admin/ProductForm";
+import CatalogueItemForm from "@/components/admin/CatalogueItemForm";
 
 export const metadata = {
-  title: "Add product — Ambika Global Traders",
-  description: "Add a product to the public catalogue.",
+  title: "Add item — Ambika Global Traders",
+  description: "Add an item with its photo and contact enquiry details.",
 };
 
 export default function NewProductPage() {
@@ -14,14 +14,14 @@ export default function NewProductPage() {
         image="/img/openings-hero.webp"
         eyebrow="03 — Products"
         title="Add"
-        accent="product."
-        intro="A product saved here shows on the homepage strip and the products page in this browser."
+        accent="item."
+        intro="One item, one place — the photo goes to the catalogue, the dropdowns to the contact form."
         crumb="Add"
         parent={{ href: "/admin/products", label: "Products" }}
       />
       <div className="mx-auto max-w-[1680px] px-5 pb-16 pt-12 md:px-10 md:pb-24 md:pt-16">
         <AdminNav current="/admin/products" />
-        <ProductForm />
+        <CatalogueItemForm />
       </div>
     </main>
   );

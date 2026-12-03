@@ -1,6 +1,6 @@
 /**
  * Seed for contact enquiry materials.
- * Editable from /admin/enquiry — stored in this browser until a backend exists.
+ * Editable from /admin/products — stored in this browser until a backend exists.
  *
  * Schema:
  * {

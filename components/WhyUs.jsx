@@ -93,13 +93,13 @@ export default function WhyUs() {
           <div className="lg:col-span-7">
             <p className="eyebrow mb-6">How it benefits you</p>
             <h2 className="display text-[9.4vw] leading-[1.05] text-bone md:text-[3.9vw]">
-              Three reasons
+              Four reasons
               <br />
               <span className="text-steel-400">contractors stay.</span>
             </h2>
           </div>
           <p className="max-w-[44ch] self-end text-[17px] leading-relaxed text-bone-600 lg:col-span-5">
-            A building material supplier is only worth the trust placed in it. These are the three
+            A building material supplier is only worth the trust placed in it. These are the four
             promises we are measured against on every single load that leaves the yard.
           </p>
         </div>
@@ -107,8 +107,8 @@ export default function WhyUs() {
 
       {/* Stacked panels */}
       {whyPanels.map((p, i) => (
-        <div key={p.n} className="why-panel w-full md:sticky md:top-0 md:h-screen">
-          <div className="why-inner relative grid h-auto w-full grid-rows-[minmax(220px,42vh)_auto] overflow-hidden bg-ink md:h-full md:origin-center md:grid-cols-2 md:grid-rows-1">
+        <div key={p.n} className="why-panel w-full md:sticky md:top-[7.5vh] md:h-[85vh]">
+          <div className="why-inner relative grid h-auto w-full grid-rows-[minmax(200px,36vh)_auto] overflow-hidden bg-ink md:h-full md:origin-center md:grid-cols-2 md:grid-rows-1">
             {/* ---------- Text, on its own surface ---------- */}
             <div
               className={`relative z-10 order-2 flex items-center px-5 py-8 md:px-12 md:py-10 lg:px-16 ${
@@ -146,18 +146,24 @@ export default function WhyUs() {
               </div>
             </div>
 
-            {/* ---------- Image, uncovered and at full strength ---------- */}
-            <div className={`relative order-1 overflow-hidden ${i % 2 === 1 ? "md:order-1" : "md:order-2"}`}>
-              <Media
-                src={p.img}
-                alt={p.title}
-                sizes="(max-width: 768px) 100vw, 50vw"
-                scrim={false}
-                className="why-media absolute inset-0"
-              />
+            {/* ---------- Image, slightly inset so it reads smaller ---------- */}
+            <div
+              className={`relative order-1 overflow-hidden md:p-6 lg:p-8 ${
+                i % 2 === 1 ? "md:order-1" : "md:order-2"
+              }`}
+            >
+              <div className="relative h-full min-h-[200px] overflow-hidden md:min-h-0">
+                <Media
+                  src={p.img}
+                  alt={p.title}
+                  sizes="(max-width: 768px) 100vw, 45vw"
+                  scrim={false}
+                  className="why-media absolute inset-0"
+                />
 
-              <div className="rays" />
-              <div className="flare flare-streak" style={{ top: "34%", left: "-10%" }} />
+                <div className="rays" />
+                <div className="flare flare-streak" style={{ top: "34%", left: "-10%" }} />
+              </div>
             </div>
           </div>
         </div>

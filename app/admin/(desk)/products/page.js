@@ -1,9 +1,9 @@
 import PageHero from "@/components/PageHero";
-import ProductsAdmin from "@/components/admin/ProductsAdmin";
+import ProductsEnquiryAdmin from "@/components/admin/ProductsEnquiryAdmin";
 
 export const metadata = {
-  title: "Products desk — Ambika Global Traders",
-  description: "Add and edit the products shown on the catalogue.",
+  title: "Products & enquiry — Admin",
+  description: "Add and edit catalogue products and contact enquiry materials.",
 };
 
 export default function AdminProductsPage() {
@@ -12,13 +12,13 @@ export default function AdminProductsPage() {
       <PageHero
         image="/img/openings-hero.webp"
         eyebrow="03 — Products"
-        title="The"
-        accent="catalogue."
-        intro="Add a product with its photo, or edit one already on the public pages."
+        title="Products &"
+        accent="enquiry."
+        intro="Add a product with its photo, or edit the materials, dropdowns and quantity fields on the contact enquiry form."
         crumb="Products"
         parent={{ href: "/admin", label: "Desk" }}
       />
-      <ProductsAdmin />
+      <ProductsEnquiryAdmin />
     </main>
   );
 }

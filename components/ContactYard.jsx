@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Media from "@/components/Media";
 import PageHero from "@/components/PageHero";
 import { initGsap } from "@/lib/anim";
-import { enquiryWhatsAppUrl, getEnquiryMaterials, submitEnquiry } from "@/lib/api";
+import { enquiryWhatsAppUrl, getCatalogueItems, submitEnquiry } from "@/lib/api";
 import {
   tmtBarDetailLabel,
   tmtBarOptions,
@@ -237,7 +237,7 @@ export default function ContactYard() {
   }, [ringBrand, ringDia, ringSize]);
 
   useEffect(() => {
-    getEnquiryMaterials().then(setCatalogue);
+    getCatalogueItems().then(setCatalogue);
   }, []);
 
   useEffect(() => {
