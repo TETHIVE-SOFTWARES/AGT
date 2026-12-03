@@ -114,7 +114,7 @@ export default function Milestones() {
                   sizes="(max-width: 1024px) 100vw, 33vw"
                   className="ms-media absolute inset-0"
                 />
-                <span className="pointer-events-none absolute left-5 top-5 z-30 bg-ink/90 px-3 py-1.5 font-mono text-[12px] tracking-[0.2em] text-steel-300">
+                <span className="pointer-events-none absolute left-5 top-5 z-30 bg-ink/90 px-3 py-1.5 font-mono text-[14px] tracking-[0.2em] text-steel-300">
                   {m.date}
                 </span>
               </div>

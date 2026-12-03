@@ -27,6 +27,8 @@ function groupOf(title) {
       "Seal & Dry",
       "Seal & Dry Hi-Flex",
       "Tilefixo",
+      "Tile Grout",
+      "Epoxy Grout",
     ].includes(title)
   ) {
     return "coatings";
@@ -45,18 +47,18 @@ function PriceBlock({ mrp, price, unit }) {
   return (
     <div className="mt-3">
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <p className="font-display text-2xl leading-none text-bone md:text-[28px]">{shown}</p>
+        <p className="font-display text-2xl leading-none text-bone md:text-[29px]">{shown}</p>
         {was && off ? (
-          <p className="font-mono text-[13px] text-bone-400 line-through">{was}</p>
+          <p className="font-mono text-[14px] text-bone-400 line-through">{was}</p>
         ) : null}
         {off ? (
-          <span className="font-mono text-[12px] font-semibold uppercase tracking-[0.08em] text-steel">
+          <span className="font-mono text-[14px] font-semibold uppercase tracking-[0.08em] text-steel">
             {off}% off
           </span>
         ) : null}
       </div>
       {unit ? (
-        <p className="mt-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-bone-500">{unit}</p>
+        <p className="mt-1.5 font-mono text-[13px] uppercase tracking-[0.14em] text-bone-500">{unit}</p>
       ) : null}
     </div>
   );
@@ -78,18 +80,18 @@ function CatalogCard({ product }) {
       </div>
 
       <div className="flex flex-1 flex-col p-5 md:p-6">
-        <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-bone-500">{product.n}</p>
-        <h2 className="mt-2 font-display text-[22px] leading-tight text-bone md:text-[24px]">
+        <p className="font-mono text-[13px] uppercase tracking-[0.18em] text-bone-500">{product.n}</p>
+        <h2 className="mt-2 font-display text-[23px] leading-tight text-bone md:text-[25px]">
           {product.title}
         </h2>
         {product.brands ? (
-          <p className="mt-2 line-clamp-2 text-[13px] leading-relaxed text-bone-500">{product.brands}</p>
+          <p className="mt-2 line-clamp-2 text-[14px] leading-relaxed text-bone-500">{product.brands}</p>
         ) : null}
 
         <PriceBlock mrp={rate.mrp} price={rate.price} unit={rate.unit} />
 
         <div className="mt-auto pt-5">
-          <a href="/contact#enquiry" className="btn btn-solid !px-5 !py-2.5 text-[12px]">
+          <a href="/contact#enquiry" className="btn btn-solid !px-5 !py-2.5 text-[14px]">
             Get a quote
           </a>
         </div>
@@ -115,13 +117,13 @@ export default function ProductsCatalog() {
     <section className="bg-ink-800 pb-24 pt-10 md:pb-32 md:pt-14">
       <div className="mx-auto max-w-[1680px] px-5 md:px-10">
         <div className="border-b border-bone/10 pb-8">
-          <p className="eyebrow mb-3">Rate list</p>
+          <p className="eyebrow mb-3">Our range</p>
           <h2 className="display max-w-[18ch] text-[7vw] leading-[1.05] text-bone md:text-[2.4vw]">
-            Price and discount.
+            What we stock.
           </h2>
           <p className="mt-4 max-w-[52ch] text-sm leading-relaxed text-bone-600">
-            Browse what we stock, pick the brand or size where it applies, and check the rate.
-            Confirm with a call or mail before you load — rates move with the market.
+            Browse the full range — cement, steel, sand, masonry, paints and waterproofing —
+            and send an enquiry when you are ready to load.
           </p>
         </div>
 
@@ -133,7 +135,7 @@ export default function ProductsCatalog() {
                 key={g.id}
                 type="button"
                 onClick={() => setGroup(g.id)}
-                className={`shrink-0 border px-5 py-2.5 font-mono text-[13px] font-semibold uppercase tracking-[0.12em] transition-colors md:text-[14px] ${
+                className={`shrink-0 border px-5 py-2.5 font-mono text-[14px] font-semibold uppercase tracking-[0.12em] transition-colors md:text-[15px] ${
                   on
                     ? "border-bone bg-bone text-ink"
                     : "border-bone/15 bg-ink text-bone-600 hover:border-bone/35 hover:text-bone"

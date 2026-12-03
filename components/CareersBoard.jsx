@@ -41,7 +41,7 @@ export default function CareersBoard() {
             ))}
           </div>
         ) : (
-          <p className="max-w-[46ch] text-center text-[17px] leading-relaxed text-bone-600">
+          <p className="max-w-[46ch] text-center text-[18px] leading-relaxed text-bone-600">
               No roles are open right now. The yard will post the next one here.
             </p>
         )}

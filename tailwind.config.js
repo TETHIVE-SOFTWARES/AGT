@@ -38,9 +38,9 @@ module.exports = {
       },
       letterSpacing: { tightest: "-0.045em", mega: "-0.055em" },
       fontSize: {
-        xs: ["13px", { lineHeight: "1.45" }],
-        sm: ["15px", { lineHeight: "1.6" }],
-        base: ["17px", { lineHeight: "1.65" }],
+        xs: ["14px", { lineHeight: "1.45" }],
+        sm: ["16px", { lineHeight: "1.6" }],
+        base: ["18px", { lineHeight: "1.65" }],
       },
       screens: { xs: "480px" },
     },

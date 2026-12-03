@@ -71,8 +71,18 @@ export const seedEnquiryMaterials = [
   mat(18, "enq-tile-flex", "Tile Flex", {
     selects: [select("variant", "Tile Flex variant", [...tileFlexVariants])],
   }),
-  mat(19, "enq-doors", "Doors"),
-  mat(20, "enq-windows", "Windows"),
-  mat(21, "enq-gates", "Gates"),
-  mat(22, "enq-hardware", "Hardware"),
+  mat(19, "enq-tile-grout", "Tile Grout", {
+    selects: [
+      select("color", "Color", ["White", "Brown", "Ivory", "Grey", "Blue", "Terracotta"]),
+    ],
+  }),
+  mat(20, "enq-epoxy-grout", "Epoxy Grout", {
+    selects: [
+      select("color", "Color", ["White", "Blue", "Brown", "Grey", "Gold"]),
+    ],
+  }),
+  mat(21, "enq-doors", "Doors"),
+  mat(22, "enq-windows", "Windows"),
+  mat(23, "enq-gates", "Gates"),
+  mat(24, "enq-hardware", "Hardware"),
 ];

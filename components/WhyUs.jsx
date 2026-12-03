@@ -98,7 +98,7 @@ export default function WhyUs() {
               <span className="text-steel-400">contractors stay.</span>
             </h2>
           </div>
-          <p className="max-w-[44ch] self-end text-[17px] leading-relaxed text-bone-600 lg:col-span-5">
+          <p className="max-w-[44ch] self-end text-[18px] leading-relaxed text-bone-600 lg:col-span-5">
             A building material supplier is only worth the trust placed in it. These are the four
             promises we are measured against on every single load that leaves the yard.
           </p>
@@ -126,7 +126,7 @@ export default function WhyUs() {
                 <h3 className="why-rise display -mt-[0.22em] text-[clamp(1.85rem,8vw,2.6rem)] leading-[1.05] text-bone md:text-[min(3.4vw,6.4vh)]">
                   {p.title}
                 </h3>
-                <p className="why-rise mt-5 text-[17px] leading-relaxed text-bone-600 md:mt-7 md:text-[16px]">
+                <p className="why-rise mt-5 text-[18px] leading-relaxed text-bone-600 md:mt-7 md:text-[17px]">
                   {p.desc}
                 </p>
 
@@ -137,7 +137,7 @@ export default function WhyUs() {
                       className="flex items-center gap-4 border-b border-bone/10 py-3.5"
                     >
                       <span className="h-1.5 w-1.5 rotate-45 bg-steel" />
-                      <span className="min-w-0 font-mono text-[13px] uppercase leading-snug tracking-[0.06em] text-bone sm:tracking-[0.18em]">
+                      <span className="min-w-0 font-mono text-[14px] uppercase leading-snug tracking-[0.06em] text-bone sm:tracking-[0.18em]">
                         {pt}
                       </span>
                     </li>

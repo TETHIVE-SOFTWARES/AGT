@@ -14,7 +14,7 @@ export default function AdminHome() {
         eyebrow="Desk"
         title="The yard"
         accent="desk."
-        intro="Events, posters and products edited here show on the public pages in this browser. Nothing is sent to a server yet."
+        intro="Events, posters, products and enquiry details edited here show on the public pages in this browser. Nothing is sent to a server yet."
         crumb="Desk"
       />
       <section className="mx-auto max-w-[1680px] px-5 pb-16 pt-16 md:px-10 md:pb-24 md:pt-20">

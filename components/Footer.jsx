@@ -19,7 +19,7 @@ export default function Footer() {
                 <p className="font-display text-xl leading-tight tracking-wide text-bone">
                   AMBIKA GLOBAL
                 </p>
-                <p className="font-mono text-[12px] tracking-[0.12em] text-bone-500 sm:tracking-[0.28em]">
+                <p className="font-mono text-[14px] tracking-[0.12em] text-bone-500 sm:tracking-[0.28em]">
                   TRADERS · EST. {company.since}
                 </p>
               </div>
@@ -42,7 +42,7 @@ export default function Footer() {
                   href={href}
                   target="_blank"
                   rel="noreferrer"
-                  className="btn btn-ghost !px-5 !py-2.5 text-[12px] tracking-[0.16em]"
+                  className="btn btn-ghost !px-5 !py-2.5 text-[14px] tracking-[0.16em]"
                 >
                   {label}
                 </a>
@@ -106,7 +106,7 @@ export default function Footer() {
 
       {/* ---------- Legal bar ---------- */}
       <div className="hair-t">
-        <div className="mx-auto flex max-w-[1680px] flex-col gap-3 px-5 py-6 pb-24 font-mono text-[12px] uppercase tracking-[0.08em] text-bone-500 md:flex-row md:items-center md:justify-between md:px-10 md:pb-6 md:tracking-[0.16em]">
+        <div className="mx-auto flex max-w-[1680px] flex-col gap-3 px-5 py-6 pb-24 font-mono text-[14px] uppercase tracking-[0.08em] text-bone-500 md:flex-row md:items-center md:justify-between md:px-10 md:pb-6 md:tracking-[0.16em]">
           <span>
             © {new Date().getFullYear()} {company.name}. All rights reserved.
           </span>

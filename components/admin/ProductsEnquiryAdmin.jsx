@@ -53,7 +53,7 @@ export default function ProductsEnquiryAdmin() {
       </div>
 
       {notice ? (
-        <p className={`mb-6 font-mono text-[12px] uppercase tracking-[0.14em] ${noticeBad ? "text-sand" : "text-steel"}`}>
+        <p className={`mb-6 font-mono text-[14px] uppercase tracking-[0.14em] ${noticeBad ? "text-sand" : "text-steel"}`}>
           {notice}
         </p>
       ) : null}
@@ -71,11 +71,11 @@ export default function ProductsEnquiryAdmin() {
                 </div>
               ) : (
                 <div className="flex h-16 w-20 shrink-0 items-center justify-center border border-dashed border-bone/25 bg-ink">
-                  <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-bone-600">No photo</span>
+                  <span className="font-mono text-[12px] uppercase tracking-[0.12em] text-bone-600">No photo</span>
                 </div>
               )}
               <div className="min-w-0">
-                <p className="font-mono text-[12px] uppercase tracking-[0.16em] text-bone-600">
+                <p className="font-mono text-[14px] uppercase tracking-[0.16em] text-bone-600">
                   {String(item.order).padStart(2, "0")}
                   {item.managed ? " · Added here" : ""}
                   {" · "}

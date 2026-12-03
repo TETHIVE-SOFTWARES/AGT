@@ -6,7 +6,7 @@ import { jobs as seedJobs } from "@/data/careers";
 import { company } from "@/lib/data";
 
 const FIELD =
-  "w-full rounded-[8px] border border-bone/45 bg-ink px-4 py-4 text-[17px] font-medium text-bone outline-none transition-colors placeholder:text-bone-500 focus:border-steel focus:ring-2 focus:ring-steel";
+  "w-full rounded-[8px] border border-bone/45 bg-ink px-4 py-4 text-[18px] font-medium text-bone outline-none transition-colors placeholder:text-bone-500 focus:border-steel focus:ring-2 focus:ring-steel";
 
 const EMPTY = {
   name: "",
@@ -120,7 +120,7 @@ export default function ApplicationForm({ jobs: jobsProp, role }) {
                 <br />
                 <span className="text-steel-400">your application.</span>
               </h2>
-              <p className="mt-5 max-w-[46ch] text-[17px] leading-relaxed text-bone-600">
+              <p className="mt-5 max-w-[46ch] text-[18px] leading-relaxed text-bone-600">
                 The yard will be in touch about the {form.position} role.
               </p>
               <button
@@ -158,7 +158,7 @@ export default function ApplicationForm({ jobs: jobsProp, role }) {
                   <Field label="Gender">
                     <div className="flex flex-wrap gap-x-6 gap-y-3 py-3">
                       {["Male", "Female", "Prefer Not To Say"].map((option) => (
-                        <label key={option} className="flex cursor-pointer items-center gap-3 text-[17px] font-medium text-bone">
+                        <label key={option} className="flex cursor-pointer items-center gap-3 text-[18px] font-medium text-bone">
                           <span className="relative h-7 w-7 shrink-0">
                             <input
                               type="radio"
@@ -203,7 +203,7 @@ export default function ApplicationForm({ jobs: jobsProp, role }) {
                   </Field>
                   <Field label="Upload your CV" error={errors.resume} required wide>
                     <span className="mt-1 flex flex-wrap items-center gap-4">
-                      <span className="btn btn-ghost cursor-pointer !px-5 !py-2.5 text-[13px]">Choose file</span>
+                      <span className="btn btn-ghost cursor-pointer !px-5 !py-2.5 text-[14px]">Choose file</span>
                       <input
                         type="file"
                         accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
@@ -214,12 +214,12 @@ export default function ApplicationForm({ jobs: jobsProp, role }) {
                           setErrors((current) => ({ ...current, resume: undefined }));
                         }}
                       />
-                      <span className="text-[16px] font-medium text-bone-600">
+                      <span className="text-[17px] font-medium text-bone-600">
                         {resume ? resume.name : "No file chosen"}
                       </span>
                     </span>
                     {resume ? (
-                      <p className="mt-2 font-mono text-[13px] font-medium uppercase tracking-[0.12em] text-bone-600">
+                      <p className="mt-2 font-mono text-[14px] font-medium uppercase tracking-[0.12em] text-bone-600">
                         {resume.name}
                       </p>
                     ) : null}
@@ -228,7 +228,7 @@ export default function ApplicationForm({ jobs: jobsProp, role }) {
                 <div className="mt-10 flex justify-center">
                   <button
                     type="submit"
-                    className="btn btn-solid !min-w-[220px] !justify-center !px-14 !py-5 !text-[20px]"
+                    className="btn btn-solid !min-w-[220px] !justify-center !px-14 !py-5 !text-[21px]"
                     disabled={sending}
                   >
                     {sending ? "Sending" : "Send"}
@@ -238,7 +238,7 @@ export default function ApplicationForm({ jobs: jobsProp, role }) {
             </>
           )}
 
-          <p className="mt-8 text-[17px] leading-relaxed text-bone-600">
+          <p className="mt-8 text-[18px] leading-relaxed text-bone-600">
             Or send your CV to{" "}
             <a href={`mailto:${company.email}`} className="link-sweep text-bone">
               {company.email}
@@ -257,12 +257,12 @@ export default function ApplicationForm({ jobs: jobsProp, role }) {
 function Field({ label, error, required, wide, children }) {
   return (
     <label className={wide ? "block md:col-span-2" : "block"}>
-      <span className="mb-2.5 block font-mono text-[13px] font-semibold uppercase tracking-[0.12em] text-bone">
+      <span className="mb-2.5 block font-mono text-[14px] font-semibold uppercase tracking-[0.12em] text-bone">
         {label}
         {required ? "*" : ""}
       </span>
       {children}
-      {error ? <p className="mt-2 text-[17px] font-medium text-sand">{error}</p> : null}
+      {error ? <p className="mt-2 text-[18px] font-medium text-sand">{error}</p> : null}
     </label>
   );
 }

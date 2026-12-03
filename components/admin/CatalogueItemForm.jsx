@@ -9,12 +9,12 @@ const TITLE_FIELD =
   "mt-2 w-full border-b-2 border-bone/25 bg-ink px-4 py-4 font-display text-3xl uppercase leading-[0.95] tracking-[-0.02em] text-bone outline-none focus:border-steel";
 
 const FIELD =
-  "mt-2 w-full border-b border-bone/25 bg-transparent px-0 py-3 text-[17px] text-bone outline-none focus:border-steel";
+  "mt-2 w-full border-b border-bone/25 bg-transparent px-0 py-3 text-[18px] text-bone outline-none focus:border-steel";
 
 const AREA =
-  "mt-2 w-full border border-bone/25 bg-ink-800 px-3 py-3 font-mono text-[14px] leading-relaxed text-bone outline-none focus:border-steel";
+  "mt-2 w-full border border-bone/25 bg-ink-800 px-3 py-3 font-mono text-[15px] leading-relaxed text-bone outline-none focus:border-steel";
 
-const LABEL = "text-[13px] font-semibold uppercase tracking-[0.16em] text-bone-600";
+const LABEL = "text-[14px] font-semibold uppercase tracking-[0.16em] text-bone-600";
 
 const GHOST = "btn btn-ghost btn-line";
 
@@ -227,13 +227,13 @@ export default function CatalogueItemForm({ itemId = "" }) {
   };
 
   if (!ready) {
-    return <p className="font-mono text-[12px] uppercase tracking-[0.16em] text-bone-600">Loading</p>;
+    return <p className="font-mono text-[14px] uppercase tracking-[0.16em] text-bone-600">Loading</p>;
   }
 
   if (missing) {
     return (
       <div>
-        <p className="text-[17px] leading-relaxed text-bone-600">This item is not on the desk.</p>
+        <p className="text-[18px] leading-relaxed text-bone-600">This item is not on the desk.</p>
         <Link href="/admin/products" className="btn btn-ghost mt-8">
           Back to products
         </Link>
@@ -399,7 +399,7 @@ export default function CatalogueItemForm({ itemId = "" }) {
             ].map((choice) => (
               <label
                 key={choice.value}
-                className={`btn btn-ghost cursor-pointer !px-4 !py-2.5 text-[13px] tracking-[0.1em] ${
+                className={`btn btn-ghost cursor-pointer !px-4 !py-2.5 text-[14px] tracking-[0.1em] ${
                   form.kind === choice.value ? "!border-steel !bg-steel !text-white" : ""
                 }`}
               >
@@ -444,7 +444,7 @@ export default function CatalogueItemForm({ itemId = "" }) {
                 {form.selects.map((field, index) => (
                   <li key={field.id} className="border border-bone/10 bg-ink p-5 md:p-6">
                     <div className="mb-4 flex items-center justify-between gap-3">
-                      <p className="font-mono text-[12px] uppercase tracking-[0.16em] text-bone-600">
+                      <p className="font-mono text-[14px] uppercase tracking-[0.16em] text-bone-600">
                         Dropdown {String(index + 1).padStart(2, "0")}
                       </p>
                       <button type="button" className="btn btn-ghost !px-4 !py-2" onClick={() => removeSelect(field.id)}>
@@ -504,7 +504,7 @@ export default function CatalogueItemForm({ itemId = "" }) {
       </div>
 
       {notice ? (
-        <p className={`mt-8 font-mono text-[12px] uppercase tracking-[0.14em] ${noticeBad ? "text-sand" : "text-steel"}`}>
+        <p className={`mt-8 font-mono text-[14px] uppercase tracking-[0.14em] ${noticeBad ? "text-sand" : "text-steel"}`}>
           {notice}
         </p>
       ) : null}

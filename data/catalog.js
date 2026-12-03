@@ -167,6 +167,8 @@ export const productRates = {
   "Seal & Dry": { mrp: null, price: null, unit: "per litre" },
   "Seal & Dry Hi-Flex": { mrp: null, price: null, unit: "per set" },
   Tilefixo: { mrp: null, price: null, unit: "per kg" },
+  "Tile Grout": { mrp: null, price: null, unit: "per kg" },
+  "Epoxy Grout": { mrp: null, price: null, unit: "per kg" },
   Windows: { mrp: null, price: null, unit: "per piece" },
   Gates: { mrp: null, price: null, unit: "per piece" },
 };

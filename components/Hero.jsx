@@ -185,7 +185,7 @@ export default function Hero({ ready }) {
               data-slide={i}
               className={i === 0 ? "relative" : "absolute inset-x-0 bottom-0"}
             >
-              <p className="h-fade mb-5 font-mono text-[13px] font-bold uppercase tracking-[0.2em] text-white drop-shadow-[0_1px_8px_rgba(0,0,0,0.55)] md:mb-7 md:text-[15px] md:tracking-[0.22em]">
+              <p className="h-fade mb-5 font-mono text-[14px] font-bold uppercase tracking-[0.2em] text-white drop-shadow-[0_1px_8px_rgba(0,0,0,0.55)] md:mb-7 md:text-[16px] md:tracking-[0.22em]">
                 {s.kicker}
               </p>
 
@@ -200,7 +200,7 @@ export default function Hero({ ready }) {
                 </span>
               </h1>
 
-              <p className="h-fade mt-6 max-w-[48ch] text-[18px] font-semibold leading-relaxed text-white drop-shadow-[0_1px_10px_rgba(0,0,0,0.55)] md:mt-8 md:text-[20px] md:leading-[1.55]">
+              <p className="h-fade mt-6 max-w-[48ch] text-[19px] font-semibold leading-relaxed text-white drop-shadow-[0_1px_10px_rgba(0,0,0,0.55)] md:mt-8 md:text-[21px] md:leading-[1.55]">
                 {s.sub}
               </p>
             </div>

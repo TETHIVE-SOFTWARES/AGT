@@ -64,7 +64,7 @@ export default function Areas() {
             </h2>
           </div>
           <div className="self-end lg:col-span-5">
-            <p className="max-w-[44ch] text-[17px] leading-relaxed text-bone-600">
+            <p className="max-w-[44ch] text-[18px] leading-relaxed text-bone-600">
               Loads leave the Erachakulam yard daily for sites across Kanyakumari, Thoothukudi and
               Tirunelveli — and if you sit just outside, call us anyway.
             </p>
@@ -85,7 +85,7 @@ export default function Areas() {
               key={a}
               className="ar-item flex min-h-[88px] items-center justify-center border border-bone/20 bg-ink px-5 py-6 text-center transition-colors duration-500 hover:border-steel md:min-h-[120px] md:px-8 md:py-10"
             >
-              <span className="font-mono text-[15px] font-semibold uppercase leading-snug tracking-[0.14em] text-bone md:text-[18px] md:tracking-[0.18em]">
+              <span className="font-mono text-[16px] font-semibold uppercase leading-snug tracking-[0.14em] text-bone md:text-[19px] md:tracking-[0.18em]">
                 {a}
               </span>
             </div>

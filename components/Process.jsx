@@ -99,7 +99,7 @@ export default function Process({ kicker = "From enquiry to site" }) {
                 <span className="pc-node absolute -ml-12 mt-2 hidden h-[15px] w-[15px] rotate-45 border border-steel bg-ink-800 md:block" />
 
                 <span className="flex items-center gap-4 md:col-span-1 md:block">
-                  <span className="font-mono text-[13px] tracking-[0.25em] text-steel">{s.n}</span>
+                  <span className="font-mono text-[14px] tracking-[0.25em] text-steel">{s.n}</span>
                   <span className="pc-icon icon-draw mt-0 block text-steel-300 md:mt-4">
                     <Icon name={s.icon} size={32} />
                   </span>
@@ -107,7 +107,7 @@ export default function Process({ kicker = "From enquiry to site" }) {
                 <h3 className="display break-words text-2xl leading-[1.08] text-bone md:col-span-5 md:text-[1.95vw]">
                   {s.title}
                 </h3>
-                <p className="max-w-[52ch] text-[17px] leading-relaxed text-bone-600 md:col-span-6">
+                <p className="max-w-[52ch] text-[18px] leading-relaxed text-bone-600 md:col-span-6">
                   {s.desc}
                 </p>
               </div>

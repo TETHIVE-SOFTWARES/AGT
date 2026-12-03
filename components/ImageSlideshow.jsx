@@ -201,7 +201,7 @@ export default function ImageSlideshow({
           <>
             <p
               aria-live="polite"
-              className={`absolute bottom-3 right-3 z-20 bg-ink/80 px-2.5 py-1 font-mono text-[12px] tracking-[0.18em] text-bone ${controlVisibility}`}
+              className={`absolute bottom-3 right-3 z-20 bg-ink/80 px-2.5 py-1 font-mono text-[14px] tracking-[0.18em] text-bone ${controlVisibility}`}
             >
               {pad(index + 1)} / {pad(count)}
             </p>

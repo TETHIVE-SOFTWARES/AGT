@@ -40,14 +40,14 @@ export default function AdminLogin() {
   return (
     <form action={action} className="mt-10 max-w-md">
       <label className="block">
-        <span className="font-mono text-[13px] font-semibold uppercase tracking-[0.12em] text-bone">Password</span>
+        <span className="font-mono text-[14px] font-semibold uppercase tracking-[0.12em] text-bone">Password</span>
         <span className="relative mt-2 block">
           <input
             name="password"
             type={show ? "text" : "password"}
             autoComplete="current-password"
             required
-            className="admin-password w-full border-b border-bone/35 bg-transparent py-3.5 pr-10 text-[17px] font-medium text-bone outline-none focus:border-steel"
+            className="admin-password w-full border-b border-bone/35 bg-transparent py-3.5 pr-10 text-[18px] font-medium text-bone outline-none focus:border-steel"
           />
           <button
             type="button"
@@ -60,7 +60,7 @@ export default function AdminLogin() {
           </button>
         </span>
       </label>
-      {state?.error ? <p className="mt-4 text-[15px] font-medium text-sand">{state.error}</p> : null}
+      {state?.error ? <p className="mt-4 text-[16px] font-medium text-sand">{state.error}</p> : null}
       <Submit />
     </form>
   );

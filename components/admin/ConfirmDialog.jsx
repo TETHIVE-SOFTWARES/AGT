@@ -42,7 +42,7 @@ export default function ConfirmDialog({ title, body, confirmLabel = "Delete", on
         <h2 id="confirm-title" className="display text-[2.4rem] leading-[1.02] text-bone">
           {title}
         </h2>
-        {body ? <p className="mt-4 max-w-[32ch] text-[15px] leading-relaxed text-bone-600">{body}</p> : null}
+        {body ? <p className="mt-4 max-w-[32ch] text-[16px] leading-relaxed text-bone-600">{body}</p> : null}
         <div className="mt-8 grid grid-cols-2 gap-3">
           <button type="button" className="btn btn-ghost justify-center" onClick={() => cancelRef.current()}>
             Cancel

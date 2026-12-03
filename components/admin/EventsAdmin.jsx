@@ -44,7 +44,7 @@ export default function EventsAdmin() {
       </div>
 
       {notice ? (
-        <p className={`mb-6 font-mono text-[12px] uppercase tracking-[0.14em] ${noticeBad ? "text-sand" : "text-steel"}`}>
+        <p className={`mb-6 font-mono text-[14px] uppercase tracking-[0.14em] ${noticeBad ? "text-sand" : "text-steel"}`}>
           {notice}
         </p>
       ) : null}
@@ -60,7 +60,7 @@ export default function EventsAdmin() {
                 <Cover src={event.coverImage} alt="" sizes="96px" fit="contain" className="absolute inset-0" />
               </div>
               <div className="min-w-0">
-                <p className="font-mono text-[12px] uppercase tracking-[0.16em] text-bone-600">
+                <p className="font-mono text-[14px] uppercase tracking-[0.16em] text-bone-600">
                   {event.date}
                   {event.featured ? " · Featured" : ""}
                 </p>

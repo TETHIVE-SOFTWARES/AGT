@@ -120,12 +120,12 @@ export default function EventsIndex() {
               </div>
 
               <div className="p-5 md:p-7">
-                <p className="font-mono text-[13px] tracking-[0.2em] text-steel">{event.date}</p>
+                <p className="font-mono text-[14px] tracking-[0.2em] text-steel">{event.date}</p>
                 <h2 className="display mt-3 break-words text-2xl leading-[1.05] text-bone md:text-[1.25vw]">
                   {event.title}
                 </h2>
                 <p className="mt-3 text-[15.5px] leading-relaxed text-bone-500">{event.summary}</p>
-                <span className="mt-5 inline-block font-mono text-[12px] uppercase tracking-[0.18em] text-steel">
+                <span className="mt-5 inline-block font-mono text-[14px] uppercase tracking-[0.18em] text-steel">
                   Read the record
                 </span>
               </div>

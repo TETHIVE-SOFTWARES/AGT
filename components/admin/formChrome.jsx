@@ -2,7 +2,7 @@ import Link from "next/link";
 
 export const LABEL = "font-mono text-xs uppercase tracking-[0.22em] text-bone/70";
 
-export const FIELD = "mt-2 w-full bg-transparent text-[19px] text-bone outline-none";
+export const FIELD = "mt-2 w-full bg-transparent text-[20px] text-bone outline-none";
 
 export const STRIP = "border-b border-bone/15 bg-ink-800/60 px-4 py-3 focus-within:border-steel";
 

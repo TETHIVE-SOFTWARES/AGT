@@ -144,7 +144,7 @@ export default function CareersView() {
           />
         </div>
         <div className="photo-type relative z-10 mx-auto flex min-h-[55vh] max-w-[1680px] flex-col justify-end px-5 pb-12 pt-28 md:px-10 md:pb-16 md:pt-36">
-          <p className="cr-rise mb-6 font-mono text-[12px] uppercase tracking-[0.24em] text-bone-500">
+          <p className="cr-rise mb-6 font-mono text-[14px] uppercase tracking-[0.24em] text-bone-500">
             <Link href="/" className="link-sweep text-bone-600 transition-colors hover:text-bone">
               Home
             </Link>
@@ -156,7 +156,7 @@ export default function CareersView() {
             <span className="block text-[11vw] leading-[1.05] md:text-[6.1vw]">We&apos;re</span>
             <span className="block text-[11vw] leading-[1.05] text-steel-400 md:text-[6.1vw]">hiring.</span>
           </h1>
-          <p className="cr-rise mt-6 max-w-[46ch] text-[17px] leading-relaxed text-bone-600 md:mt-8 md:text-base">
+          <p className="cr-rise mt-6 max-w-[46ch] text-[18px] leading-relaxed text-bone-600 md:mt-8 md:text-base">
             Accountant, site supervisor and e-service roles, open at the yard.
           </p>
           <div className="cr-rise mt-8 flex flex-wrap gap-3 md:mt-10">
@@ -180,7 +180,7 @@ export default function CareersView() {
           </h2>
 
           {jobs.length === 0 ? (
-            <p className="mt-10 max-w-[46ch] text-[17px] leading-relaxed text-bone-600">
+            <p className="mt-10 max-w-[46ch] text-[18px] leading-relaxed text-bone-600">
               No roles are open right now. The yard will post the next one here.
             </p>
           ) : (
@@ -203,7 +203,7 @@ export default function CareersView() {
                     </div>
                   </div>
 
-                  <p className="mt-5 font-mono text-[12px] uppercase tracking-[0.18em] text-bone-500">
+                  <p className="mt-5 font-mono text-[14px] uppercase tracking-[0.18em] text-bone-500">
                     {job.company}
                   </p>
                   <h3 className="mt-2 font-display text-2xl uppercase tracking-wide text-bone">{job.title}</h3>
@@ -211,7 +211,7 @@ export default function CareersView() {
                     {[job.qualification, job.experience, job.workingHours].filter(Boolean).map((chip) => (
                       <li
                         key={chip}
-                        className="border border-bone/15 px-3 py-1.5 font-mono text-[12px] uppercase tracking-[0.12em] text-bone-600"
+                        className="border border-bone/15 px-3 py-1.5 font-mono text-[14px] uppercase tracking-[0.12em] text-bone-600"
                       >
                         {chip}
                       </li>

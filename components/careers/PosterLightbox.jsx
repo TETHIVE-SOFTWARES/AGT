@@ -77,7 +77,7 @@ export function GeneratedPoster({ job }) {
         </p>
       </div>
       {lines.length ? (
-        <ul className="relative space-y-2 font-mono text-[12px] uppercase tracking-[0.16em] text-bone-600">
+        <ul className="relative space-y-2 font-mono text-[14px] uppercase tracking-[0.16em] text-bone-600">
           {lines.map((line) => (
             <li key={line}>{line}</li>
           ))}

@@ -8,7 +8,7 @@ import { createJob, getJobs, updateJob, uploadImage } from "@/lib/api";
 const TITLE_FIELD =
   "mt-2 w-full border-b-2 border-bone/25 bg-ink px-4 py-4 font-display text-3xl uppercase leading-[0.95] tracking-[-0.02em] text-bone outline-none focus:border-steel";
 
-const LABEL = "text-[13px] font-semibold uppercase tracking-[0.16em] text-bone-600";
+const LABEL = "text-[14px] font-semibold uppercase tracking-[0.16em] text-bone-600";
 
 const GHOST = "btn btn-ghost btn-line";
 
@@ -109,13 +109,13 @@ export default function PosterForm({ jobId = "" }) {
   };
 
   if (!ready) {
-    return <p className="font-mono text-[12px] uppercase tracking-[0.16em] text-bone-600">Loading</p>;
+    return <p className="font-mono text-[14px] uppercase tracking-[0.16em] text-bone-600">Loading</p>;
   }
 
   if (missing) {
     return (
       <div>
-        <p className="text-[17px] leading-relaxed text-bone-600">This career is not on the page.</p>
+        <p className="text-[18px] leading-relaxed text-bone-600">This career is not on the page.</p>
         <Link href="/admin/careers" className="btn btn-ghost mt-8">
           Back to careers
         </Link>
@@ -165,7 +165,7 @@ export default function PosterForm({ jobId = "" }) {
           </label>
 
           {notice ? (
-            <p className={`relative z-[1] mt-8 text-[13px] font-semibold uppercase tracking-[0.14em] ${noticeBad ? "text-sand" : "text-steel"}`}>
+            <p className={`relative z-[1] mt-8 text-[14px] font-semibold uppercase tracking-[0.14em] ${noticeBad ? "text-sand" : "text-steel"}`}>
               {notice}
             </p>
           ) : null}

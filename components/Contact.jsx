@@ -88,7 +88,7 @@ export default function Contact({ lead = true, withMap = false }) {
   };
 
   const field =
-    "ct-field w-full border-b border-bone/30 bg-transparent px-0 py-4 text-[17px] font-medium text-bone placeholder:text-bone-500 outline-none transition-colors focus:border-steel";
+    "ct-field w-full border-b border-bone/30 bg-transparent px-0 py-4 text-[18px] font-medium text-bone placeholder:text-bone-500 outline-none transition-colors focus:border-steel";
 
   /* Homepage keeps the cinematic treatment. The contact page uses the same
      tokens, but on solid cards so the type clears WCAG AA in both palettes. */
@@ -196,7 +196,7 @@ export default function Contact({ lead = true, withMap = false }) {
                       key={s}
                       type="button"
                       onClick={() => setForm({ ...form, service: s })}
-                      className={`rounded-full border px-4 py-2.5 font-mono text-[13px] font-semibold uppercase tracking-[0.08em] transition-all duration-300 ${
+                      className={`rounded-full border px-4 py-2.5 font-mono text-[14px] font-semibold uppercase tracking-[0.08em] transition-all duration-300 ${
                         form.service === s
                           ? "border-steel bg-steel text-white"
                           : "border-bone/20 text-bone-600 hover:border-bone/50 hover:text-bone"
@@ -227,7 +227,7 @@ export default function Contact({ lead = true, withMap = false }) {
               </a>
             </div>
 
-            <p className={`ct-field mt-5 font-mono text-[12px] leading-relaxed tracking-[0.1em] ${lead ? "text-bone-500" : "text-bone-600"}`}>
+            <p className={`ct-field mt-5 font-mono text-[14px] leading-relaxed tracking-[0.1em] ${lead ? "text-bone-500" : "text-bone-600"}`}>
               SENDS A PREFILLED MESSAGE TO THE YARD — NOTHING IS STORED ON THIS PAGE.
             </p>
           </form>
@@ -243,7 +243,7 @@ export default function Contact({ lead = true, withMap = false }) {
             <div className="space-y-px border-t border-bone/10">
               <div className="border-b border-bone/10 py-6">
                 <p className={`${kicker} mb-3`}>Yard address</p>
-                <p className="text-[17px] leading-relaxed text-bone">
+                <p className="text-[18px] leading-relaxed text-bone">
                   {company.address.line1}
                   <br />
                   {company.address.line2}
@@ -256,7 +256,7 @@ export default function Contact({ lead = true, withMap = false }) {
                   <a
                     key={p}
                     href={`tel:${p.replace(/\s/g, "")}`}
-                    className="link-sweep mr-5 inline-block text-[17px] text-bone"
+                    className="link-sweep mr-5 inline-block text-[18px] text-bone"
                   >
                     {p}
                   </a>
@@ -265,14 +265,14 @@ export default function Contact({ lead = true, withMap = false }) {
 
               <div className="border-b border-bone/10 py-6">
                 <p className={`${kicker} mb-3`}>Email</p>
-                <a href={`mailto:${company.email}`} className="link-sweep text-[17px] text-bone">
+                <a href={`mailto:${company.email}`} className="link-sweep text-[18px] text-bone">
                   {company.email}
                 </a>
               </div>
 
               <div className="border-b border-bone/10 py-6">
                 <p className={`${kicker} mb-3`}>Open</p>
-                <p className="text-[17px] text-bone">{company.hours}</p>
+                <p className="text-[18px] text-bone">{company.hours}</p>
               </div>
 
               {!lead ? (
@@ -290,7 +290,7 @@ export default function Contact({ lead = true, withMap = false }) {
                         href={href}
                         target="_blank"
                         rel="noreferrer"
-                        className="rounded-full border border-bone/15 px-4 py-2.5 font-mono text-[13px] font-semibold uppercase tracking-[0.08em] text-bone-600 transition-all duration-400 hover:border-steel hover:text-bone"
+                        className="rounded-full border border-bone/15 px-4 py-2.5 font-mono text-[14px] font-semibold uppercase tracking-[0.08em] text-bone-600 transition-all duration-400 hover:border-steel hover:text-bone"
                       >
                         {label}
                       </a>
@@ -301,7 +301,7 @@ export default function Contact({ lead = true, withMap = false }) {
 
               <div className="py-6">
                 <p className={`${kicker} mb-4`}>Also stocking</p>
-                <p className={`text-[15px] leading-relaxed ${lead ? "text-bone-500" : "text-bone-600"}`}>
+                <p className={`text-[16px] leading-relaxed ${lead ? "text-bone-500" : "text-bone-600"}`}>
                   {products.map((p) => p.title).join(" · ")}
                 </p>
               </div>

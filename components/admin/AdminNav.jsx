@@ -6,7 +6,7 @@ export default function AdminNav({ current }) {
     <Link
       href={href}
       aria-current={current === href ? "page" : undefined}
-      className={`link-sweep font-mono text-[13px] uppercase tracking-[0.18em] ${
+      className={`link-sweep font-mono text-[14px] uppercase tracking-[0.18em] ${
         current === href ? "text-bone" : "text-bone-600"
       }`}
     >
@@ -21,7 +21,7 @@ export default function AdminNav({ current }) {
       {item("/admin/careers", "Careers")}
       {item("/admin/products", "Products & Enquiry")}
       <form action={logoutAdmin} className="ml-auto">
-        <button type="submit" className="link-sweep font-mono text-[13px] uppercase tracking-[0.18em] text-bone-600">
+        <button type="submit" className="link-sweep font-mono text-[14px] uppercase tracking-[0.18em] text-bone-600">
           Log out
         </button>
       </form>

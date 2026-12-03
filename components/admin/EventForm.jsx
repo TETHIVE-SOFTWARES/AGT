@@ -8,9 +8,9 @@ import { createEvent, getEvents, updateEvent, uploadImage } from "@/lib/api";
 const FIELD =
   "mt-2 w-full border-b-2 border-bone/25 bg-ink px-4 py-3 text-lg font-medium text-bone outline-none placeholder:!text-bone-500/60 focus:border-steel md:text-xl";
 
-const LABEL = "text-[13px] font-semibold uppercase tracking-[0.16em] text-bone-600";
+const LABEL = "text-[14px] font-semibold uppercase tracking-[0.16em] text-bone-600";
 
-const GROUP = "text-[13px] font-semibold uppercase tracking-[0.16em] text-steel";
+const GROUP = "text-[14px] font-semibold uppercase tracking-[0.16em] text-steel";
 
 const GHOST = "btn btn-ghost btn-line";
 
@@ -165,13 +165,13 @@ export default function EventForm({ eventId = "" }) {
   };
 
   if (!ready) {
-    return <p className="font-mono text-[12px] uppercase tracking-[0.16em] text-bone-600">Loading</p>;
+    return <p className="font-mono text-[14px] uppercase tracking-[0.16em] text-bone-600">Loading</p>;
   }
 
   if (missing) {
     return (
       <div>
-        <p className="text-[17px] leading-relaxed text-bone-600">This event is not on the record.</p>
+        <p className="text-[18px] leading-relaxed text-bone-600">This event is not on the record.</p>
         <Link href="/admin/events" className="btn btn-ghost mt-8">
           Back to events
         </Link>
@@ -230,7 +230,7 @@ export default function EventForm({ eventId = "" }) {
             <textarea className={`${FIELD} resize-none`} rows={8} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
           </label>
           {notice ? (
-            <p className={`mt-8 text-[13px] font-semibold uppercase tracking-[0.14em] ${noticeBad ? "text-sand" : "text-steel"}`}>
+            <p className={`mt-8 text-[14px] font-semibold uppercase tracking-[0.14em] ${noticeBad ? "text-sand" : "text-steel"}`}>
               {notice}
             </p>
           ) : null}

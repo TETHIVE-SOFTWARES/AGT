@@ -40,7 +40,7 @@ export default function PageHero({ image, eyebrow, title, accent, intro, crumb, 
       <section ref={root} className="on-dark relative bg-ink pt-28 md:pt-36">
         <div className="mx-auto grid max-w-[1680px] items-start gap-10 px-5 pb-16 md:px-10 md:pb-20 lg:grid-cols-12 lg:gap-16">
           <div className="lg:col-span-5">
-            <p className="ph-rise mb-6 break-words font-mono text-[12px] uppercase tracking-[0.12em] text-bone-500 sm:tracking-[0.24em]">
+            <p className="ph-rise mb-6 break-words font-mono text-[14px] uppercase tracking-[0.12em] text-bone-500 sm:tracking-[0.24em]">
               <Link href="/" className="link-sweep text-bone-600 transition-colors hover:text-bone">
                 Home
               </Link>
@@ -52,7 +52,7 @@ export default function PageHero({ image, eyebrow, title, accent, intro, crumb, 
               {title}
             </h1>
             {intro ? (
-              <p className="ph-rise mt-6 max-w-[60ch] text-[17px] leading-relaxed text-bone-600 md:mt-8 md:text-base">
+              <p className="ph-rise mt-6 max-w-[60ch] text-[18px] leading-relaxed text-bone-600 md:mt-8 md:text-base">
                 {intro}
               </p>
             ) : null}
@@ -76,7 +76,7 @@ export default function PageHero({ image, eyebrow, title, accent, intro, crumb, 
               <span className="absolute bottom-0 left-0 h-3 w-3 border-b border-l border-steel-300/70" />
               <span className="absolute bottom-0 right-0 h-3 w-3 border-b border-r border-steel-300/70" />
             </span>
-            <p className="absolute bottom-0 left-0 z-10 p-6 font-mono text-[12px] tracking-[0.28em] text-white md:p-8">
+            <p className="absolute bottom-0 left-0 z-10 p-6 font-mono text-[14px] tracking-[0.28em] text-white md:p-8">
               ERACHAKULAM · NAGERCOIL
             </p>
           </div>
@@ -115,7 +115,7 @@ export default function PageHero({ image, eyebrow, title, accent, intro, crumb, 
       </div>
 
       <div className="photo-type relative z-10 mx-auto flex min-h-[62vh] max-w-[1680px] flex-col justify-end px-5 pb-16 pt-32 md:min-h-[60vh] md:px-10 md:pb-16 md:pt-36">
-        <p className="ph-rise mb-6 break-words font-mono text-[12px] uppercase tracking-[0.12em] text-bone-500 sm:tracking-[0.24em]">
+        <p className="ph-rise mb-6 break-words font-mono text-[14px] uppercase tracking-[0.12em] text-bone-500 sm:tracking-[0.24em]">
           <Link href="/" className="link-sweep text-bone-600 transition-colors hover:text-bone">
             Home
           </Link>
@@ -146,7 +146,7 @@ export default function PageHero({ image, eyebrow, title, accent, intro, crumb, 
         </h1>
 
         {intro ? (
-          <p className="ph-rise mt-6 max-w-[46ch] text-[17px] leading-relaxed text-bone-600 md:mt-8 md:text-base">
+          <p className="ph-rise mt-6 max-w-[46ch] text-[18px] leading-relaxed text-bone-600 md:mt-8 md:text-base">
             {intro}
           </p>
         ) : null}

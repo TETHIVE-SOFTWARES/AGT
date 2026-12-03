@@ -5,8 +5,6 @@ import Media from "@/components/Media";
 import { initGsap, splitWords, countUp } from "@/lib/anim";
 import { company, stats, values } from "@/lib/data";
 
-const PARA =
-  "Ambika Global Traders is a Nagercoil-based building material supplier. Cement, bricks, sand and steel, available for retail and wholesale. We serve a diverse variety of customers in and around Nagercoil, and every time a customer visits our yard, we make sure they receive first-class service.";
 
 export default function About() {
   const root = useRef(null);
@@ -18,6 +16,12 @@ export default function About() {
       /* Word-by-word illumination as the paragraph passes the viewport */
       const para = root.current.querySelector("[data-para]");
       const words = splitWords(para);
+      /* splitWords flattens markup, so re-apply the accent to the name */
+      words.forEach((word) => {
+        if (["Ambika", "Global", "Traders"].includes(word.textContent.trim())) {
+          word.classList.add("text-steel-400");
+        }
+      });
       gsap.set(words, { opacity: 0.16 });
       gsap.to(words, {
         opacity: 1,
@@ -77,6 +81,33 @@ export default function About() {
         });
       });
 
+      /* Supporting paragraphs rise in, one after the other */
+      gsap.fromTo(
+        ".ab-copy",
+        { opacity: 0, y: 28 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.9,
+          ease: "power3.out",
+          stagger: 0.18,
+          scrollTrigger: { trigger: ".ab-copy", start: "top 88%" },
+        }
+      );
+
+      /* Quote settles in */
+      gsap.fromTo(
+        ".ab-quote",
+        { opacity: 0, y: 20 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 1,
+          ease: "power3.out",
+          scrollTrigger: { trigger: ".ab-quote", start: "top 92%" },
+        }
+      );
+
       /* Value rows slide in */
       gsap.fromTo(
         ".ab-value",
@@ -102,15 +133,15 @@ export default function About() {
         <div className="ab-head grid gap-10 lg:grid-cols-12">
           <div className="lg:col-span-5">
             <p className="eyebrow mb-6">Who we are</p>
-            <h2 className="display text-[9.4vw] leading-[1.05] text-bone md:text-[3.9vw]">
+            <h2 className="display text-[9.4vw] leading-[1.12] text-bone md:text-[3.9vw]">
               <span className="ab-line mask-line">
-                <span className="block">The yard</span>
+                <span className="block">Building trust.</span>
               </span>
               <span className="ab-line mask-line">
-                <span className="block text-steel-400">behind the</span>
+                <span className="block text-steel-400">Supplying quality.</span>
               </span>
               <span className="ab-line mask-line">
-                <span className="block">build.</span>
+                <span className="block">Strengthening foundations.</span>
               </span>
             </h2>
           </div>
@@ -118,10 +149,35 @@ export default function About() {
           <div className="lg:col-span-7 lg:pt-16">
             <p
               data-para
-              className="text-[19px] leading-[1.55] text-bone md:text-[26px] md:leading-[1.45]"
+              className="text-[20px] font-semibold leading-[1.55] text-bone md:text-[27px] md:leading-[1.45]"
             >
-              {PARA}
+              Established in 2021, Ambika Global Traders is a trusted building materials supplier
+              in Nagercoil, offering quality products, competitive pricing, and dependable service.
             </p>
+
+            <div className="mt-8 space-y-5 text-[18px] leading-relaxed text-bone-600">
+              <p className="ab-copy">
+                From cement, bricks, sand, and steel to essential hardware materials, we bring
+                everything under one roof. With strong partnerships with leading authorised dealers
+                and reputed brands, we ensure reliable products and a wide range of choices for
+                every construction need.
+              </p>
+              <p className="ab-copy">
+                Serving retail and wholesale customers across Nagercoil and surrounding areas, we
+                cater to homeowners, contractors, and builders with solutions that make material
+                sourcing simple, convenient, and affordable.
+              </p>
+              <p className="ab-copy">
+                Our trusted partnerships, diverse product range, competitive pricing, and
+                customer-first approach set us apart. We focus on quality sourcing, transparent
+                dealings, and reliable service to make every purchase a seamless experience.
+              </p>
+            </div>
+
+            <blockquote className="ab-quote mt-10 border-l-2 border-steel pl-6 text-[20px] font-semibold italic leading-relaxed text-bone md:text-[23px]">
+              At <span className="text-steel-400">Ambika Global Traders</span>, every project matters, every customer counts, and every
+              foundation begins with trust.
+            </blockquote>
 
             <div className="mt-10 flex flex-wrap gap-3">
               <a href="/products" className="btn btn-ghost">
@@ -146,7 +202,7 @@ export default function About() {
               className="ab-img-inner absolute inset-0"
             />
             <div className="absolute bottom-0 left-0 z-10 p-6 md:p-8">
-              <p className="font-mono text-[11px] tracking-[0.12em] text-steel-300 sm:text-[12px] sm:tracking-[0.28em]">
+              <p className="font-mono text-[13px] tracking-[0.12em] text-steel-300 sm:text-[14px] sm:tracking-[0.28em]">
                 ERACHAKULAM · NAGERCOIL
               </p>
               <p className="mt-2 max-w-[28ch] text-sm leading-relaxed text-bone-600">
@@ -170,7 +226,7 @@ export default function About() {
                       </>
                     )}
                   </p>
-                  <p className="mt-3 font-mono text-[11px] uppercase leading-snug tracking-[0.08em] text-bone-500 sm:text-[12px] sm:tracking-[0.22em]">
+                  <p className="mt-3 font-mono text-[13px] uppercase leading-snug tracking-[0.08em] text-bone-500 sm:text-[14px] sm:tracking-[0.22em]">
                     {s.label}
                   </p>
                 </div>
@@ -181,15 +237,14 @@ export default function About() {
             <div className="mt-10 grid gap-8 sm:grid-cols-2">
               <div>
                 <p className="eyebrow mb-3">Mission</p>
-                <p className="text-[17px] leading-relaxed text-bone-600">
-                  To concentrate continuously on delivering customized solutions for our customers.
+                <p className="text-[18px] leading-relaxed text-bone-600">
+                  Deliver building materials that fit each customer&apos;s build, on time and without surprises.
                 </p>
               </div>
               <div>
                 <p className="eyebrow mb-3">Vision</p>
-                <p className="text-[17px] leading-relaxed text-bone-600">
-                  To be the best at servicing our consumers by providing high-quality, uncompromising
-                  products and services.
+                <p className="text-[18px] leading-relaxed text-bone-600">
+                  Be the yard builders across Kanyakumari trust for quality materials and honest service.
                 </p>
               </div>
             </div>
@@ -201,7 +256,7 @@ export default function About() {
                   key={v.k}
                   className="ab-value group flex flex-col gap-1 border-b border-bone/10 py-4 sm:flex-row sm:items-baseline sm:gap-6"
                 >
-                  <span className="w-8 shrink-0 font-mono text-[12px] tracking-[0.2em] text-steel">
+                  <span className="w-8 shrink-0 font-mono text-[14px] tracking-[0.2em] text-steel">
                     0{i + 1}
                   </span>
                   <span className="w-44 shrink-0 font-display text-base uppercase tracking-wide text-bone">

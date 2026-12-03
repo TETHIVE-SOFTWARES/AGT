@@ -40,7 +40,7 @@ export default function Cut({ n, label, note }) {
     <div ref={root} className="relative bg-ink">
       <div className="mx-auto max-w-[1680px] px-5 md:px-10">
         <div className="relative flex items-center gap-5 py-7 md:py-9">
-          <span className="cut-text font-mono text-[12px] tracking-[0.3em] text-steel">{n}</span>
+          <span className="cut-text font-mono text-[14px] tracking-[0.3em] text-steel">{n}</span>
 
           {/* Perforation ticks, like frame edges on a strip */}
           <span className="flex shrink-0 items-center gap-[5px]">
@@ -49,14 +49,14 @@ export default function Cut({ n, label, note }) {
             ))}
           </span>
 
-          <span className="cut-text font-mono text-[12px] uppercase tracking-[0.3em] text-bone-500">
+          <span className="cut-text font-mono text-[14px] uppercase tracking-[0.3em] text-bone-500">
             {label}
           </span>
 
           <span className="cut-rule h-px flex-1 bg-gradient-to-r from-bone/25 via-bone/10 to-transparent" />
 
           {note ? (
-            <span className="cut-text hidden font-mono text-[12px] uppercase tracking-[0.22em] text-bone-500 md:block">
+            <span className="cut-text hidden font-mono text-[14px] uppercase tracking-[0.22em] text-bone-500 md:block">
               {note}
             </span>
           ) : null}

@@ -29,7 +29,7 @@ export default function EventArticle({ slug, initial = undefined }) {
   if (!resolved || event === undefined) {
     return (
       <section className="bg-ink px-5 py-40">
-        <p className="font-mono text-[13px] uppercase tracking-[0.2em] text-bone-500">Loading the record</p>
+        <p className="font-mono text-[14px] uppercase tracking-[0.2em] text-bone-500">Loading the record</p>
       </section>
     );
   }
@@ -86,7 +86,7 @@ export default function EventArticle({ slug, initial = undefined }) {
                 .split(/\n\n+/)
                 .filter(Boolean)
                 .map((paragraph) => (
-                  <p key={paragraph} className="text-[17px] leading-relaxed text-bone-600 md:text-base">
+                  <p key={paragraph} className="text-[18px] leading-relaxed text-bone-600 md:text-base">
                     {paragraph}
                   </p>
                 ))}

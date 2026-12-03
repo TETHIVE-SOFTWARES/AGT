@@ -124,10 +124,10 @@ export default function Nav() {
               priority
             />
             <span className="hidden leading-[1.05] sm:block">
-              <span className="block font-display text-[17px] tracking-[0.02em] text-bone md:text-[17px]">
+              <span className="block font-display text-[18px] tracking-[0.02em] text-bone md:text-[18px]">
                 AMBIKA GLOBAL
               </span>
-              <span className="block font-mono text-[12px] font-medium tracking-[0.18em] text-bone-600">
+              <span className="block font-mono text-[14px] font-medium tracking-[0.18em] text-bone-600">
                 TRADERS · EST. 2021
               </span>
             </span>
@@ -139,7 +139,7 @@ export default function Nav() {
                 key={n.href}
                 href={n.href}
                 aria-current={active(n.href) ? "page" : undefined}
-                className={`link-sweep shrink-0 font-mono text-[12px] font-semibold uppercase tracking-[0.08em] transition-colors hover:text-bone xl:text-[13px] xl:tracking-[0.12em] ${
+                className={`link-sweep shrink-0 font-mono text-[14px] font-semibold uppercase tracking-[0.08em] transition-colors hover:text-bone xl:text-[14px] xl:tracking-[0.12em] ${
                   active(n.href) ? "text-bone" : "text-bone-600"
                 }`}
               >
@@ -201,7 +201,7 @@ export default function Nav() {
                       active(n.href) ? "text-steel-400" : "text-bone"
                     }`}
                   >
-                    <em className="font-mono text-[12px] not-italic tracking-[0.25em] text-bone-500 md:text-[13px]">
+                    <em className="font-mono text-[14px] not-italic tracking-[0.25em] text-bone-500 md:text-[14px]">
                       0{i + 1}
                     </em>
                     {n.label}

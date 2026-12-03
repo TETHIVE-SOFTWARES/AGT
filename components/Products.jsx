@@ -156,7 +156,7 @@ export default function Products() {
                     />
 
                     {/* Index */}
-                    <span className="absolute left-5 top-5 z-10 font-mono text-[13px] tracking-[0.25em] text-bone-600 md:left-6 md:top-6">
+                    <span className="absolute left-5 top-5 z-10 font-mono text-[14px] tracking-[0.25em] text-bone-600 md:left-6 md:top-6">
                       {p.n}
                     </span>
 
@@ -190,7 +190,7 @@ export default function Products() {
             {/* Tail card — closes the sequence with a call to action */}
             {products.length ? (
               <article className="relative flex h-[68vh] min-h-[440px] max-h-[640px] w-[84vw] shrink-0 snap-start flex-col justify-between border border-steel/25 bg-steel-700/50 p-6 sm:w-[54vw] md:w-[32vw] md:p-9 lg:w-[25vw]">
-                <span className="font-mono text-[13px] tracking-[0.25em] text-steel-300">
+                <span className="font-mono text-[14px] tracking-[0.25em] text-steel-300">
                   {String(products.length + 1).padStart(2, "0")}
                 </span>
                 <div>
@@ -199,12 +199,12 @@ export default function Products() {
                     <br />
                     full list?
                   </h3>
-                  <p className="mt-4 max-w-[30ch] text-[13px] leading-relaxed text-bone-600">
-                    Tile adhesive, gates, hardware and everything in between. Tell us the stage you
-                    are at and we will send an itemised quote.
+                  <p className="mt-4 max-w-[30ch] text-[14px] leading-relaxed text-bone-600">
+                    Tile adhesive, gates, hardware and everything in between. Tell us what you need
+                    and we will send an itemised quote.
                   </p>
                   <Link href="/products" className="btn btn-solid mt-7">
-                    See rates
+                    Browse products
                   </Link>
                 </div>
               </article>

@@ -18,16 +18,16 @@ import { areas, company } from "@/lib/data";
 const REPLIES = ["Call", "WhatsApp"];
 
 const LINE =
-  "min-h-12 w-full border-b border-bone/35 bg-transparent px-0 py-3.5 text-[17px] font-medium text-bone outline-none transition-colors placeholder:text-bone-500 focus:border-steel";
+  "min-h-12 w-full border-b border-bone/35 bg-transparent px-0 py-3.5 text-[18px] font-medium text-bone outline-none transition-colors placeholder:text-bone-500 focus:border-steel";
 
 const SELECT =
-  "mt-1.5 w-full border border-bone/25 bg-ink-800 px-3 py-3 text-[16px] font-medium text-bone outline-none focus:border-steel";
+  "mt-1.5 w-full border border-bone/25 bg-ink-800 px-3 py-3 text-[17px] font-medium text-bone outline-none focus:border-steel";
 
 const READOUT = `${SELECT} text-bone-400`;
 
 function FieldLabel({ children }) {
   return (
-    <span className="font-mono text-[13px] font-semibold uppercase tracking-[0.12em] text-bone-300">{children}</span>
+    <span className="font-mono text-[14px] font-semibold uppercase tracking-[0.12em] text-bone-300">{children}</span>
   );
 }
 
@@ -36,7 +36,7 @@ function dash(value, unit = "") {
   return unit ? `${value} ${unit}` : String(value);
 }
 
-const PILL = "btn btn-ghost cursor-pointer !px-4 !py-2.5 text-[13px] tracking-[0.1em]";
+const PILL = "btn btn-ghost cursor-pointer !px-4 !py-2.5 text-[14px] tracking-[0.1em]";
 const PILL_ON = "!border-steel !bg-steel !text-white";
 
 const emptyForm = {
@@ -96,7 +96,7 @@ function TownField({ value, onChange }) {
                 type="button"
                 role="option"
                 aria-selected={value === town}
-                className={`block w-full px-4 py-2.5 text-left text-[16px] font-medium hover:bg-ink-800 ${
+                className={`block w-full px-4 py-2.5 text-left text-[17px] font-medium hover:bg-ink-800 ${
                   value === town ? "text-steel" : "text-bone"
                 }`}
                 onMouseDown={(event) => event.preventDefault()}
@@ -162,7 +162,7 @@ function YardStatus() {
   if (open === null) return null;
 
   return (
-    <p className="mb-5 font-mono text-[12px] uppercase tracking-[0.18em] text-bone">
+    <p className="mb-5 font-mono text-[14px] uppercase tracking-[0.18em] text-bone">
       <span className={open ? "text-steel" : "text-bone-500"}>●</span>{" "}
       {open ? "Open now · until 8:00 PM" : "Closed · opens 8:00 AM"}
     </p>
@@ -502,7 +502,7 @@ export default function ContactYard() {
                 </Mark>
               }
               action={
-                <a href="tel:+916385801701" className="link-sweep font-mono text-[15px] font-semibold uppercase tracking-[0.14em] text-steel">
+                <a href="tel:+916385801701" className="link-sweep font-mono text-[16px] font-semibold uppercase tracking-[0.14em] text-steel">
                   Call now
                 </a>
               }
@@ -510,13 +510,13 @@ export default function ContactYard() {
               <ul className="space-y-2">
                 {company.phones.map((phone) => (
                   <li key={phone} className="flex items-baseline justify-between gap-3">
-                    <a href={`tel:${phone.replace(/\s/g, "")}`} className="text-[17px] leading-relaxed text-bone">
+                    <a href={`tel:${phone.replace(/\s/g, "")}`} className="text-[18px] leading-relaxed text-bone">
                       {phone}
                     </a>
                     <button
                       type="button"
                       onClick={() => copy(phone)}
-                      className="font-mono text-[12px] uppercase tracking-[0.16em] text-bone-500 outline-none focus-visible:ring-2 focus-visible:ring-steel"
+                      className="font-mono text-[14px] uppercase tracking-[0.16em] text-bone-500 outline-none focus-visible:ring-2 focus-visible:ring-steel"
                     >
                       Copy
                     </button>
@@ -538,13 +538,13 @@ export default function ContactYard() {
                   href={company.social.whatsapp}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="link-sweep font-mono text-[15px] font-semibold uppercase tracking-[0.14em] text-steel"
+                  className="link-sweep font-mono text-[16px] font-semibold uppercase tracking-[0.14em] text-steel"
                 >
                   Chat on WhatsApp
                 </a>
               }
             >
-              <p className="text-[17px] leading-relaxed text-bone">{company.phones[0]}</p>
+              <p className="text-[18px] leading-relaxed text-bone">{company.phones[0]}</p>
             </Reach>
 
             <Reach
@@ -557,19 +557,19 @@ export default function ContactYard() {
                 </Mark>
               }
               action={
-                <a href={`mailto:${company.email}`} className="link-sweep font-mono text-[15px] font-semibold uppercase tracking-[0.14em] text-steel">
+                <a href={`mailto:${company.email}`} className="link-sweep font-mono text-[16px] font-semibold uppercase tracking-[0.14em] text-steel">
                   Send mail
                 </a>
               }
             >
               <div className="flex items-baseline justify-between gap-3">
-                <a href={`mailto:${company.email}`} className="text-[17px] leading-relaxed text-bone">
+                <a href={`mailto:${company.email}`} className="text-[18px] leading-relaxed text-bone">
                   {company.email}
                 </a>
                 <button
                   type="button"
                   onClick={() => copy(company.email)}
-                  className="shrink-0 font-mono text-[12px] uppercase tracking-[0.16em] text-bone-500 outline-none focus-visible:ring-2 focus-visible:ring-steel"
+                  className="shrink-0 font-mono text-[14px] uppercase tracking-[0.16em] text-bone-500 outline-none focus-visible:ring-2 focus-visible:ring-steel"
                 >
                   Copy
                 </button>
@@ -590,13 +590,13 @@ export default function ContactYard() {
                   href={company.maps}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="link-sweep font-mono text-[15px] font-semibold uppercase tracking-[0.14em] text-steel"
+                  className="link-sweep font-mono text-[16px] font-semibold uppercase tracking-[0.14em] text-steel"
                 >
                   Get directions
                 </a>
               }
             >
-              <p className="text-[17px] leading-relaxed text-bone">
+              <p className="text-[18px] leading-relaxed text-bone">
                 8/105/3, Balamore Road
                 <br />
                 Erachakulam
@@ -617,7 +617,7 @@ export default function ContactYard() {
             <h2 className="display max-w-[14ch] text-[8.6vw] leading-[1.05] text-bone md:text-[3.3vw]">
               What do you need?
             </h2>
-            <p className="mt-5 max-w-[60ch] text-[17px] leading-relaxed text-bone-600">
+            <p className="mt-5 max-w-[60ch] text-[18px] leading-relaxed text-bone-600">
               Tell us the materials. The yard sends an itemised quote the same day.
             </p>
             <div className="mt-10 border border-bone/10 bg-ink">
@@ -625,7 +625,7 @@ export default function ContactYard() {
               <div className="p-6 md:p-10" aria-live="polite">
                 <p className="eyebrow mb-5">Received</p>
                 <h2 className="display max-w-[14ch] text-4xl text-bone md:text-6xl">We&apos;ll call you back today.</h2>
-                <p className="mt-6 max-w-[60ch] text-[17px] leading-relaxed text-bone-600">
+                <p className="mt-6 max-w-[60ch] text-[18px] leading-relaxed text-bone-600">
                   {sent.products.join(", ")}
                   {sent.town ? ` · ${sent.town}` : ""}
                   {sent.preferred ? ` · reply by ${sent.preferred}` : ""}
@@ -654,17 +654,17 @@ export default function ContactYard() {
                   <label className="block">
                     <span className="sr-only">Name</span>
                     <input className={LINE} placeholder="Your name" autoComplete="name" value={form.name} onChange={set("name")} aria-invalid={Boolean(errors.name)} />
-                    {errors.name ? <span role="alert" className="mt-2 block font-mono text-[13px] text-sand">{errors.name}</span> : null}
+                    {errors.name ? <span role="alert" className="mt-2 block font-mono text-[14px] text-sand">{errors.name}</span> : null}
                   </label>
                   <label className="block">
                     <span className="sr-only">Phone</span>
                     <input className={LINE} placeholder="Phone number" inputMode="tel" autoComplete="tel" value={form.phone} onChange={set("phone")} aria-invalid={Boolean(errors.phone)} />
-                    {errors.phone ? <span role="alert" className="mt-2 block font-mono text-[13px] text-sand">{errors.phone}</span> : null}
+                    {errors.phone ? <span role="alert" className="mt-2 block font-mono text-[14px] text-sand">{errors.phone}</span> : null}
                   </label>
                   <label className="block">
                     <span className="sr-only">Email, optional</span>
                     <input className={LINE} placeholder="Email (optional)" type="email" autoComplete="email" value={form.email} onChange={set("email")} aria-invalid={Boolean(errors.email)} />
-                    {errors.email ? <span role="alert" className="mt-2 block font-mono text-[13px] text-sand">{errors.email}</span> : null}
+                    {errors.email ? <span role="alert" className="mt-2 block font-mono text-[14px] text-sand">{errors.email}</span> : null}
                   </label>
                   <label className="block">
                     <span className="sr-only">Delivery town</span>
@@ -691,7 +691,7 @@ export default function ContactYard() {
                       );
                     })}
                   </div>
-                  {errors.materials ? <p role="alert" className="mt-3 font-mono text-[13px] text-sand">{errors.materials}</p> : null}
+                  {errors.materials ? <p role="alert" className="mt-3 font-mono text-[14px] text-sand">{errors.materials}</p> : null}
 
                   {selectedMaterials
                     .filter((material) => material.kind === "fields")
@@ -917,7 +917,7 @@ export default function ContactYard() {
                       </label>
                     ))}
                   </div>
-                  {errors.preferred ? <p role="alert" className="mt-3 font-mono text-[13px] text-sand">{errors.preferred}</p> : null}
+                  {errors.preferred ? <p role="alert" className="mt-3 font-mono text-[14px] text-sand">{errors.preferred}</p> : null}
                 </fieldset>
 
                 <div className="mt-10 flex flex-col gap-3 sm:flex-row" aria-live="polite">
@@ -986,14 +986,14 @@ export default function ContactYard() {
           <h2 data-reveal className="display max-w-[14ch] text-[8.6vw] leading-[1.05] text-bone md:text-[3.3vw]">
             Three districts. <span className="text-steel-400">Covered properly.</span>
           </h2>
-          <p data-reveal className="mt-8 max-w-[60ch] text-[17px] leading-relaxed text-bone-600">
+          <p data-reveal className="mt-8 max-w-[60ch] text-[18px] leading-relaxed text-bone-600">
             Just outside these districts? Call us anyway.
           </p>
           <div data-reveal className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-3 md:gap-5">
             {areas.map((town) => (
               <span
                 key={town}
-                className="flex min-h-[88px] items-center justify-center border border-bone/20 px-5 py-6 text-center font-mono text-[15px] font-semibold uppercase leading-snug tracking-[0.14em] text-bone md:min-h-[120px] md:px-8 md:py-10 md:text-[18px] md:tracking-[0.18em]"
+                className="flex min-h-[88px] items-center justify-center border border-bone/20 px-5 py-6 text-center font-mono text-[16px] font-semibold uppercase leading-snug tracking-[0.14em] text-bone md:min-h-[120px] md:px-8 md:py-10 md:text-[19px] md:tracking-[0.18em]"
               >
                 {town}
               </span>
@@ -1003,7 +1003,7 @@ export default function ContactYard() {
       </section>
 
       {toast ? (
-        <p role="status" className="fixed bottom-24 left-1/2 z-[70] max-w-[90vw] -translate-x-1/2 border border-bone/15 bg-ink px-4 py-2 text-center font-mono text-[12px] uppercase tracking-[0.12em] text-bone md:bottom-6">
+        <p role="status" className="fixed bottom-24 left-1/2 z-[70] max-w-[90vw] -translate-x-1/2 border border-bone/15 bg-ink px-4 py-2 text-center font-mono text-[14px] uppercase tracking-[0.12em] text-bone md:bottom-6">
           {toast}
         </p>
       ) : null}
@@ -1015,7 +1015,7 @@ function Reach({ label, icon, action, children, className = "" }) {
   return (
     <article className={`group flex h-full flex-col border-b border-bone/10 py-8 transition-colors last:border-b-0 hover:border-steel md:px-6 md:[&:nth-child(odd)]:border-r lg:border-b-0 lg:border-l lg:border-r-0 lg:px-8 lg:py-2 lg:first:border-l-0 lg:first:pl-0 lg:last:pr-0 lg:[&:nth-child(odd)]:border-r-0 ${className}`}>
       <div className="mb-5 flex items-center justify-between gap-3">
-        <p className="font-mono text-[15px] font-semibold uppercase tracking-[0.16em] text-steel">{label}</p>
+        <p className="font-mono text-[16px] font-semibold uppercase tracking-[0.16em] text-steel">{label}</p>
         {icon}
       </div>
       <div className="flex-1">{children}</div>
@@ -1035,7 +1035,7 @@ function YardCard() {
       <a href={company.maps} target="_blank" rel="noopener noreferrer" className="btn btn-solid mt-4">
         Open the yard in Maps
       </a>
-      <a href="tel:+916385801701" className="link-sweep mt-4 block font-mono text-[12px] uppercase tracking-[0.18em] text-steel">
+      <a href="tel:+916385801701" className="link-sweep mt-4 block font-mono text-[14px] uppercase tracking-[0.18em] text-steel">
         Call before you visit
       </a>
     </>

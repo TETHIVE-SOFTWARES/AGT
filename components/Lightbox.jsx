@@ -75,7 +75,7 @@ export default function Lightbox({ images, index, onClose, onIndex }) {
         <Cover src={slide.src} alt={slide.alt || ""} sizes="90vw" className="absolute inset-0" />
       </div>
 
-      <p aria-live="polite" className="absolute bottom-5 left-1/2 -translate-x-1/2 font-mono text-[12px] tracking-[0.2em] text-bone-600">
+      <p aria-live="polite" className="absolute bottom-5 left-1/2 -translate-x-1/2 font-mono text-[14px] tracking-[0.2em] text-bone-600">
         {String(index + 1).padStart(2, "0")} / {String(images.length).padStart(2, "0")}
       </p>
     </div>

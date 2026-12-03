@@ -48,7 +48,7 @@ export default function CareersAdmin() {
       </div>
 
       {notice ? (
-        <p className={`mb-6 font-mono text-[12px] uppercase tracking-[0.14em] ${noticeBad ? "text-sand" : "text-steel"}`}>
+        <p className={`mb-6 font-mono text-[14px] uppercase tracking-[0.14em] ${noticeBad ? "text-sand" : "text-steel"}`}>
           {notice}
         </p>
       ) : null}
@@ -64,7 +64,7 @@ export default function CareersAdmin() {
                 <Cover src={pictureOf(job)} alt="" sizes="56px" fit="contain" className="absolute inset-0" />
               </div>
             <div className="min-w-0">
-                <p className="font-mono text-[12px] uppercase tracking-[0.16em] text-bone-600">
+                <p className="font-mono text-[14px] uppercase tracking-[0.16em] text-bone-600">
                   {job.isOpen ? "Open" : "Closed"}
               </p>
               <p className="truncate font-display text-lg uppercase tracking-wide text-bone">{job.title}</p>

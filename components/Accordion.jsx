@@ -14,18 +14,18 @@ export default function AccordionRow({ n, title, meta, expanded, onToggle, media
         onClick={onToggle}
         className="flex w-full items-baseline gap-4 px-5 py-6 text-left md:px-7"
       >
-        <span className="w-8 shrink-0 font-mono text-[12px] tracking-[0.2em] text-steel">{n}</span>
+        <span className="w-8 shrink-0 font-mono text-[14px] tracking-[0.2em] text-steel">{n}</span>
         <span className="min-w-0 flex-1">
           <span className="block font-display text-lg uppercase tracking-wide text-bone md:text-xl">
             {title}
           </span>
           {meta ? (
-            <span className="mt-2 block font-mono text-[12px] uppercase tracking-[0.16em] text-bone-500">
+            <span className="mt-2 block font-mono text-[14px] uppercase tracking-[0.16em] text-bone-500">
               {meta}
             </span>
           ) : null}
         </span>
-        <span className="shrink-0 font-mono text-[12px] uppercase tracking-[0.18em] text-bone-500">
+        <span className="shrink-0 font-mono text-[14px] uppercase tracking-[0.18em] text-bone-500">
           {expanded ? "Close" : "Open"}
         </span>
       </button>
