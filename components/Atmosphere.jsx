@@ -37,8 +37,8 @@ export default function Atmosphere() {
         SPRITE / 2, SPRITE / 2, SPRITE / 2
       );
       g.addColorStop(0, "rgba(154,123,24,0.45)");
-      g.addColorStop(0.45, "rgba(31,111,168,0.16)");
-      g.addColorStop(1, "rgba(31,111,168,0)");
+      g.addColorStop(0.45, "rgba(15,85,184,0.16)");
+      g.addColorStop(1, "rgba(15,85,184,0)");
       sx.fillStyle = g;
       sx.fillRect(0, 0, SPRITE, SPRITE);
     }

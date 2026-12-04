@@ -456,8 +456,8 @@ export default function ContactYard() {
   return (
     <div ref={root}>
       <PageHero
-        image="/img/contact-wide.webp"
-        imageAlt="The yard shed and loaded truck seen from the approach road"
+        image="/img/contact-blueprint.webp"
+        imageAlt="A handshake over building plans, with a hard hat, laptop and tablet"
         eyebrow="08 — Contact · We reply the same day"
         title="One call."
         accent="The full bill of materials."
@@ -467,10 +467,10 @@ export default function ContactYard() {
           <>
             <YardStatus />
             <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-              <a href="tel:+916385801701" className="btn btn-solid w-full justify-center sm:w-auto">
+              <a href="tel:+916385801701" className="btn btn-white w-full justify-center sm:w-auto">
                 Call the counter
               </a>
-              <a href="#enquiry" className="btn btn-ghost w-full justify-center sm:w-auto">
+              <a href="#enquiry" className="btn btn-white w-full justify-center sm:w-auto">
                 Get a quote
               </a>
             </div>

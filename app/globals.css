@@ -15,11 +15,11 @@
   --c-bone-500:  72 78 88;
   --c-bone-400:  108 114 124;
 
-  --c-steel:     31 111 168;
-  --c-steel-400: 28 99 150;
-  --c-steel-300: 23 85 127;
+  --c-steel:     3 43 116;
+  --c-steel-400: 3 43 116;
+  --c-steel-300: 3 43 116;
   --c-steel-600: 3 43 116;
-  --c-steel-700: 203 224 240;
+  --c-steel-700: 205 213 227;
 
   --c-sand:      154 123 24;
 
@@ -194,6 +194,8 @@ input::placeholder, textarea::placeholder {
 
 .btn-solid  { background: rgb(var(--c-bone)); color: rgb(var(--c-ink)); }
 .btn-solid:hover  { color: #fff; }
+.btn-white { background: rgb(255 255 255 / 0.72); color: rgb(var(--c-bone)); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); font-weight: 700; }
+.btn-white:hover { color: #fff; }
 .btn-ghost  { border: 1px solid rgb(var(--c-bone) / 0.26); color: var(--bone); }
 .btn-ghost:hover  { color: #fff; border-color: var(--steel); }
 .btn-line { border-color: rgb(var(--c-bone) / 0.4); }
@@ -256,13 +258,13 @@ input::placeholder, textarea::placeholder {
 .leak-a {
   top: -10%; left: -8%;
   width: 46vw; height: 46vw;
-  background: radial-gradient(circle, rgba(56,132,190,0.20) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(15,94,179,0.20) 0%, transparent 70%);
   animation: leakA 26s ease-in-out infinite alternate;
 }
 .leak-b {
   bottom: -14%; right: -10%;
   width: 52vw; height: 52vw;
-  background: radial-gradient(circle, rgba(56,132,190,0.14) 0%, transparent 72%);
+  background: radial-gradient(circle, rgba(15,94,179,0.14) 0%, transparent 72%);
   animation: leakB 34s ease-in-out infinite alternate;
 }
 /* Translate only — a scale on a blurred layer forces the blur to be redrawn. */
@@ -286,8 +288,8 @@ input::placeholder, textarea::placeholder {
     102deg,
     transparent 0px,
     transparent 38px,
-    rgba(99,166,214,0.085) 40px,
-    rgba(99,166,214,0.085) 62px,
+    rgba(135,174,217,0.085) 40px,
+    rgba(135,174,217,0.085) 62px,
     transparent 64px,
     transparent 118px
   );
@@ -312,9 +314,9 @@ input::placeholder, textarea::placeholder {
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(99,166,214,0.0) 12%,
-    rgba(99,166,214,0.45) 48%,
-    rgba(99,166,214,0.0) 88%,
+    rgba(135,174,217,0.0) 12%,
+    rgba(135,174,217,0.45) 48%,
+    rgba(135,174,217,0.0) 88%,
     transparent 100%
   );
   filter: blur(2.5px);
@@ -323,7 +325,7 @@ input::placeholder, textarea::placeholder {
 .flare-core {
   width: 330px; height: 330px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(99,166,214,0.22) 0%, rgba(56,132,190,0.08) 38%, transparent 68%);
+  background: radial-gradient(circle, rgba(135,174,217,0.22) 0%, rgba(15,94,179,0.08) 38%, transparent 68%);
   filter: blur(14px);
   animation: flarePulse 9s ease-in-out infinite;
 }
@@ -355,8 +357,8 @@ input::placeholder, textarea::placeholder {
   background: linear-gradient(
     104deg,
     transparent 38%,
-    rgba(99,166,214,0.3) 48%,
-    rgba(99,166,214,0.16) 54%,
+    rgba(135,174,217,0.3) 48%,
+    rgba(135,174,217,0.16) 54%,
     transparent 64%
   );
   transform: translateX(-120%);
@@ -379,9 +381,9 @@ input::placeholder, textarea::placeholder {
   background: linear-gradient(
     180deg,
     transparent 0%,
-    rgba(99,166,214,0.06) 42%,
-    rgba(99,166,214,0.28) 50%,
-    rgba(99,166,214,0.06) 58%,
+    rgba(135,174,217,0.06) 42%,
+    rgba(135,174,217,0.28) 50%,
+    rgba(135,174,217,0.06) 58%,
     transparent 100%
   );
   transform: translateY(-140%);
@@ -402,7 +404,7 @@ input::placeholder, textarea::placeholder {
 .brackets span {
   position: absolute;
   width: 16px; height: 16px;
-  border-color: rgba(99,166,214,0.9);
+  border-color: rgba(135,174,217,0.9);
   opacity: 0;
   transition: opacity 0.45s var(--ease), transform 0.45s var(--ease);
 }
@@ -460,14 +462,16 @@ input::placeholder, textarea::placeholder {
 .photo-type .text-bone-400 {
   color: #fff;
 }
-.photo-type .text-steel-400 { color: rgb(79 163 220); }
+.photo-type .text-steel-400 { color: rgb(111 158 209); }
 .photo-type a:hover { color: #fff; }
 .photo-type .btn-ghost {
   border-color: rgb(255 255 255 / 0.55);
   color: #fff;
 }
 .photo-type .btn-solid { color: rgb(var(--c-ink)); }
+.photo-type .btn-white { color: rgb(var(--c-bone)); }
 .photo-type .btn-solid:hover,
+.photo-type .btn-white:hover,
 .photo-type .btn-ghost:hover { color: #fff; }
 
 /* ---------- Pinned sections need no scroll-snap ---------- */
