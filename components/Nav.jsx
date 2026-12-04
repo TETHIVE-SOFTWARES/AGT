@@ -116,18 +116,18 @@ export default function Nav() {
         <div className="mx-auto flex max-w-[1680px] items-center justify-between px-5 py-4 md:px-10 md:py-5">
           <Link href="/#top" className="flex items-center gap-3" aria-label={company.name}>
             <Image
-              src="/brands/agt-logo-ink.png"
+              src="/brands/agt-logo-blue.png"
               alt=""
-              width={44}
+              width={38}
               height={56}
-              className="h-9 w-auto md:h-11"
+              className="h-10 w-auto md:h-12"
               priority
             />
             <span className="hidden leading-[1.05] sm:block">
-              <span className="block font-display text-[18px] tracking-[0.02em] text-bone md:text-[18px]">
+              <span className="block font-display text-[18px] tracking-[0.02em] text-steel-600 md:text-[18px]">
                 AMBIKA GLOBAL
               </span>
-              <span className="block font-mono text-[14px] font-medium tracking-[0.18em] text-bone-600">
+              <span className="block font-mono text-[14px] font-medium tracking-[0.18em] text-steel-600">
                 TRADERS · EST. 2021
               </span>
             </span>

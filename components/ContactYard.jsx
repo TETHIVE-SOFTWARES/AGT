@@ -27,7 +27,7 @@ const READOUT = `${SELECT} text-bone-400`;
 
 function FieldLabel({ children }) {
   return (
-    <span className="font-mono text-[14px] font-semibold uppercase tracking-[0.12em] text-bone-300">{children}</span>
+    <span className="flex-1 font-mono text-[14px] font-semibold uppercase tracking-[0.12em] text-bone-300">{children}</span>
   );
 }
 
@@ -257,15 +257,6 @@ export default function ContactYard() {
           }
         );
       });
-      gsap.fromTo(
-        ".ct-shot",
-        { scale: 1.18 },
-        {
-          scale: 1,
-          ease: "none",
-          scrollTrigger: { trigger: ".ct-frame", start: "top bottom", end: "bottom top", scrub: true },
-        }
-      );
     }, root);
     return () => ctx.revert();
   }, []);
@@ -610,17 +601,23 @@ export default function ContactYard() {
         </div>
       </section>
 
+      {/* Enquiry form + side photo: photo top aligns with the white form box top */}
       <section id="enquiry" className="hair-t bg-ink-800 py-24 md:py-36">
-        <div className="mx-auto grid max-w-[1680px] items-stretch gap-10 px-5 md:px-10 lg:grid-cols-12 lg:gap-14">
-          <div data-reveal className="lg:col-span-7">
-            <p className="eyebrow mb-5">02 — Enquiry</p>
-            <h2 className="display max-w-[14ch] text-[8.6vw] leading-[1.05] text-bone md:text-[3.3vw]">
-              What do you need?
-            </h2>
-            <p className="mt-5 max-w-[60ch] text-[18px] leading-relaxed text-bone-600">
-              Tell us the materials. The yard sends an itemised quote the same day.
-            </p>
-            <div className="mt-10 border border-bone/10 bg-ink">
+        <div className="mx-auto max-w-[1680px] px-5 md:px-10">
+          <div className="grid lg:grid-cols-12 lg:gap-14">
+            <div data-reveal className="lg:col-span-7">
+              <p className="eyebrow mb-5">02 — Enquiry</p>
+              <h2 className="display max-w-[14ch] text-[8.6vw] leading-[1.05] text-bone md:text-[3.3vw]">
+                What do you need?
+              </h2>
+              <p className="mt-5 max-w-[60ch] text-[18px] leading-relaxed text-bone-600">
+                Tell us the materials. The yard sends an itemised quote the same day.
+              </p>
+            </div>
+          </div>
+          <div className="mt-10 grid items-stretch gap-10 lg:grid-cols-12 lg:gap-14">
+            <div data-reveal className="lg:col-span-7">
+              <div className="border border-bone/10 bg-ink">
             {sent ? (
               <div className="p-6 md:p-10" aria-live="polite">
                 <p className="eyebrow mb-5">Received</p>
@@ -651,22 +648,22 @@ export default function ContactYard() {
             ) : (
               <form onSubmit={submit} noValidate aria-busy={Boolean(sending)} className="p-6 md:p-10">
                 <div className="grid gap-y-2">
-                  <label className="block">
+                  <label className="flex flex-col">
                     <span className="sr-only">Name</span>
                     <input className={LINE} placeholder="Your name" autoComplete="name" value={form.name} onChange={set("name")} aria-invalid={Boolean(errors.name)} />
                     {errors.name ? <span role="alert" className="mt-2 block font-mono text-[14px] text-sand">{errors.name}</span> : null}
                   </label>
-                  <label className="block">
+                  <label className="flex flex-col">
                     <span className="sr-only">Phone</span>
                     <input className={LINE} placeholder="Phone number" inputMode="tel" autoComplete="tel" value={form.phone} onChange={set("phone")} aria-invalid={Boolean(errors.phone)} />
                     {errors.phone ? <span role="alert" className="mt-2 block font-mono text-[14px] text-sand">{errors.phone}</span> : null}
                   </label>
-                  <label className="block">
+                  <label className="flex flex-col">
                     <span className="sr-only">Email, optional</span>
                     <input className={LINE} placeholder="Email (optional)" type="email" autoComplete="email" value={form.email} onChange={set("email")} aria-invalid={Boolean(errors.email)} />
                     {errors.email ? <span role="alert" className="mt-2 block font-mono text-[14px] text-sand">{errors.email}</span> : null}
                   </label>
-                  <label className="block">
+                  <label className="flex flex-col">
                     <span className="sr-only">Delivery town</span>
                     <TownField value={form.town} onChange={set("town")} />
                   </label>
@@ -705,7 +702,7 @@ export default function ContactYard() {
                             const packs = field.packs?.[chosen] || [];
                             return (
                               <div key={field.id} className="contents">
-                                <label className={`block ${field.packs ? "sm:col-span-2" : ""}`}>
+                                <label className={`flex flex-col ${field.packs ? "sm:col-span-2" : ""}`}>
                                   <FieldLabel>
                                     {material.title} — {field.label}
                                   </FieldLabel>
@@ -724,7 +721,7 @@ export default function ContactYard() {
                                   </select>
                                 </label>
                                 {field.packs ? (
-                                  <label className="block sm:col-span-2">
+                                  <label className="flex flex-col sm:col-span-2">
                                     <FieldLabel>{material.title} — pack size</FieldLabel>
                                     <select
                                       value={packValues[material.id]?.[field.id] || packs[0] || ""}
@@ -743,7 +740,7 @@ export default function ContactYard() {
                             );
                           })}
                           {material.quantity ? (
-                            <label className="block">
+                            <label className="flex flex-col">
                               <FieldLabel>{material.title} — quantity</FieldLabel>
                               <input
                                 type="number"
@@ -763,7 +760,7 @@ export default function ContactYard() {
 
                   {wantsTmt ? (
                     <div className="mt-5 grid max-w-2xl gap-3 sm:grid-cols-2">
-                      <label className="block sm:col-span-2">
+                      <label className="flex flex-col sm:col-span-2">
                         <FieldLabel>TMT bar brand</FieldLabel>
                         <select
                           value={tmtBrand}
@@ -777,7 +774,7 @@ export default function ContactYard() {
                           ))}
                         </select>
                       </label>
-                      <label className="block">
+                      <label className="flex flex-col">
                         <FieldLabel>Size</FieldLabel>
                         <select
                           value={tmtSize}
@@ -793,21 +790,21 @@ export default function ContactYard() {
                       </label>
                       {tmtShowsBundle ? (
                         <>
-                          <div className="block">
+                          <div className="flex flex-col">
                             <FieldLabel>Pieces per bundle</FieldLabel>
                             <div className={READOUT}>{dash(tmtRow?.pcs)}</div>
                           </div>
-                          <div className="block">
+                          <div className="flex flex-col">
                             <FieldLabel>Normal bundle weight</FieldLabel>
                             <div className={READOUT}>{dash(tmtRow?.bundle, "kg")}</div>
                           </div>
                         </>
                       ) : null}
-                      <div className="block">
+                      <div className="flex flex-col">
                         <FieldLabel>Weight in 1 pc</FieldLabel>
                         <div className={READOUT}>{dash(tmtRow?.weight, "kg")}</div>
                       </div>
-                      <label className="block">
+                      <label className="flex flex-col">
                         <FieldLabel>Quantity (rods)</FieldLabel>
                         <input
                           type="number"
@@ -825,7 +822,7 @@ export default function ContactYard() {
 
                   {wantsRings ? (
                     <div className="mt-5 grid max-w-2xl gap-3 sm:grid-cols-2">
-                      <label className="block">
+                      <label className="flex flex-col">
                         <FieldLabel>TMT ring brand</FieldLabel>
                         <select
                           value={ringBrand}
@@ -839,7 +836,7 @@ export default function ContactYard() {
                           ))}
                         </select>
                       </label>
-                      <label className="block">
+                      <label className="flex flex-col">
                         <FieldLabel>Bar (mm)</FieldLabel>
                         <select
                           value={ringDia}
@@ -853,7 +850,7 @@ export default function ContactYard() {
                           ))}
                         </select>
                       </label>
-                      <label className="block">
+                      <label className="flex flex-col">
                         <FieldLabel>Size</FieldLabel>
                         <select
                           value={ringSize}
@@ -867,11 +864,11 @@ export default function ContactYard() {
                           ))}
                         </select>
                       </label>
-                      <div className="block">
+                      <div className="flex flex-col">
                         <FieldLabel>Weight in 1 pc</FieldLabel>
                         <div className={READOUT}>{dash(ringRow?.weight, "kg")}</div>
                       </div>
-                      <label className="block">
+                      <label className="flex flex-col">
                         <FieldLabel>Quantity</FieldLabel>
                         <input
                           type="number"
@@ -935,20 +932,22 @@ export default function ContactYard() {
                 </div>
               </form>
             )}
+              </div>
             </div>
-          </div>
 
-          <div data-reveal className="relative lg:col-span-5">
-            <div className="ct-frame relative aspect-[3/4] overflow-hidden lg:absolute lg:inset-0 lg:aspect-auto">
-              <div className="ct-shot absolute inset-[-8%] will-change-transform">
-                <Media
-                  src="/img/enquiry-side.webp"
-                  alt="The open yard at dusk, with steel, bricks and a truck by the shed"
-                  scrim={false}
-                  className="absolute inset-0"
-                  imgClassName="object-[center_72%]"
-                  sizes="(min-width: 1024px) 38vw, 100vw"
-                />
+            <div data-reveal className="relative lg:col-span-5">
+              <div className="ct-frame relative aspect-[9/16] overflow-hidden">
+                <div className="ct-shot absolute inset-0">
+                  <Media
+                    src="/img/enquiry-handshake.webp"
+                    alt="A handshake between partners at the Ambika Global Traders desk"
+                    scrim={false}
+                    fit="contain"
+                    className="absolute inset-0"
+                    imgClassName="object-center"
+                    sizes="(min-width: 1024px) 38vw, 100vw"
+                  />
+                </div>
               </div>
             </div>
           </div>

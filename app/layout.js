@@ -22,8 +22,8 @@ export const metadata = {
     "Ambika Global Traders",
   ],
   icons: {
-    icon: "/brands/agt-logo-ink.png",
-    apple: "/brands/agt-logo-ink.png",
+    icon: "/brands/agt-logo-blue.png",
+    apple: "/brands/agt-logo-blue.png",
   },
   openGraph: {
     title: "Ambika Global Traders — Building Materials, Nagercoil",

@@ -92,7 +92,7 @@ export default function Preloader({ onDone }) {
         </div>
 
         <div className="mt-5 flex w-[min(520px,70vw)] items-center justify-between font-mono text-[14px] tracking-[0.3em] text-bone-500">
-          <span>AMBIKA GLOBAL TRADERS</span>
+          <span className="text-steel-600">AMBIKA GLOBAL TRADERS</span>
           <span ref={counter}>000</span>
         </div>
       </div>

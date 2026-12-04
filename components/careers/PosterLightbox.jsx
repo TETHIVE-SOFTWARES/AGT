@@ -62,11 +62,11 @@ export function GeneratedPoster({ job }) {
         }}
       />
       <Image
-        src="/brands/agt-logo-ink.png"
+        src="/brands/agt-logo-blue.png"
         alt=""
-        width={56}
+        width={48}
         height={72}
-        className="relative h-12 w-auto"
+        className="relative h-14 w-auto"
       />
       <div className="relative">
         <p className="font-display text-[8vw] uppercase leading-[1.05] tracking-wide text-bone md:text-4xl">

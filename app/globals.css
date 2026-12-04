@@ -18,7 +18,7 @@
   --c-steel:     31 111 168;
   --c-steel-400: 28 99 150;
   --c-steel-300: 23 85 127;
-  --c-steel-600: 22 75 112;
+  --c-steel-600: 3 43 116;
   --c-steel-700: 203 224 240;
 
   --c-sand:      154 123 24;
@@ -83,6 +83,7 @@ input::placeholder, textarea::placeholder {
   font-weight: 400;
 }
 
+/* Brand lockup text uses the exact logo blue #032B74 (steel-600) next to the logo mark. */
 .eyebrow {
   font-family: var(--font-mono), monospace;
   font-size: 13px;
@@ -93,6 +94,8 @@ input::placeholder, textarea::placeholder {
 }
 
 /* ---------- Line + char masking for GSAP reveals ---------- */
+/* Full-frame photos size their box to the image itself (e.g. aspect-[9/16])
+   and use object-contain, so nothing is cropped. */
 .mask-line { display: block; overflow: hidden; }
 .mask-line > span { display: block; will-change: transform; }
 

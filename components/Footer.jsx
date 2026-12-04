@@ -14,12 +14,12 @@ export default function Footer() {
         <div className="grid gap-12 pb-16 md:grid-cols-12 md:gap-8 md:pb-24">
           <div className="md:col-span-5">
             <div className="flex items-center gap-4">
-              <Image src="/brands/agt-logo-ink.png" alt="" width={56} height={72} className="h-14 w-auto" />
+              <Image src="/brands/agt-logo-blue.png" alt="" width={48} height={72} className="h-16 w-auto" />
               <div>
-                <p className="font-display text-xl leading-tight tracking-wide text-bone">
+                <p className="font-display text-xl leading-tight tracking-wide text-steel-600">
                   AMBIKA GLOBAL
                 </p>
-                <p className="font-mono text-[14px] tracking-[0.12em] text-bone-500 sm:tracking-[0.28em]">
+                <p className="font-mono text-[14px] tracking-[0.12em] text-steel-600 sm:tracking-[0.28em]">
                   TRADERS · EST. {company.since}
                 </p>
               </div>

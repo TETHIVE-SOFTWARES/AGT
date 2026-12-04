@@ -1,13 +1,22 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import Media from "@/components/Media";
 import { initGsap, splitWords, countUp } from "@/lib/anim";
 import { company, stats, values } from "@/lib/data";
 
 
 export default function About() {
   const root = useRef(null);
+  const film = useRef(null);
+
+  /* Keep the About film playing: muted autoplay, looping, no controls */
+  useEffect(() => {
+    const video = film.current;
+    if (!video) return;
+    video.muted = true;
+    const start = video.play();
+    if (start) start.catch(() => {});
+  }, []);
 
   useEffect(() => {
     const { gsap, ScrollTrigger } = initGsap();
@@ -193,19 +202,27 @@ export default function About() {
         {/* ---------- Image + stats ---------- */}
         <div className="mt-20 grid gap-10 md:mt-28 lg:grid-cols-12 lg:gap-14">
           <div className="ab-img graded-wrap relative aspect-[4/5] overflow-hidden lg:col-span-5 lg:aspect-auto lg:min-h-full lg:self-stretch">
-            <Media
-              src="/img/about-1.webp"
-              alt="Reinforcement steel being tied on site"
-              sizes="(max-width: 1024px) 100vw, 40vw"
-              scrim="bottom"
-              frame
-              className="ab-img-inner absolute inset-0"
+            <video
+              ref={film}
+              className="ab-img-inner absolute inset-0 h-full w-full object-cover"
+              src="/video/about-us.mp4"
+              poster="/img/about-us-poster.jpg"
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="auto"
+              aria-label="Ambika Global Traders yard film"
             />
+            <span className="pointer-events-none absolute inset-0 z-[2]">
+              <span className="absolute inset-0 border border-bone/15" />
+              <span className="absolute left-0 top-0 h-3 w-3 border-l border-t border-steel-300/70" />
+              <span className="absolute right-0 top-0 h-3 w-3 border-r border-t border-steel-300/70" />
+              <span className="absolute bottom-0 left-0 h-3 w-3 border-b border-l border-steel-300/70" />
+              <span className="absolute bottom-0 right-0 h-3 w-3 border-b border-r border-steel-300/70" />
+            </span>
             <div className="absolute bottom-0 left-0 z-10 p-6 md:p-8">
-              <p className="font-mono text-[13px] tracking-[0.12em] text-steel-300 sm:text-[14px] sm:tracking-[0.28em]">
-                ERACHAKULAM · NAGERCOIL
-              </p>
-              <p className="mt-2 max-w-[28ch] text-sm leading-relaxed text-bone-600">
+              <p className="max-w-[28ch] text-sm leading-relaxed text-white">
                 Retail counter and wholesale loading, under one roof since {company.since}.
               </p>
             </div>
