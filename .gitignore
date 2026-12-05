@@ -8,3 +8,4 @@ out
 
 # asset pipeline
 .image-tmp
+.next-*

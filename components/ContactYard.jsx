@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Media from "@/components/Media";
 import PageHero from "@/components/PageHero";
 import { initGsap } from "@/lib/anim";
-import { enquiryWhatsAppUrl, getCatalogueItems, submitEnquiry } from "@/lib/api";
+import { getCatalogueItems, openWhatsApp, submitEnquiry } from "@/lib/api";
 import {
   tmtBarDetailLabel,
   tmtBarOptions,
@@ -425,8 +425,13 @@ export default function ContactYard() {
     if (Object.keys(next).length) return;
     const body = payload();
     setSending("enquiry");
-    await submitEnquiry(body);
+    const result = await submitEnquiry({ ...body, channel: "form" });
     setSending("");
+    if (!result.ok) {
+      setToast(result.error || "Could not send. Please try again or call the yard.");
+      window.setTimeout(() => setToast(""), 4000);
+      return;
+    }
     setSent(body);
   };
 
@@ -435,12 +440,11 @@ export default function ContactYard() {
     setErrors(next);
     if (Object.keys(next).length) return;
     const body = payload();
-    window.open(enquiryWhatsAppUrl(body), "_blank", "noopener");
-    setSending("whatsapp");
-    submitEnquiry(body).then(() => {
-      setSending("");
-      setSent(body);
-    });
+    // WhatsApp opens first, inside the click, with the whole message already typed.
+    openWhatsApp(body);
+    // The enquiry is also saved and emailed to the yard, whatever happens in WhatsApp.
+    submitEnquiry({ ...body, channel: "whatsapp" });
+    setSent(body);
   };
 
   const copy = async (value) => {

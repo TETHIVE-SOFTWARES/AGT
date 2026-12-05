@@ -157,3 +157,26 @@ style-and-layout at 3.8 ms median / 9.4 ms worst against a 16.7 ms frame budget.
 
 - Respects `prefers-reduced-motion`: smooth scroll, pinning and scrubbed timelines are all skipped.
 - Custom cursor is disabled on touch devices; a WhatsApp button appears there instead.
+
+
+## Backend (Next.js + PostgreSQL + SMTP)
+
+No separate server: the API lives in `app/api` (Next.js route handlers).
+
+```bash
+cp .env.example .env.local   # set DATABASE_URL, ADMIN_PASSWORD, SMTP_*
+createdb agt
+npm run dev
+```
+
+- **Database** — PostgreSQL via `pg` (`lib/server/db.js`). Tables are created and the starter
+  events / jobs / products are loaded on the first request (`lib/server/schema.js`, `seed.js`).
+  Events, jobs, products and contact-form materials share one table shape; to add another
+  managed list, add it to `CONTENT_TABLES` and `COLLECTIONS` (`lib/server/repo.js`).
+  `enquiries`, `applications` (with resume) and `uploads` (photos) are their own tables.
+- **Email** — plain SMTP through nodemailer (`lib/server/mail.js`). With `SMTP_HOST` empty, mail is
+  printed to the server console. Enquiries and applications email the yard and send the visitor a receipt.
+- **WhatsApp** — the "Send via WhatsApp" buttons open `wa.me` with the whole enquiry already written,
+  and also save + email the enquiry.
+- **Yard desk** — `/admin`, password in `ADMIN_PASSWORD`. All write endpoints require its cookie.
+  Public endpoints: `GET /api/{events,jobs,products,enquiry-materials}`, `POST /api/enquiries`, `POST /api/applications`.
