@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import { waitUntil } from "@vercel/functions";
 import { query } from "@/lib/server/db";
 import { ensureSchema } from "@/lib/server/schema";
 import { notifyList, renderEmail, sendMail, whatsappLink } from "@/lib/server/mail";
@@ -7,10 +6,8 @@ import { fail, requireDesk } from "@/lib/server/guard";
 import { rateLimited, text, validEmail, validPhone } from "@/lib/server/validate";
 
 export const dynamic = "force-dynamic";
-// Room for SMTP after the reply; waitUntil keeps the function alive for it on Vercel.
-export const maxDuration = 30;
 
-// Vercel caps a request body at ~4.5 MB, so resumes stop at 4 MB.
+// Resumes stop at 4 MB (kept small because they are stored in the database).
 const MAX_RESUME = 4 * 1024 * 1024;
 const RESUME_TYPES = /\.(pdf|doc|docx)$/i;
 
@@ -89,7 +86,7 @@ export async function POST(request) {
     );
     const id = rows[0].id;
 
-    // Reply once saved; the emails finish in the background via waitUntil.
+    // Reply once saved; the emails finish in the background.
     const notifyYard = sendMail({
       to: notifyList("APPLICATION_NOTIFY_TO"),
       subject: `New application: ${position} — ${name}`,
@@ -143,7 +140,8 @@ export async function POST(request) {
         note: "You do not need to send anything else. If you have questions, call us during yard hours.",
       }),
     });
-    waitUntil(Promise.all([notifyYard, receipt]).catch((error) => console.error("[mail]", error)));
+    // Render runs a long-lived Node server, so the emails keep sending after the reply.
+    Promise.all([notifyYard, receipt]).catch((error) => console.error("[mail]", error));
 
     return NextResponse.json({ ok: true, id }, { status: 201 });
   } catch (error) {

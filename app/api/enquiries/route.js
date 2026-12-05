@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import { waitUntil } from "@vercel/functions";
 import { query } from "@/lib/server/db";
 import { ensureSchema } from "@/lib/server/schema";
 import { notifyList, renderEmail, sendMail, whatsappLink } from "@/lib/server/mail";
@@ -7,8 +6,6 @@ import { fail, requireDesk } from "@/lib/server/guard";
 import { rateLimited, text, validEmail, validPhone } from "@/lib/server/validate";
 
 export const dynamic = "force-dynamic";
-// Room for SMTP after the reply; waitUntil keeps the function alive for it on Vercel.
-export const maxDuration = 30;
 
 /** GET — desk only. Newest enquiries first. */
 export async function GET() {
@@ -61,7 +58,7 @@ export async function POST(request) {
     const id = rows[0].id;
 
     // Reply as soon as the enquiry is saved; the two emails finish in the background
-    // (SMTP can take several seconds). waitUntil stops Vercel freezing the function early.
+    // (SMTP can take several seconds).
     const lookingFor = products.length ? products : service ? [service] : [];
     const notifyYard = sendMail({
       to: notifyList("ENQUIRY_NOTIFY_TO"),
@@ -124,7 +121,8 @@ export async function POST(request) {
         }),
       })
       : Promise.resolve();
-    waitUntil(Promise.all([notifyYard, receipt]).catch((error) => console.error("[mail]", error)));
+    // Render runs a long-lived Node server, so the emails keep sending after the reply.
+    Promise.all([notifyYard, receipt]).catch((error) => console.error("[mail]", error));
 
     return NextResponse.json({ ok: true, id }, { status: 201 });
   } catch (error) {

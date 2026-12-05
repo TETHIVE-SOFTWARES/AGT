@@ -5,7 +5,7 @@ import { fail, requireDesk } from "@/lib/server/guard";
 
 export const dynamic = "force-dynamic";
 
-// Vercel caps a request body at ~4.5 MB. The admin shrinks photos in the browser first.
+// Uploads are capped at 4 MB. The admin shrinks photos in the browser first.
 const MAX_BYTES = 4 * 1024 * 1024;
 
 /** POST multipart "file" -> { url }. Desk only. Stored in PostgreSQL, served from /api/uploads/<id>. */

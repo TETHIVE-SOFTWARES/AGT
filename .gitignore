@@ -9,3 +9,4 @@ out
 # asset pipeline
 .image-tmp
 .next-*
+.neon

@@ -13,7 +13,7 @@ export async function GET(_request, { params }) {
   return new Response(rows[0].data, {
     headers: {
       "Content-Type": rows[0].content_type,
-      // An upload's id never points at different bytes, so browsers AND the Vercel CDN
+      // An upload's id never points at different bytes, so browsers AND any CDN
       // (s-maxage) can keep it forever — the function and database are hit once per photo.
       "Cache-Control": "public, max-age=31536000, s-maxage=31536000, immutable",
       "X-Content-Type-Options": "nosniff",
