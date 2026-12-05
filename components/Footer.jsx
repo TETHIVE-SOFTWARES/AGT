@@ -30,7 +30,7 @@ export default function Footer() {
               customers across Kanyakumari district.
             </p>
 
-            <div className="mt-8 flex flex-wrap gap-2">
+            <div className="mt-8 flex flex-nowrap gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {[
                 ["Facebook", company.social.facebook],
                 ["Instagram", company.social.instagram],
@@ -42,7 +42,7 @@ export default function Footer() {
                   href={href}
                   target="_blank"
                   rel="noreferrer"
-                  className="btn btn-ghost !px-5 !py-2.5 text-[14px] tracking-[0.16em]"
+                  className="btn btn-ghost shrink-0 !px-4 !py-2.5 text-[13px] tracking-[0.12em] sm:!px-5 sm:text-[14px] sm:tracking-[0.16em]"
                 >
                   {label}
                 </a>

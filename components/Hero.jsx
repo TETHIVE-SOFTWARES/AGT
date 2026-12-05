@@ -194,7 +194,7 @@ export default function Hero({ ready }) {
                   <span className="sweep block drop-shadow-[0_2px_12px_rgba(0,0,0,0.45)]">{s.line1}</span>
                 </span>
                 <span className="h-line block text-[clamp(2.15rem,10vw,3.25rem)] leading-[1.05] md:text-[6.1vw]">
-                  <span className="sweep block text-steel-400 drop-shadow-[0_2px_12px_rgba(0,0,0,0.4)]">
+                  <span className="sweep block text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.4)]">
                     {s.line2}
                   </span>
                 </span>
