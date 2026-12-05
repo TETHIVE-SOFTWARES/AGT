@@ -278,7 +278,7 @@ export default function Contact({ lead = true, withMap = false }) {
               {!lead ? (
                 <div className="border-b border-bone/10 py-6">
                   <p className={`${kicker} mb-4`}>Social</p>
-                  <div className="flex flex-nowrap gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-3">
+                  <div className="flex flex-wrap gap-3">
                     {[
                       ["Facebook", company.social.facebook],
                       ["Instagram", company.social.instagram],
@@ -290,7 +290,7 @@ export default function Contact({ lead = true, withMap = false }) {
                         href={href}
                         target="_blank"
                         rel="noreferrer"
-                        className="shrink-0 rounded-full border border-bone/15 px-4 py-2.5 font-mono text-[13px] font-semibold uppercase tracking-[0.08em] text-bone-600 transition-all duration-400 hover:border-steel hover:text-bone sm:text-[14px]"
+                        className="rounded-full border border-bone/15 px-4 py-2.5 font-mono text-[14px] font-semibold uppercase tracking-[0.08em] text-bone-600 transition-all duration-400 hover:border-steel hover:text-bone"
                       >
                         {label}
                       </a>

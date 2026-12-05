@@ -12,7 +12,7 @@ export default function Footer() {
       <div className="mx-auto max-w-[1680px] px-5 pt-20 md:px-10 md:pt-28">
         {/* ---------- Columns ---------- */}
         <div className="grid gap-12 pb-16 md:grid-cols-12 md:gap-8 md:pb-24">
-          <div className="md:col-span-5">
+          <div className="md:col-span-6">
             <div className="flex items-center gap-4">
               <Image src="/brands/agt-logo-blue.png" alt="" width={48} height={72} className="h-16 w-auto" />
               <div>
@@ -30,7 +30,7 @@ export default function Footer() {
               customers across Kanyakumari district.
             </p>
 
-            <div className="mt-8 flex flex-nowrap gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <div className="mt-8 flex flex-wrap gap-2">
               {[
                 ["Facebook", company.social.facebook],
                 ["Instagram", company.social.instagram],
@@ -42,7 +42,7 @@ export default function Footer() {
                   href={href}
                   target="_blank"
                   rel="noreferrer"
-                  className="btn btn-ghost shrink-0 !px-4 !py-2.5 text-[13px] tracking-[0.12em] sm:!px-5 sm:text-[14px] sm:tracking-[0.16em]"
+                  className="btn btn-ghost !px-4 !py-2 text-[13px] tracking-[0.12em] xl:!px-5 xl:!py-2.5 xl:text-[14px] xl:tracking-[0.16em]"
                 >
                   {label}
                 </a>
@@ -50,7 +50,7 @@ export default function Footer() {
             </div>
           </div>
 
-          <div className="md:col-span-3">
+          <div className="md:col-span-2">
             <p className="eyebrow mb-6">Quick links</p>
             <ul className="space-y-3">
               {nav.map((n) => (
