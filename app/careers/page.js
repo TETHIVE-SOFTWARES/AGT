@@ -11,7 +11,9 @@ export default function CareersPage() {
   return (
     <main>
       <PageHero
-        image="/img/careers-bay.webp"
+        image="/img/careers-yard.webp"
+        imageAlt="Yard worker wheeling cement bags through the bay doorway"
+        fullImage
         eyebrow="09 — Careers"
         title="Build"
         accent="with us."

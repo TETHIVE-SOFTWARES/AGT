@@ -11,7 +11,9 @@ export default function EventsPage() {
   return (
     <main>
       <PageHero
-        image="/img/events-hero.webp"
+        image="/img/events-yard.webp"
+        imageAlt="Yard crew stacking bricks beside a mixer truck and silo"
+        fullImage
         eyebrow="07 — Record"
         title="Meets, openings"
         accent="and dealerships."

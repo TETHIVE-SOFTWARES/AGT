@@ -10,7 +10,10 @@ export default function AdminHome() {
   return (
     <main>
       <PageHero
-        image="/img/desk-hero.webp"
+        image="/img/desk-office.webp"
+        imageAlt="Office desk overlooking the materials yard through a window"
+        fullImage
+        aspect="2024/778"
         eyebrow="Desk"
         title="The yard"
         accent="desk."

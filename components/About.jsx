@@ -238,7 +238,9 @@ export default function About() {
                       <span className="text-steel-400">{s.value}</span>
                     ) : (
                       <>
-                        <span data-count={s.value}>0</span>
+                        <span className="text-steel-400" data-count={s.value}>
+                          0
+                        </span>
                         <span className="text-steel-400">{s.suffix}</span>
                       </>
                     )}

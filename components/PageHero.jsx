@@ -10,8 +10,23 @@ import { blurFor } from "@/lib/blur";
 /**
  * Inner-page hero. Same photo, gradient and slow zoom as the homepage hero,
  * shortened to about half a viewport.
+ *
+ * fullImage: bright photo, no overscan zoom, no dark wash — same nav clearance as Contact.
  */
-export default function PageHero({ image, eyebrow, title, accent, intro, crumb, parent, layout, actions, imageAlt = "" }) {
+export default function PageHero({
+  image,
+  eyebrow,
+  title,
+  accent,
+  intro,
+  crumb,
+  parent,
+  layout,
+  actions,
+  imageAlt = "",
+  fullImage = false,
+  aspect: _aspect = "16/9",
+}) {
   const root = useRef(null);
   const blur = image ? blurFor(image) : undefined;
   const uploaded = image?.startsWith("data:") || image?.startsWith("blob:");
@@ -26,27 +41,65 @@ export default function PageHero({ image, eyebrow, title, accent, intro, crumb, 
         { opacity: 0, y: 28 },
         { opacity: 1, y: 0, duration: 0.9, ease: "power3.out", stagger: 0.08 }
       );
-      gsap.fromTo(
-        ".ph-shot",
-        { scale: 1.18 },
-        { scale: 1.05, duration: 14, ease: "power2.out" }
-      );
+      // Cropping zoom only on framed heroes — fullImage keeps every pixel.
+      if (!fullImage) {
+        gsap.fromTo(
+          ".ph-shot",
+          { scale: 1.18 },
+          { scale: 1.05, duration: 14, ease: "power2.out" }
+        );
+      }
     }, root);
     return () => ctx.revert();
-  }, [title, image, layout]);
+  }, [title, image, layout, fullImage]);
+
+  const crumbs = (
+    <p className="ph-rise mb-6 break-words font-mono text-[14px] uppercase tracking-[0.12em] text-bone-500 sm:tracking-[0.24em]">
+      <Link href="/" className="link-sweep text-bone-600 transition-colors hover:text-bone">
+        Home
+      </Link>
+      {parent ? (
+        <>
+          <span className="mx-2 text-bone-400">/</span>
+          <Link
+            href={parent.href}
+            className="link-sweep text-bone-600 transition-colors hover:text-bone"
+          >
+            {parent.label}
+          </Link>
+        </>
+      ) : null}
+      <span className="mx-2 text-bone-400">/</span>
+      <span className="text-bone">{crumb}</span>
+    </p>
+  );
+
+  const heading = (
+    <>
+      <p className="ph-rise eyebrow mb-5 md:mb-7">{eyebrow}</p>
+      <h1 className="ph-rise display break-words text-bone">
+        <span className="block text-[clamp(2.15rem,10vw,3.4rem)] leading-[1.02] md:text-[6.1vw]">{title}</span>
+        {accent ? (
+          <span className="block text-[clamp(2.15rem,10vw,3.4rem)] leading-[1.02] text-steel-400 md:text-[6.1vw]">
+            {accent}
+          </span>
+        ) : null}
+      </h1>
+      {intro ? (
+        <p className="ph-rise mt-6 max-w-[48ch] text-[19px] font-semibold leading-relaxed text-bone-600 drop-shadow-[0_1px_10px_rgba(0,0,0,0.55)] md:mt-8 md:text-[21px] md:leading-[1.55]">
+          {intro}
+        </p>
+      ) : null}
+      {actions ? <div className="ph-rise mt-8">{actions}</div> : null}
+    </>
+  );
 
   if (layout === "split") {
     return (
       <section ref={root} className="on-dark relative bg-ink pt-28 md:pt-36">
         <div className="mx-auto grid max-w-[1680px] items-start gap-10 px-5 pb-16 md:px-10 md:pb-20 lg:grid-cols-12 lg:gap-16">
           <div className="lg:col-span-5">
-            <p className="ph-rise mb-6 break-words font-mono text-[14px] uppercase tracking-[0.12em] text-bone-500 sm:tracking-[0.24em]">
-              <Link href="/" className="link-sweep text-bone-600 transition-colors hover:text-bone">
-                Home
-              </Link>
-              <span className="mx-2 text-bone-400">/</span>
-              <span className="text-bone">{crumb}</span>
-            </p>
+            {crumbs}
             <p className="ph-rise eyebrow mb-5 md:mb-7">{eyebrow}</p>
             <h1 className="ph-rise display max-w-[14ch] break-words text-[clamp(2.15rem,10vw,3.4rem)] leading-[1.02] text-bone md:text-[4.4vw]">
               {title}
@@ -85,6 +138,37 @@ export default function PageHero({ image, eyebrow, title, accent, intro, crumb, 
     );
   }
 
+  // Bright photo heroes (careers/events/desk): same spacing as Contact so
+  // crumbs clear the fixed nav. No overscan zoom, no dark wash.
+  if (fullImage) {
+    return (
+      <section ref={root} className="relative min-h-[50vh] w-full overflow-hidden bg-ink md:min-h-[60vh]">
+        <div className="absolute inset-0">
+          {image && !uploaded ? (
+            <Image
+              src={image}
+              alt={imageAlt}
+              fill
+              priority
+              sizes="100vw"
+              placeholder={blur ? "blur" : "empty"}
+              blurDataURL={blur}
+              className="object-cover object-center"
+            />
+          ) : image ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={image} alt={imageAlt} className="h-full w-full object-cover object-center" />
+          ) : null}
+        </div>
+
+        <div className="photo-type relative z-10 mx-auto flex min-h-[62vh] max-w-[1680px] flex-col justify-end px-5 pb-16 pt-32 md:min-h-[60vh] md:px-10 md:pb-16 md:pt-36 [text-shadow:0_1px_10px_rgba(0,0,0,0.45)]">
+          {crumbs}
+          {heading}
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section ref={root} className="on-dark relative min-h-[50vh] overflow-hidden bg-ink md:min-h-[60vh]">
       <div className="ph-shot absolute inset-[-8%] will-change-transform">
@@ -115,42 +199,8 @@ export default function PageHero({ image, eyebrow, title, accent, intro, crumb, 
       </div>
 
       <div className="photo-type relative z-10 mx-auto flex min-h-[62vh] max-w-[1680px] flex-col justify-end px-5 pb-16 pt-32 md:min-h-[60vh] md:px-10 md:pb-16 md:pt-36">
-        <p className="ph-rise mb-6 break-words font-mono text-[14px] uppercase tracking-[0.12em] text-bone-500 sm:tracking-[0.24em]">
-          <Link href="/" className="link-sweep text-bone-600 transition-colors hover:text-bone">
-            Home
-          </Link>
-          {parent ? (
-            <>
-              <span className="mx-2 text-bone-400">/</span>
-              <Link
-                href={parent.href}
-                className="link-sweep text-bone-600 transition-colors hover:text-bone"
-              >
-                {parent.label}
-              </Link>
-            </>
-          ) : null}
-          <span className="mx-2 text-bone-400">/</span>
-          <span className="text-bone">{crumb}</span>
-        </p>
-
-        <p className="ph-rise eyebrow mb-5 md:mb-7">{eyebrow}</p>
-
-        <h1 className="ph-rise display break-words text-bone">
-          <span className="block text-[clamp(2.15rem,10vw,3.4rem)] leading-[1.02] md:text-[6.1vw]">{title}</span>
-          {accent ? (
-            <span className="block text-[clamp(2.15rem,10vw,3.4rem)] leading-[1.02] text-steel-400 md:text-[6.1vw]">
-              {accent}
-            </span>
-          ) : null}
-        </h1>
-
-        {intro ? (
-          <p className="ph-rise mt-6 max-w-[46ch] text-[18px] leading-relaxed text-bone-600 md:mt-8 md:text-base">
-            {intro}
-          </p>
-        ) : null}
-        {actions ? <div className="ph-rise mt-8">{actions}</div> : null}
+        {crumbs}
+        {heading}
       </div>
     </section>
   );

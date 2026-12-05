@@ -94,8 +94,8 @@ input::placeholder, textarea::placeholder {
 }
 
 /* ---------- Line + char masking for GSAP reveals ---------- */
-/* Full-frame photos size their box to the image itself (e.g. aspect-[9/16])
-   and use object-contain, so nothing is cropped. */
+/* Full-frame photos size their box to the image itself (e.g. aspect-[9/16],
+   careers-yard 2149/732) and fill without cropping or a dark wash. */
 .mask-line { display: block; overflow: hidden; }
 .mask-line > span { display: block; will-change: transform; }
 
@@ -462,7 +462,7 @@ input::placeholder, textarea::placeholder {
 .photo-type .text-bone-400 {
   color: #fff;
 }
-.photo-type .text-steel-400 { color: rgb(111 158 209); }
+.photo-type .text-steel-400 { color: rgb(3 43 116); }
 .photo-type a:hover { color: #fff; }
 .photo-type .btn-ghost {
   border-color: rgb(255 255 255 / 0.55);

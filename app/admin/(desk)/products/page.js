@@ -10,7 +10,10 @@ export default function AdminProductsPage() {
   return (
     <main>
       <PageHero
-        image="/img/openings-hero.webp"
+        image="/img/products-board.webp"
+        imageAlt="Corkboard, clipboard and safety vest on a site-office wall"
+        fullImage
+        aspect="1024/336"
         eyebrow="03 — Products"
         title="Products &"
         accent="enquiry."

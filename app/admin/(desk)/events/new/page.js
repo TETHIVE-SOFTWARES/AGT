@@ -11,7 +11,10 @@ export default function NewEventPage() {
   return (
     <main>
       <PageHero
-        image="/img/record-hero.webp"
+        image="/img/record-photos.webp"
+        imageAlt="Printed yard photos spread on a wooden desk beside a notebook"
+        fullImage
+        aspect="1024/344"
         eyebrow="01 — Events"
         title="Add"
         accent="event."
