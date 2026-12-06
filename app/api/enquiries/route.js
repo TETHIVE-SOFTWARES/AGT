@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { waitUntil } from "@vercel/functions";
 import { query } from "@/lib/server/db";
 import { ensureSchema } from "@/lib/server/schema";
 import { notifyList, renderEmail, sendMail, whatsappLink } from "@/lib/server/mail";
@@ -6,6 +7,8 @@ import { fail, requireDesk } from "@/lib/server/guard";
 import { rateLimited, text, validEmail, validPhone } from "@/lib/server/validate";
 
 export const dynamic = "force-dynamic";
+// Room for SMTP after the reply; waitUntil keeps a Vercel function alive until the mail is sent.
+export const maxDuration = 30;
 
 /** GET — desk only. Newest enquiries first. */
 export async function GET() {
@@ -121,8 +124,7 @@ export async function POST(request) {
         }),
       })
       : Promise.resolve();
-    // Render runs a long-lived Node server, so the emails keep sending after the reply.
-    Promise.all([notifyYard, receipt]).catch((error) => console.error("[mail]", error));
+    waitUntil(Promise.all([notifyYard, receipt]).catch((error) => console.error("[mail]", error)));
 
     return NextResponse.json({ ok: true, id }, { status: 201 });
   } catch (error) {
