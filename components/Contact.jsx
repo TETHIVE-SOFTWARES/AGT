@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Media from "@/components/Media";
 import { initGsap, splitChars } from "@/lib/anim";
-import { enquiryWhatsAppUrl, submitEnquiry } from "@/lib/api";
+import { openWhatsApp, submitEnquiry } from "@/lib/api";
 import { company, products } from "@/lib/data";
 
 const SERVICES = [
@@ -73,18 +73,23 @@ export default function Contact({ lead = true, withMap = false }) {
     return () => ctx.revert();
   }, []);
 
-  /* No backend yet — log the enquiry, then hand it to WhatsApp, prefilled. */
+  /* Opens WhatsApp with the message already written, and saves + emails the enquiry. */
   const submit = (e) => {
     e.preventDefault();
+    if (!/^(?:\+?91[\s-]?)?[6-9]\d{9}$/.test(form.phone.replace(/[\s()-]/g, ""))) {
+      e.currentTarget.elements[1]?.setCustomValidity("Enter a 10-digit mobile number.");
+      e.currentTarget.reportValidity();
+      return;
+    }
     const payload = {
-      name: form.name,
-      phone: form.phone,
-      email: form.email,
+      name: form.name.trim(),
+      phone: form.phone.trim(),
+      email: form.email.trim(),
       service: form.service,
-      message: form.message,
+      message: form.message.trim(),
     };
-    window.open(enquiryWhatsAppUrl(payload), "_blank", "noopener");
-    submitEnquiry(payload);
+    openWhatsApp(payload);
+    submitEnquiry({ ...payload, channel: "whatsapp" });
   };
 
   const field =
@@ -175,7 +180,10 @@ export default function Contact({ lead = true, withMap = false }) {
                 inputMode="tel"
                 autoComplete="tel"
                 value={form.phone}
-                onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                onChange={(e) => {
+                  e.target.setCustomValidity("");
+                  setForm({ ...form, phone: e.target.value });
+                }}
                 required
               />
               <input
@@ -228,7 +236,7 @@ export default function Contact({ lead = true, withMap = false }) {
             </div>
 
             <p className={`ct-field mt-5 font-mono text-[14px] leading-relaxed tracking-[0.1em] ${lead ? "text-bone-500" : "text-bone-600"}`}>
-              SENDS A PREFILLED MESSAGE TO THE YARD — NOTHING IS STORED ON THIS PAGE.
+              OPENS WHATSAPP WITH YOUR MESSAGE ALREADY WRITTEN — JUST PRESS SEND.
             </p>
           </form>
 

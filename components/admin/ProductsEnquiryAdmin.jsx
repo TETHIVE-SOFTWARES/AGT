@@ -107,8 +107,8 @@ export default function ProductsEnquiryAdmin() {
           title={pending.title}
           body={
             pending.hasProduct
-              ? "This will remove the product from the catalogue and the contact enquiry form in this browser."
-              : "This will remove it from the contact enquiry form in this browser."
+              ? "This will remove the product from the catalogue and the contact enquiry form."
+              : "This will remove it from the contact enquiry form."
           }
           onConfirm={onDelete}
           onCancel={() => setPending(null)}
