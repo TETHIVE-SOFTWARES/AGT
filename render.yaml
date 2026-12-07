@@ -1,0 +1,36 @@
+# Render Blueprint for the web service. The database is hosted on Neon (neon.tech), not on Render.
+# Dashboard: New -> Blueprint -> pick this repo. Fill the "sync: false" values when asked.
+services:
+  - type: web
+    name: agt-web
+    runtime: node
+    region: singapore        # pick the Render region closest to your Neon project's region
+    plan: free               # free plan sleeps when idle; use 'starter' later to stay awake
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: 20
+      - key: DATABASE_URL
+        sync: false                    # paste the Neon connection string (the pooled one)
+      - key: DATABASE_SSL
+        value: "true"                  # Neon requires SSL
+      - key: ADMIN_PASSWORD
+        generateValue: true            # Render makes one; read it in the Environment tab
+      - key: SITE_URL
+        sync: false
+      - key: SMTP_HOST
+        value: smtp-relay.brevo.com   # Brevo; Render free blocks ports 25/465/587, so use 2525
+      - key: SMTP_PORT
+        value: 2525
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: MAIL_FROM
+        sync: false
+      - key: MAIL_TO
+        sync: false
+      - key: NEXT_PUBLIC_ENQUIRY_WHATSAPP
+        value: "916385801701"
