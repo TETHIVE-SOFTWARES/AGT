@@ -241,6 +241,38 @@ export default function ContactYard() {
   }, []);
 
   useEffect(() => {
+    if (!catalogue.length) return;
+    try {
+      const raw =
+        window.sessionStorage.getItem("agt.quote.v1") ||
+        window.localStorage.getItem("agt.quote.v1");
+      const items = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(items) || !items.length) return;
+
+      const titles = [...new Set(items.map((item) => item.title).filter(Boolean))];
+      const matchedIds = catalogue
+        .filter((material) => titles.includes(material.title))
+        .map((material) => material.id);
+      if (matchedIds.length) {
+        setSelectedIds((prev) => [...new Set([...prev, ...matchedIds])]);
+      }
+
+      const lines = items.map((item) => {
+        const detail = [item.brand, item.size, item.weight, item.qty ? `qty ${item.qty}${item.unit ? ` ${item.unit}` : ""}` : ""]
+          .filter(Boolean)
+          .join(" · ");
+        return detail ? `${item.title}: ${detail}` : item.title;
+      });
+      setForm((prev) => {
+        if (prev.notes.trim()) return prev;
+        return { ...prev, notes: `Quote from catalogue:\n${lines.join("\n")}` };
+      });
+    } catch {
+      /* ignore bad quote payload */
+    }
+  }, [catalogue]);
+
+  useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const { gsap } = initGsap();
     const ctx = gsap.context(() => {
