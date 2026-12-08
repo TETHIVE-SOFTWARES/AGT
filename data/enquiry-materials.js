@@ -67,7 +67,7 @@ export const seedEnquiryMaterials = [
   mat(16, "enq-hiflex", "Seal & Dry Hi-Flex", {
     selects: [select("pack", "Hi-Flex pack size", [...hiFlexPacks])],
   }),
-  mat(17, "enq-tilefixo", "Tilefixo"),
+  mat(17, "enq-tilefixo", "Tile Fixo"),
   mat(18, "enq-tile-flex", "Tile Flex", {
     selects: [select("variant", "Tile Flex variant", [...tileFlexVariants])],
   }),

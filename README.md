@@ -120,8 +120,8 @@ after hand-swapping a file in `public/img/`.
 
 ## Form behaviour
 
-The contact form saves the enquiry to PostgreSQL, emails the yard and the customer, and the
-"Send via WhatsApp" button opens WhatsApp with the message prefilled (see Backend below).
+There is no backend. The enquiry form opens WhatsApp with a prefilled message to the yard number,
+which is a genuine working path for this business. Wiring it to email or a CRM is a later step.
 
 ## Performance
 
@@ -157,42 +157,3 @@ style-and-layout at 3.8 ms median / 9.4 ms worst against a 16.7 ms frame budget.
 
 - Respects `prefers-reduced-motion`: smooth scroll, pinning and scrubbed timelines are all skipped.
 - Custom cursor is disabled on touch devices; a WhatsApp button appears there instead.
-
-
-## Backend (Next.js + PostgreSQL + SMTP)
-
-No separate server: the API lives in `app/api` (Next.js route handlers).
-
-```bash
-cp .env.example .env.local   # set DATABASE_URL, ADMIN_PASSWORD, SMTP_*
-createdb agt
-npm run dev
-```
-
-- **Database** — PostgreSQL via `pg` (`lib/server/db.js`). Tables are created and the starter
-  events / jobs / products are loaded on the first request (`lib/server/schema.js`, `seed.js`).
-  Events, jobs, products and contact-form materials share one table shape; to add another
-  managed list, add it to `CONTENT_TABLES` and `COLLECTIONS` (`lib/server/repo.js`).
-  `enquiries`, `applications` (with resume) and `uploads` (photos) are their own tables.
-- **Email** — plain SMTP through nodemailer (`lib/server/mail.js`). With `SMTP_HOST` empty, mail is
-  printed to the server console. Enquiries and applications email the yard and send the visitor a receipt.
-- **WhatsApp** — the "Send via WhatsApp" buttons open `wa.me` with the whole enquiry already written,
-  and also save + email the enquiry.
-- **Yard desk** — `/admin`, password in `ADMIN_PASSWORD`. All write endpoints require its cookie.
-  Public endpoints: `GET /api/{events,jobs,products,enquiry-materials}`, `POST /api/enquiries`, `POST /api/applications`.
-
-## Deploying on Render (database on Neon)
-
-1. At neon.tech create a project, then copy its connection string from **Connect** (choose the
-   *pooled* one, the host contains `-pooler`).
-2. Push the repo to GitHub, then in Render choose **New -> Blueprint** and pick it.
-3. Fill the prompted values: `DATABASE_URL` (the Neon string), `SITE_URL`, `SMTP_USER` / `SMTP_PASS`
-   (Brevo SMTP login and key), `MAIL_FROM`, `MAIL_TO`. `ADMIN_PASSWORD` is generated; read it under
-   the service's **Environment** tab.
-4. Tables and starter data are created on the first request. Nothing else to run.
-
-Email: Render's free plan blocks SMTP ports 25/465/587, so the blueprint uses Brevo
-(`smtp-relay.brevo.com`, port **2525**, free 300 emails a day). Verify the sender address in Brevo
-first. `NEXT_PUBLIC_*` values are baked in at build time, so redeploy after changing them. The free
-web service sleeps after ~15 minutes idle (first visit then takes ~30-60 s), and Neon's free database
-also wakes on first use.

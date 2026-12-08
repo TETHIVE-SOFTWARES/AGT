@@ -3,7 +3,7 @@ import PageHero from "@/components/PageHero";
 
 export const metadata = {
   title: "Admin — Ambika Global Traders",
-  description: "Yard desk for events and careers. Not linked from the public site.",
+  description: "Yard desk for products, enquiry, events and careers. Not linked from the public site.",
 };
 
 export default function AdminHome() {
@@ -17,7 +17,7 @@ export default function AdminHome() {
         eyebrow="Desk"
         title="The yard"
         accent="desk."
-        intro="Events, posters, products and enquiry details edited here are saved to the database and show on the public pages for everyone."
+        intro="Events, posters, products and enquiry details edited here show on the public pages in this browser. Nothing is sent to a server yet."
         crumb="Desk"
       />
       <section className="mx-auto max-w-[1680px] px-5 pb-16 pt-16 md:px-10 md:pb-24 md:pt-20">
@@ -42,7 +42,7 @@ export default function AdminHome() {
             <p className="eyebrow mb-4">03</p>
             <h2 className="display text-3xl text-bone">Products & Enquiry</h2>
             <p className="mt-3 text-sm leading-relaxed text-bone-600">
-              Manage catalogue products together with contact materials, dropdowns and quantity fields.
+              Manage What we stock by category, plus contact materials, dropdowns and quantities for My Quote.
             </p>
             <span className="absolute inset-x-0 bottom-0 block h-px w-0 bg-steel transition-all duration-700 group-hover:w-full" />
           </Link>

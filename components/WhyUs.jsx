@@ -23,10 +23,20 @@ export default function WhyUs() {
         const panels = gsap.utils.toArray(".why-panel");
         panels.forEach((panel, i) => {
           if (i >= panels.length - 1) return;
+          /* Scale + soft veil only — never drop panel opacity (that punches a black hole
+             through the sticky stack while the next card scrolls in). */
           gsap.to(panel.querySelector(".why-inner"), {
-            scale: 0.94,
-            opacity: 0.62,
-            filter: "brightness(0.72)",
+            scale: 0.97,
+            ease: "none",
+            scrollTrigger: {
+              trigger: panels[i + 1],
+              start: "top bottom",
+              end: "top top",
+              scrub: true,
+            },
+          });
+          gsap.to(panel.querySelector(".why-veil"), {
+            opacity: 0.28,
             ease: "none",
             scrollTrigger: {
               trigger: panels[i + 1],
@@ -107,8 +117,12 @@ export default function WhyUs() {
 
       {/* Stacked panels */}
       {whyPanels.map((p, i) => (
-        <div key={p.n} className="why-panel w-full md:sticky md:top-[7.5vh] md:h-[85vh]">
+        <div key={p.n} className="why-panel w-full bg-ink md:sticky md:top-[7.5vh] md:h-[85vh]">
           <div className="why-inner relative grid h-auto w-full grid-rows-[minmax(200px,36vh)_auto] overflow-hidden bg-ink md:h-full md:origin-center md:grid-cols-2 md:grid-rows-1">
+            <div
+              className="why-veil pointer-events-none absolute inset-0 z-20 bg-ink opacity-0"
+              aria-hidden
+            />
             {/* ---------- Text, on its own surface ---------- */}
             <div
               className={`relative z-10 order-2 flex items-center px-5 py-8 md:px-12 md:py-10 lg:px-16 ${

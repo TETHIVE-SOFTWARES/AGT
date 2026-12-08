@@ -181,16 +181,9 @@ export default function CatalogueItemForm({ itemId = "" }) {
     }
     setSaving(true);
     let img = form.img?.url || "";
-    try {
-      if (form.img?.file) {
-        const uploaded = await uploadImage(form.img.file);
-        img = uploaded.url;
-      }
-    } catch (error) {
-      setSaving(false);
-      setNoticeBad(true);
-      setNotice(error.message || "Could not upload the photo. Try a smaller image.");
-      return;
+    if (form.img?.file) {
+      const uploaded = await uploadImage(form.img.file);
+      img = uploaded.url;
     }
 
     const title = form.title.trim();
@@ -220,8 +213,8 @@ export default function CatalogueItemForm({ itemId = "" }) {
     setNoticeBad(!saved?.persisted);
     setNotice(
       saved?.persisted
-        ? "Saved. The photo goes to the Products page; contact details go to the enquiry form."
-        : "Could not save. Your desk session may have expired — log in again and retry."
+        ? "Saved in this browser. The photo feeds What we stock; contact fields feed the enquiry form and My Quote."
+        : "Could not store this in the browser. It will disappear after a refresh — use a smaller image."
     );
     if (saved?.persisted) {
       setForm((current) => ({
@@ -286,7 +279,7 @@ export default function CatalogueItemForm({ itemId = "" }) {
           </label>
 
           <label className="relative z-[1] mb-8 block">
-            <span className={LABEL}>Brands line — Products page</span>
+            <span className={LABEL}>Brands line — What we stock</span>
             <input
               className={FIELD}
               placeholder="Ramco · UltraTech · Dalmia"
@@ -296,7 +289,7 @@ export default function CatalogueItemForm({ itemId = "" }) {
           </label>
 
           <label className="relative z-[1] mb-8 block">
-            <span className={LABEL}>Short note — Products page</span>
+            <span className={LABEL}>Short note — What we stock</span>
             <textarea
               className={`${FIELD} min-h-[96px] resize-y`}
               rows={3}
@@ -308,9 +301,9 @@ export default function CatalogueItemForm({ itemId = "" }) {
         </div>
 
         <div className="flex flex-col lg:col-span-6">
-          <p className={LABEL}>Photo — Products page</p>
+          <p className={LABEL}>Photo — What we stock</p>
           <p className="mt-2 text-sm leading-relaxed text-bone-600">
-            Leave empty for contact-only items. With a photo, the item also appears on the catalogue.
+            Leave empty for contact-only items. With a photo, the item appears in the step catalogue.
           </p>
           <div
             className={
@@ -368,7 +361,8 @@ export default function CatalogueItemForm({ itemId = "" }) {
       <div className="mt-14 border-t border-bone/15 pt-10">
         <h3 className="font-display text-2xl uppercase tracking-wide text-bone">Contact enquiry</h3>
         <p className="mt-2 max-w-[56ch] text-sm leading-relaxed text-bone-600">
-          These dropdowns and the quantity field appear when this item is picked on the contact page.
+          These dropdowns and the quantity field appear when this item is picked on the contact page —
+          including when My Quote sends the shopper here via Send enquiry.
         </p>
 
         <div className="mt-8 grid gap-8 sm:grid-cols-2">

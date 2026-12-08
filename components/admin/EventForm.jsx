@@ -126,23 +126,16 @@ export default function EventForm({ eventId = "" }) {
     setSaving(true);
     setNotice("");
     let coverImage = form.cover?.url || "";
+    if (form.cover?.file) {
+      const uploaded = await uploadImage(form.cover.file);
+      coverImage = uploaded.url;
+    }
     const gallery = [];
-    try {
-      if (form.cover?.file) {
-        const uploaded = await uploadImage(form.cover.file);
-        coverImage = uploaded.url;
-      }
-      for (const item of form.gallery) {
-        if (item.file) {
-          const uploaded = await uploadImage(item.file);
-          gallery.push(uploaded.url);
-        } else if (item.url) gallery.push(item.url);
-      }
-    } catch (error) {
-      setSaving(false);
-      setNoticeBad(true);
-      setNotice(error.message || "Could not upload the photo. Try a smaller image.");
-      return;
+    for (const item of form.gallery) {
+      if (item.file) {
+        const uploaded = await uploadImage(item.file);
+        gallery.push(uploaded.url);
+      } else if (item.url) gallery.push(item.url);
     }
     const payload = {
       title: form.title.trim(),
@@ -158,8 +151,8 @@ export default function EventForm({ eventId = "" }) {
     setNoticeBad(!saved?.persisted);
     setNotice(
       saved?.persisted
-        ? "Saved. The public events page will show it."
-        : "Could not save. Your desk session may have expired — log in again and retry."
+        ? "Saved in this browser. The public events page will show it."
+        : "Could not store this in the browser. It will disappear after a refresh — use a smaller image."
     );
     if (saved?.persisted && !editing) setForm(blank());
     if (saved?.persisted && editing) {

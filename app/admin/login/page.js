@@ -18,7 +18,8 @@ export default async function AdminLoginPage() {
         <span className="block text-steel-400">desk.</span>
       </h1>
       <p className="mt-6 max-w-[46ch] text-[18px] leading-relaxed text-bone-600">
-        Events and posters edited here show on the public pages.
+        Products, contact enquiry materials, events and careers edited here show on the public pages in this
+        browser.
       </p>
       <AdminLogin />
     </main>

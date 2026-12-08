@@ -142,17 +142,17 @@ export default function Products() {
                   <article
                     key={p.id || p.n}
                     style={frame ? { aspectRatio: frame } : undefined}
-                    className={`pr-card p-card scanline group relative h-[52vh] min-h-[340px] max-h-[520px] shrink-0 snap-start overflow-hidden border border-bone/10 bg-ink-700 ${
-                      frame ? "w-auto" : "w-[78vw] sm:w-[48vw] md:w-[30vw] lg:w-[24vw]"
+                    className={`pr-card p-card scanline group relative h-[68vh] min-h-[440px] max-h-[640px] shrink-0 snap-start overflow-hidden border border-bone/10 bg-ink-700 ${
+                      frame ? "w-auto" : "w-[84vw] sm:w-[54vw] md:w-[32vw] lg:w-[25vw]"
                     }`}
                   >
                     <Media
                       src={p.img}
                       alt={p.title}
-                      sizes={frame ? "70vw" : "(max-width: 768px) 72vw, 26vw"}
-                      fit="contain"
+                      sizes={frame ? "80vw" : "(max-width: 768px) 78vw, 28vw"}
+                      fit={p.title === "Cement" || !frame ? "cover" : "contain"}
                       scrim={false}
-                      className="pr-media absolute inset-5 bottom-16 md:inset-7 md:bottom-20"
+                      className="pr-media absolute inset-0"
                     />
 
                     {/* Index */}
@@ -189,7 +189,7 @@ export default function Products() {
 
             {/* Tail card — closes the sequence with a call to action */}
             {products.length ? (
-              <article className="relative flex h-[52vh] min-h-[340px] max-h-[520px] w-[78vw] shrink-0 snap-start flex-col justify-between border border-steel/25 bg-steel-700/50 p-6 sm:w-[48vw] md:w-[30vw] md:p-9 lg:w-[24vw]">
+              <article className="relative flex h-[68vh] min-h-[440px] max-h-[640px] w-[84vw] shrink-0 snap-start flex-col justify-between border border-steel/25 bg-steel-700/50 p-6 sm:w-[54vw] md:w-[32vw] md:p-9 lg:w-[25vw]">
                 <span className="font-mono text-[14px] tracking-[0.25em] text-steel-300">
                   {String(products.length + 1).padStart(2, "0")}
                 </span>

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Media from "@/components/Media";
 import PageHero from "@/components/PageHero";
 import { initGsap } from "@/lib/anim";
-import { getCatalogueItems, openWhatsApp, submitEnquiry } from "@/lib/api";
+import { enquiryWhatsAppUrl, getCatalogueItems, submitEnquiry } from "@/lib/api";
 import {
   tmtBarDetailLabel,
   tmtBarOptions,
@@ -115,23 +115,6 @@ function TownField({ value, onChange }) {
   );
 }
 
-function Mark({ children }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      className="h-7 w-7 text-steel transition-transform duration-500 group-hover:translate-x-1"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.6"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      {children}
-    </svg>
-  );
-}
-
 function kolkataOpen(date = new Date()) {
   const parts = Object.fromEntries(
     new Intl.DateTimeFormat("en-US", {
@@ -192,6 +175,249 @@ function validate(form, selectedIds) {
   return errors;
 }
 
+/** Catalogue quote titles → contact enquiry material titles */
+const QUOTE_TITLE_ALIASES = {
+  "TMT Steel Rods": "TMT Bars",
+  "TMT Bars": "TMT Bars",
+  "TMT Rings": "TMT Rings",
+  Cement: "Cement",
+  "Binding Wire": "Binding Wire",
+  "M-Sand": "M-Sand",
+  "P-Sand": "P-Sand",
+  Jalli: "Jalli",
+  Bricks: "Bricks",
+  "Cement Bricks / Solid Blocks": "Cement Bricks / Solid Blocks",
+  Paints: "Paints",
+  Waterproofing: "Waterproofing",
+  "Bitu Pro": "Bitu Pro",
+  "Waterproofing Compound": "Waterproofing Compound",
+  "Weather Pro": "Weather Pro",
+  "Seal & Dry": "Seal & Dry",
+  "Seal & Dry Hi-Flex": "Seal & Dry Hi-Flex",
+  "Tile Fixo": "Tile Fixo",
+  "Tile Flex": "Tile Flex",
+  "Tile Grout": "Tile Grout",
+  "Epoxy Grout": "Epoxy Grout",
+  Doors: "Doors",
+  Windows: "Windows",
+  Gates: "Gates",
+  Hardware: "Hardware",
+};
+
+const BAR_BRAND_ALIASES = {
+  Tirumala: "TIRUMALA TMT",
+  "TIRUMALA TMT": "TIRUMALA TMT",
+  "TATA Tiscon": "TATA TMT",
+  "TATA TMT": "TATA TMT",
+  "AGNI Steels": "AGNI TMT",
+  "AGNI TMT": "AGNI TMT",
+};
+
+const RING_BRAND_ALIASES = {
+  "TATA Tiscon": "TATA",
+  TATA: "TATA",
+  "AGNI Steels": "AGNI",
+  AGNI: "AGNI",
+};
+
+function resolveEnquiryTitle(item) {
+  if (item.enquiryTitle) return item.enquiryTitle;
+  if (item.kind === "tmt-bars") return "TMT Bars";
+  if (item.kind === "tmt-rings") return "TMT Rings";
+  return QUOTE_TITLE_ALIASES[item.title] || item.title;
+}
+
+function findCatalogueMaterial(catalogue, item) {
+  const wanted = resolveEnquiryTitle(item);
+  return (
+    catalogue.find((material) => material.title === wanted) ||
+    catalogue.find((material) => material.title.toLowerCase() === String(wanted || "").toLowerCase()) ||
+    null
+  );
+}
+
+function applySelectDefaults(material, preferred = {}) {
+  const fields = {};
+  const packs = {};
+  for (const field of material.selects || []) {
+    const wanted = preferred[field.id];
+    const match =
+      wanted && field.options.includes(wanted)
+        ? wanted
+        : field.options.find((option) => option === wanted) ||
+          field.options.find((option) => String(option).toLowerCase() === String(wanted || "").toLowerCase()) ||
+          field.options[0] ||
+          "";
+    fields[field.id] = match;
+    if (field.packs) {
+      const packList = field.packs[match] || [];
+      const wantedPack = preferred[`${field.id}Pack`] || preferred.pack;
+      packs[field.id] =
+        (wantedPack && packList.includes(wantedPack) ? wantedPack : null) || packList[0] || "";
+    }
+  }
+  return { fields, packs };
+}
+
+const ENQUIRY_DRAFT_KEY = "agt.quote.enquiry";
+
+function loadQuoteItems() {
+  try {
+    const raw =
+      window.sessionStorage.getItem("agt.quote.v1") || window.localStorage.getItem("agt.quote.v1");
+    const items = raw ? JSON.parse(raw) : [];
+    return Array.isArray(items) ? items : [];
+  } catch {
+    return [];
+  }
+}
+
+function readEnquiryDraft() {
+  try {
+    const raw = window.sessionStorage.getItem(ENQUIRY_DRAFT_KEY);
+    if (!raw) return null;
+    const draft = JSON.parse(raw);
+    return draft && typeof draft === "object" ? draft : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeEnquiryDraft(draft) {
+  try {
+    window.sessionStorage.setItem(ENQUIRY_DRAFT_KEY, JSON.stringify(draft));
+  } catch {
+    /* ignore */
+  }
+}
+
+function clearEnquiryDraft() {
+  try {
+    window.sessionStorage.removeItem(ENQUIRY_DRAFT_KEY);
+    window.sessionStorage.removeItem("agt.quote.apply");
+  } catch {
+    /* ignore */
+  }
+}
+
+function buildEnquiryDraft(catalogue, items) {
+  const selectedIds = [];
+  const materialQtys = {};
+  const fieldValues = {};
+  const packValues = {};
+  let tmtBrand = null;
+  let tmtSize = null;
+  let tmtQty = "";
+  let ringBrand = null;
+  let ringDia = null;
+  let ringSize = null;
+  let ringQty = "";
+
+  const setQtyKeys = (material, qty) => {
+    if (qty == null || qty === "") return;
+    const value = String(qty);
+    materialQtys[material.id] = value;
+    if (material.enquiryId) materialQtys[material.enquiryId] = value;
+    if (material.title) materialQtys[material.title] = value;
+  };
+
+  for (const item of items) {
+    const material = findCatalogueMaterial(catalogue, item);
+    if (!material) continue;
+    if (!selectedIds.includes(material.id)) selectedIds.push(material.id);
+
+    const qty =
+      item.qty != null && item.qty !== ""
+        ? String(item.qty)
+        : item.quantity != null && item.quantity !== ""
+          ? String(item.quantity)
+          : "";
+
+    if (material.kind === "tmt-bars") {
+      const brandKey =
+        item.barKey ||
+        BAR_BRAND_ALIASES[item.brand] ||
+        (tmtBrands.includes(item.brand) ? item.brand : null);
+      if (brandKey && tmtBrands.includes(brandKey)) tmtBrand = brandKey;
+      const mm =
+        String(item.sizeMm || "").replace(/[^\d]/g, "") ||
+        String(item.size || "").replace(/[^\d]/g, "");
+      if (mm) tmtSize = mm;
+      if (qty) tmtQty = qty;
+      continue;
+    }
+
+    if (material.kind === "tmt-rings") {
+      const brandKey =
+        item.ringKey ||
+        RING_BRAND_ALIASES[item.brand] ||
+        (tmtRingBrands.includes(item.brand) ? item.brand : null);
+      if (brandKey && tmtRingBrands.includes(brandKey)) ringBrand = brandKey;
+      const dia = String(item.barMm || "").replace(/[^\d]/g, "");
+      if (dia) ringDia = dia;
+      if (item.ringSize) ringSize = String(item.ringSize);
+      else if (item.size && String(item.size).includes("·")) {
+        ringSize = String(item.size).split("·").pop().trim();
+      }
+      if (qty) ringQty = qty;
+      continue;
+    }
+
+    if (qty) setQtyKeys(material, qty);
+
+    const preferred = { ...(item.fields || {}) };
+    if (item.brand && !preferred.brand) preferred.brand = item.brand;
+    if (item.size && !preferred.variant && !preferred.color && !preferred.line && !preferred.pack) {
+      preferred.variant = item.size;
+      preferred.color = item.size;
+      preferred.line = item.size;
+      preferred.pack = item.size;
+    }
+    const applied = applySelectDefaults(material, preferred);
+    if (Object.keys(applied.fields).length) fieldValues[material.id] = applied.fields;
+    if (Object.keys(applied.packs).length) packValues[material.id] = applied.packs;
+  }
+
+  if (!selectedIds.length) return null;
+
+  const notes = items
+    .map((item) => {
+      const detail = [
+        item.brand,
+        item.size,
+        item.weight,
+        item.qty ? `qty ${item.qty}${item.unit ? ` ${item.unit}` : ""}` : "",
+      ]
+        .filter(Boolean)
+        .join(" · ");
+      return detail ? `${item.title}: ${detail}` : item.title;
+    })
+    .join("\n");
+
+  return {
+    selectedIds,
+    materialQtys,
+    fieldValues,
+    packValues,
+    tmtBrand,
+    tmtSize,
+    tmtQty,
+    ringBrand,
+    ringDia,
+    ringSize,
+    ringQty,
+    notes: notes ? `Quote from catalogue:\n${notes}` : "",
+  };
+}
+
+function qtyValueFor(material, materialQtys) {
+  const value =
+    materialQtys[material.id] ??
+    (material.enquiryId ? materialQtys[material.enquiryId] : undefined) ??
+    materialQtys[material.title];
+  return value == null || value === "" ? "" : String(value);
+}
+
 export default function ContactYard() {
   const root = useRef(null);
   const [form, setForm] = useState(emptyForm);
@@ -210,8 +436,6 @@ export default function ContactYard() {
   const [errors, setErrors] = useState({});
   const [sending, setSending] = useState("");
   const [sent, setSent] = useState(null);
-  const [toast, setToast] = useState("");
-
   const selectedMaterials = catalogue.filter((item) => selectedIds.includes(item.id));
   const wantsTmt = selectedMaterials.some((item) => item.kind === "tmt-bars");
   const wantsRings = selectedMaterials.some((item) => item.kind === "tmt-rings");
@@ -242,34 +466,45 @@ export default function ContactYard() {
 
   useEffect(() => {
     if (!catalogue.length) return;
+
+    let draft = readEnquiryDraft();
+    let shouldBuild = false;
     try {
-      const raw =
-        window.sessionStorage.getItem("agt.quote.v1") ||
-        window.localStorage.getItem("agt.quote.v1");
-      const items = raw ? JSON.parse(raw) : [];
-      if (!Array.isArray(items) || !items.length) return;
-
-      const titles = [...new Set(items.map((item) => item.title).filter(Boolean))];
-      const matchedIds = catalogue
-        .filter((material) => titles.includes(material.title))
-        .map((material) => material.id);
-      if (matchedIds.length) {
-        setSelectedIds((prev) => [...new Set([...prev, ...matchedIds])]);
-      }
-
-      const lines = items.map((item) => {
-        const detail = [item.brand, item.size, item.weight, item.qty ? `qty ${item.qty}${item.unit ? ` ${item.unit}` : ""}` : ""]
-          .filter(Boolean)
-          .join(" · ");
-        return detail ? `${item.title}: ${detail}` : item.title;
-      });
-      setForm((prev) => {
-        if (prev.notes.trim()) return prev;
-        return { ...prev, notes: `Quote from catalogue:\n${lines.join("\n")}` };
-      });
+      shouldBuild = window.sessionStorage.getItem("agt.quote.apply") === "1";
     } catch {
-      /* ignore bad quote payload */
+      shouldBuild = !draft;
     }
+
+    if (!draft && shouldBuild) {
+      const items = loadQuoteItems();
+      if (!items.length) return;
+      draft = buildEnquiryDraft(catalogue, items);
+      if (!draft) return;
+      writeEnquiryDraft(draft);
+      try {
+        window.sessionStorage.removeItem("agt.quote.apply");
+      } catch {
+        /* ignore */
+      }
+    }
+
+    if (!draft?.selectedIds?.length) return;
+
+    setSelectedIds(draft.selectedIds);
+    setMaterialQtys(draft.materialQtys || {});
+    setFieldValues(draft.fieldValues || {});
+    setPackValues(draft.packValues || {});
+    if (draft.tmtBrand) setTmtBrand(draft.tmtBrand);
+    if (draft.tmtSize) setTmtSize(draft.tmtSize);
+    if (draft.tmtQty) setTmtQty(String(draft.tmtQty));
+    if (draft.ringBrand) setRingBrand(draft.ringBrand);
+    if (draft.ringDia) setRingDia(draft.ringDia);
+    if (draft.ringSize) setRingSize(draft.ringSize);
+    if (draft.ringQty) setRingQty(String(draft.ringQty));
+    if (draft.notes) {
+      setForm((prev) => ({ ...prev, notes: draft.notes }));
+    }
+    setErrors((current) => ({ ...current, materials: undefined }));
   }, [catalogue]);
 
   useEffect(() => {
@@ -381,7 +616,7 @@ export default function ContactYard() {
     if (material.kind === "tmt-bars") return tmtQty.trim();
     if (material.kind === "tmt-rings") return ringQty.trim();
     if (!material.quantity) return "";
-    return (materialQtys[material.id] || "").trim();
+    return qtyValueFor(material, materialQtys).trim();
   };
 
   const withQty = (base, material) => {
@@ -457,13 +692,9 @@ export default function ContactYard() {
     if (Object.keys(next).length) return;
     const body = payload();
     setSending("enquiry");
-    const result = await submitEnquiry({ ...body, channel: "form" });
+    await submitEnquiry(body);
+    clearEnquiryDraft();
     setSending("");
-    if (!result.ok) {
-      setToast(result.error || "Could not send. Please try again or call the yard.");
-      window.setTimeout(() => setToast(""), 4000);
-      return;
-    }
     setSent(body);
   };
 
@@ -472,21 +703,13 @@ export default function ContactYard() {
     setErrors(next);
     if (Object.keys(next).length) return;
     const body = payload();
-    // WhatsApp opens first, inside the click, with the whole message already typed.
-    openWhatsApp(body);
-    // The enquiry is also saved and emailed to the yard, whatever happens in WhatsApp.
-    submitEnquiry({ ...body, channel: "whatsapp" });
-    setSent(body);
-  };
-
-  const copy = async (value) => {
-    try {
-      await navigator.clipboard.writeText(value);
-      setToast("Copied");
-    } catch {
-      setToast("Copy failed");
-    }
-    window.setTimeout(() => setToast(""), 1600);
+    window.open(enquiryWhatsAppUrl(body), "_blank", "noopener");
+    setSending("whatsapp");
+    submitEnquiry(body).then(() => {
+      clearEnquiryDraft();
+      setSending("");
+      setSent(body);
+    });
   };
 
   return (
@@ -514,135 +737,12 @@ export default function ContactYard() {
         }
       />
 
-      <section className="hair-t bg-ink py-24 md:py-36">
-        <div className="mx-auto max-w-[1680px] px-5 md:px-10">
-          <p data-reveal className="eyebrow mb-10">
-            01 — Reach us
-          </p>
-          <div data-reveal className="grid grid-cols-1 items-stretch md:grid-cols-2 lg:grid-cols-12">
-            <Reach
-              className="lg:col-span-3"
-              label="Call"
-              icon={
-                <Mark>
-                  <path d="M7 3.5h3.2l1.4 3.4-2 1.2a11 11 0 0 0 5.3 5.3l1.2-2 3.4 1.4V16a1.5 1.5 0 0 1-1.5 1.5A14.5 14.5 0 0 1 4.5 5 1.5 1.5 0 0 1 6 3.5H7Z" />
-                </Mark>
-              }
-              action={
-                <a href="tel:+916385801701" className="link-sweep font-mono text-[16px] font-semibold uppercase tracking-[0.14em] text-steel">
-                  Call now
-                </a>
-              }
-            >
-              <ul className="space-y-2">
-                {company.phones.map((phone) => (
-                  <li key={phone} className="flex items-baseline justify-between gap-3">
-                    <a href={`tel:${phone.replace(/\s/g, "")}`} className="text-[18px] leading-relaxed text-bone">
-                      {phone}
-                    </a>
-                    <button
-                      type="button"
-                      onClick={() => copy(phone)}
-                      className="font-mono text-[14px] uppercase tracking-[0.16em] text-bone-500 outline-none focus-visible:ring-2 focus-visible:ring-steel"
-                    >
-                      Copy
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </Reach>
-
-            <Reach
-              className="lg:col-span-3"
-              label="WhatsApp"
-              icon={
-                <Mark>
-                  <path d="M5 6.5h14v9H8.5L5 18.5v-12Z" />
-                </Mark>
-              }
-              action={
-                <a
-                  href={company.social.whatsapp}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="link-sweep font-mono text-[16px] font-semibold uppercase tracking-[0.14em] text-steel"
-                >
-                  Chat on WhatsApp
-                </a>
-              }
-            >
-              <p className="text-[18px] leading-relaxed text-bone">{company.phones[0]}</p>
-            </Reach>
-
-            <Reach
-              className="lg:col-span-3"
-              label="Email"
-              icon={
-                <Mark>
-                  <path d="M3.5 6.5h17v11h-17z" />
-                  <path d="m4 7 8 6.5L20 7" />
-                </Mark>
-              }
-              action={
-                <a href={`mailto:${company.email}`} className="link-sweep font-mono text-[16px] font-semibold uppercase tracking-[0.14em] text-steel">
-                  Send mail
-                </a>
-              }
-            >
-              <div className="flex items-baseline justify-between gap-3">
-                <a href={`mailto:${company.email}`} className="text-[18px] leading-relaxed text-bone">
-                  {company.email}
-                </a>
-                <button
-                  type="button"
-                  onClick={() => copy(company.email)}
-                  className="shrink-0 font-mono text-[14px] uppercase tracking-[0.16em] text-bone-500 outline-none focus-visible:ring-2 focus-visible:ring-steel"
-                >
-                  Copy
-                </button>
-              </div>
-            </Reach>
-
-            <Reach
-              className="lg:col-span-3"
-              label="Visit"
-              icon={
-                <Mark>
-                  <path d="M12 21s6.5-5.6 6.5-10.2a6.5 6.5 0 1 0-13 0C5.5 15.4 12 21 12 21Z" />
-                  <circle cx="12" cy="10.5" r="2.1" />
-                </Mark>
-              }
-              action={
-                <a
-                  href={company.maps}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="link-sweep font-mono text-[16px] font-semibold uppercase tracking-[0.14em] text-steel"
-                >
-                  Get directions
-                </a>
-              }
-            >
-              <p className="text-[18px] leading-relaxed text-bone">
-                8/105/3, Balamore Road
-                <br />
-                Erachakulam
-                <br />
-                Kanyakumari district
-                <br />
-                629901
-              </p>
-            </Reach>
-          </div>
-        </div>
-      </section>
-
       {/* Enquiry form + side photo: photo top aligns with the white form box top */}
       <section id="enquiry" className="hair-t bg-ink-800 py-24 md:py-36">
         <div className="mx-auto max-w-[1680px] px-5 md:px-10">
           <div className="grid lg:grid-cols-12 lg:gap-14">
             <div data-reveal className="lg:col-span-7">
-              <p className="eyebrow mb-5">02 — Enquiry</p>
+              <p className="eyebrow mb-5">01 — Enquiry</p>
               <h2 className="display max-w-[14ch] text-[8.6vw] leading-[1.05] text-bone md:text-[3.3vw]">
                 What do you need?
               </h2>
@@ -667,6 +767,7 @@ export default function ContactYard() {
                   type="button"
                   className="btn btn-ghost mt-8"
                   onClick={() => {
+                    clearEnquiryDraft();
                     setSent(null);
                     setForm(emptyForm);
                     setSelectedIds([]);
@@ -783,9 +884,9 @@ export default function ContactYard() {
                                 min="0"
                                 step="any"
                                 inputMode="decimal"
-                                value={materialQtys[material.id] || ""}
+                                value={qtyValueFor(material, materialQtys)}
                                 onChange={setMaterialQty(material.id)}
-                                placeholder="0"
+                                placeholder="Qty"
                                 className={SELECT}
                               />
                             </label>
@@ -993,7 +1094,7 @@ export default function ContactYard() {
       <section className="on-dark bg-ink py-24 md:py-36">
         <div className="mx-auto max-w-[1680px] px-5 md:px-10">
           <p data-reveal className="eyebrow mb-8">
-            03 — The yard
+            02 — The yard
           </p>
           <div data-reveal className="yard-map relative aspect-[4/3] overflow-hidden border border-bone/15 md:aspect-[16/7]">
             <iframe
@@ -1016,7 +1117,7 @@ export default function ContactYard() {
       <section className="relative bg-ink py-24 md:py-36">
         <div className="mx-auto max-w-[1680px] px-5 md:px-10">
           <p data-reveal className="eyebrow mb-6">
-            04 — Delivery area
+            03 — Delivery area
           </p>
           <h2 data-reveal className="display max-w-[14ch] text-[8.6vw] leading-[1.05] text-bone md:text-[3.3vw]">
             Three districts. <span className="text-steel-400">Covered properly.</span>
@@ -1037,25 +1138,7 @@ export default function ContactYard() {
         </div>
       </section>
 
-      {toast ? (
-        <p role="status" className="fixed bottom-24 left-1/2 z-[70] max-w-[90vw] -translate-x-1/2 border border-bone/15 bg-ink px-4 py-2 text-center font-mono text-[14px] uppercase tracking-[0.12em] text-bone md:bottom-6">
-          {toast}
-        </p>
-      ) : null}
     </div>
-  );
-}
-
-function Reach({ label, icon, action, children, className = "" }) {
-  return (
-    <article className={`group flex h-full flex-col border-b border-bone/10 py-8 transition-colors last:border-b-0 hover:border-steel md:px-6 md:[&:nth-child(odd)]:border-r lg:border-b-0 lg:border-l lg:border-r-0 lg:px-8 lg:py-2 lg:first:border-l-0 lg:first:pl-0 lg:last:pr-0 lg:[&:nth-child(odd)]:border-r-0 ${className}`}>
-      <div className="mb-5 flex items-center justify-between gap-3">
-        <p className="font-mono text-[16px] font-semibold uppercase tracking-[0.16em] text-steel">{label}</p>
-        {icon}
-      </div>
-      <div className="flex-1">{children}</div>
-      <div className="mt-8">{action}</div>
-    </article>
   );
 }
 

@@ -18,7 +18,7 @@ export default function NewPosterPage() {
         eyebrow="02 — Careers"
         title="Add"
         accent="career."
-        intro="An open poster saved here shows on the public careers page."
+        intro="An open poster saved here shows on the public careers page in this browser."
         crumb="Add"
         parent={{ href: "/admin/careers", label: "Careers" }}
       />

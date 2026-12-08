@@ -20,7 +20,7 @@ export default function EditProductPage({ params }) {
         eyebrow="03 — Products"
         title="Edit"
         accent="item."
-        intro="Changes saved here update the catalogue and the contact form."
+        intro="Changes saved here update What we stock and the contact enquiry form in this browser."
         crumb="Edit"
         parent={{ href: "/admin/products", label: "Products" }}
       />

@@ -18,7 +18,7 @@ export default function NewEventPage() {
         eyebrow="01 — Events"
         title="Add"
         accent="event."
-        intro="A saved event shows on the public events page."
+        intro="A saved event shows on the public events page in this browser."
         crumb="Add"
         parent={{ href: "/admin/events", label: "Events" }}
       />
