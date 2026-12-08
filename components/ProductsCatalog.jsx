@@ -307,10 +307,10 @@ function saveQuote(items) {
 function ArrowBtn({ className = "" }) {
   return (
     <span
-      className={`inline-flex h-10 w-10 items-center justify-center rounded-full bg-steel text-white ${className}`}
+      className={`inline-flex h-10 w-10 shrink-0 grow-0 basis-10 items-center justify-center self-center rounded-full bg-steel text-white ${className}`}
       aria-hidden
     >
-      <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.2">
+      <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2.2">
         <path d="M5 12h14M13 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
     </span>
@@ -346,12 +346,12 @@ function ChoiceCard({ img, logo, title, desc, onClick }) {
           </div>
         ) : null}
       </div>
-      <div className="flex items-end gap-3 p-5">
+      <div className="flex items-center gap-3 p-5">
         <div className="min-w-0 flex-1">
           <h3 className="font-display text-[22px] leading-tight text-bone">{title}</h3>
           {desc ? <p className="mt-2 text-[14px] leading-relaxed text-bone-500">{desc}</p> : null}
         </div>
-        <ArrowBtn className="shrink-0 transition-transform group-hover:translate-x-0.5" />
+        <ArrowBtn className="transition-transform group-hover:translate-x-0.5" />
       </div>
     </button>
   );
@@ -430,7 +430,7 @@ function QuoteDock({ items, open, setOpen, onRemove, onClear }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="fixed bottom-6 right-5 z-50 inline-flex items-center gap-2.5 bg-steel px-5 py-3.5 font-mono text-[13px] font-semibold uppercase tracking-[0.12em] text-white shadow-lg md:bottom-8 md:right-8"
+        className="fixed bottom-24 right-5 z-50 inline-flex items-center gap-2.5 bg-steel px-5 py-3.5 font-mono text-[13px] font-semibold uppercase tracking-[0.12em] text-white shadow-lg md:bottom-8 md:right-8"
       >
         My Quote ({count})
       </button>
@@ -1295,7 +1295,7 @@ export default function ProductsCatalog() {
       />
 
       {toast ? (
-        <div className="fixed bottom-24 left-1/2 z-50 -translate-x-1/2 border border-bone/15 bg-ink px-5 py-3 font-mono text-[13px] uppercase tracking-[0.12em] text-bone shadow-lg md:bottom-10">
+        <div className="fixed bottom-40 left-1/2 z-50 -translate-x-1/2 border border-bone/15 bg-ink px-5 py-3 font-mono text-[13px] uppercase tracking-[0.12em] text-bone shadow-lg md:bottom-10">
           {toast}
         </div>
       ) : null}
