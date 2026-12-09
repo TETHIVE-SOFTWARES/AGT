@@ -17,7 +17,7 @@ export default function AdminProductsPage() {
         eyebrow="03 — Products"
         title="Products &"
         accent="enquiry."
-        intro="Keep the step catalogue and contact form in sync — photos and titles for What we stock, plus materials, dropdowns and quantities that My Quote hands to Send enquiry."
+        intro="Add a product with its photo, or edit the materials, dropdowns and quantity fields on the contact enquiry form."
         crumb="Products"
         parent={{ href: "/admin", label: "Desk" }}
       />

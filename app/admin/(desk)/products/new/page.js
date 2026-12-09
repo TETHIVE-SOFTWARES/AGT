@@ -18,7 +18,7 @@ export default function NewProductPage() {
         eyebrow="03 — Products"
         title="Add"
         accent="item."
-        intro="One item, one place — the photo feeds What we stock; dropdowns and quantity feed the contact enquiry form."
+        intro="One item, one place — the photo goes to the catalogue, the dropdowns to the contact form."
         crumb="Add"
         parent={{ href: "/admin/products", label: "Products" }}
       />

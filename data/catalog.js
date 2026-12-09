@@ -38,24 +38,24 @@ export const bituProLineNames = Object.keys(bituProLines);
 /** Seal & Dry Hi-Flex enquiry pack sizes. */
 export const hiFlexPacks = ["12Kg", "24kg"];
 
-/** Sample yard rates for the products UI — replace with live rates later. */
-const cementSample = {
-  "Ultratech PPC": 410,
-  "Ultratech Super": 425,
-  "Ultratech OPC": 440,
-  "Dalmia PPC": 395,
-  "Dalmia DSP": 405,
-  "Dalmia Weather 365": 430,
-  "Ramco PPC": 400,
-  "Ramco Crete": 415,
-  "Ramco Plaster": 390,
+/** Sample yard rates for UI — replace with live rates later. */
+const cementSamplePrices = {
+  "Ultratech PPC": 390,
+  "Ultratech Super": 410,
+  "Ultratech OPC": 420,
+  "Dalmia PPC": 380,
+  "Dalmia DSP": 395,
+  "Dalmia Weather 365": 405,
+  "Ramco PPC": 375,
+  "Ramco Crete": 385,
+  "Ramco Plaster": 370,
 };
 
 /** @type {Record<string, { mrp: number | null, price: number | null, unit: string }>} */
 export const cementRates = Object.fromEntries(
   cementBrands.map((brand) => {
-    const price = cementSample[brand] ?? 400;
-    return [brand, { mrp: price + 30, price, unit: "per bag" }];
+    const price = cementSamplePrices[brand] ?? 380;
+    return [brand, { mrp: Math.round(price * 1.08), price, unit: "per bag" }];
   })
 );
 
@@ -92,27 +92,33 @@ export const tmtBrands = Object.keys(tmtBarOptions);
 
 export const tmtSizesMm = ["8", "10", "12", "16", "20", "25"];
 
-/** brand → size mm → { mrp, price } — sample ₹/kg for the products UI */
+/** Sample TMT rates (₹/kg) by brand — UI placeholders until live rates land. */
 const tmtSamplePerKg = {
-  "TATA TMT": 72,
-  "AGNI TMT": 68,
-  "TIRUMALA TMT": 66,
+  "TATA TMT": 62,
+  "AGNI TMT": 58,
+  "TIRUMALA TMT": 56,
 };
 
+/** brand → size mm → { mrp, price } */
 export const tmtRates = Object.fromEntries(
   tmtBrands.map((brand) => {
-    const price = tmtSamplePerKg[brand] ?? 70;
+    const perKg = tmtSamplePerKg[brand] ?? 58;
     return [
       brand,
-      Object.fromEntries(tmtSizesMm.map((mm) => [mm, { mrp: price + 5, price }])),
+      Object.fromEntries(
+        tmtSizesMm.map((mm, i) => {
+          const price = Number((perKg + i * 0.4).toFixed(2));
+          return [mm, { mrp: Number((price * 1.06).toFixed(2)), price }];
+        })
+      ),
     ];
   })
 );
 
 export const tmtUnit = "per kg";
 
-/** Sample ring rate (₹ per piece) for the products UI */
-export const tmtRingSamplePrice = 48;
+/** Sample TMT ring rate ₹/kg — piece price = weight × this. */
+export const tmtRingRatePerKg = 64;
 
 /**
  * TMT Rings — AGNI / TATA share the yard ring weight list (kg per piece).
@@ -156,6 +162,7 @@ function ringBrandMap() {
 export const tmtRingOptions = {
   TATA: ringBrandMap(),
   AGNI: ringBrandMap(),
+  TIRUMALA: ringBrandMap(),
 };
 
 export const tmtRingBrands = Object.keys(tmtRingOptions);
@@ -175,33 +182,32 @@ export function tmtRingDetailLabel(size, row) {
  * Flat rates for catalogue items.
  * Keys match `products[].title` from lib/data.js.
  */
-/** Sample catalogue rates for the products UI — replace with live rates later. */
+/** Sample catalogue prices for UI — replace with live rates later. */
 export const productRates = {
-  Cement: { mrp: 430, price: 400, unit: "per bag" },
-  "TMT Bars": { mrp: 75, price: 70, unit: "per kg" },
-  "TMT Steel Rods": { mrp: 75, price: 70, unit: "per kg" },
-  "TMT Rings": { mrp: 55, price: 48, unit: "per piece" },
+  Cement: { mrp: 420, price: 390, unit: "per bag" },
+  "TMT Bars": { mrp: 65, price: 60, unit: "per kg" },
+  "TMT Rings": { mrp: 70, price: 64, unit: "per kg" },
   "Binding Wire": { mrp: 95, price: 88, unit: "per kg" },
-  Jalli: { mrp: 2400, price: 2200, unit: "per unit" },
-  "M-Sand": { mrp: 3200, price: 2950, unit: "per unit" },
-  "P-Sand": { mrp: 3000, price: 2750, unit: "per unit" },
+  Jalli: { mrp: 55, price: 48, unit: "per cft" },
+  "M-Sand": { mrp: 52, price: 45, unit: "per cft" },
+  "P-Sand": { mrp: 58, price: 50, unit: "per cft" },
   Bricks: { mrp: 9500, price: 8800, unit: "per 1000" },
-  "Cement Bricks / Solid Blocks": { mrp: 38, price: 32, unit: "per piece" },
-  Paints: { mrp: 280, price: 245, unit: "per litre" },
-  Waterproofing: { mrp: 220, price: 195, unit: "per kg" },
-  Doors: { mrp: 12500, price: 10900, unit: "per piece" },
-  Hardware: { mrp: 450, price: 380, unit: "per set" },
+  "Cement Bricks / Solid Blocks": { mrp: 28, price: 24, unit: "per piece" },
+  Paints: { mrp: 420, price: 380, unit: "per litre" },
+  Waterproofing: { mrp: 280, price: 250, unit: "per kg" },
+  Doors: { mrp: 12500, price: 10999, unit: "per piece" },
+  Hardware: { mrp: 450, price: 399, unit: "per set" },
   "Bitu Pro": { mrp: 320, price: 285, unit: "per litre" },
-  "Waterproofing Compound": { mrp: 95, price: 82, unit: "per kg" },
-  "Weather Pro": { mrp: 260, price: 230, unit: "per litre" },
-  "Seal & Dry": { mrp: 310, price: 275, unit: "per litre" },
-  "Seal & Dry Hi-Flex": { mrp: 1850, price: 1650, unit: "per set" },
-  "Tile Fixo": { mrp: 520, price: 465, unit: "per kg" },
-  "Tile Flex": { mrp: 480, price: 430, unit: "per kg" },
-  "Tile Grout": { mrp: 95, price: 78, unit: "per kg" },
-  "Epoxy Grout": { mrp: 650, price: 580, unit: "per kg" },
-  Windows: { mrp: 9800, price: 8600, unit: "per piece" },
-  Gates: { mrp: 18500, price: 16200, unit: "per piece" },
+  "Waterproofing Compound": { mrp: 95, price: 85, unit: "per kg" },
+  "Weather Pro": { mrp: 310, price: 275, unit: "per litre" },
+  "Seal & Dry": { mrp: 340, price: 299, unit: "per litre" },
+  "Seal & Dry Hi-Flex": { mrp: 2200, price: 1950, unit: "per set" },
+  "Tile Fixo": { mrp: 520, price: 480, unit: "per bag" },
+  "Tile Flex": { mrp: 480, price: 440, unit: "per bag" },
+  "Tile Grout": { mrp: 95, price: 85, unit: "per kg" },
+  "Epoxy Grout": { mrp: 650, price: 599, unit: "per kg" },
+  Windows: { mrp: 9800, price: 8999, unit: "per piece" },
+  Gates: { mrp: 18500, price: 16999, unit: "per piece" },
 };
 
 export function discountPct(mrp, price) {

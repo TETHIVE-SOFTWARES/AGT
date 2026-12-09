@@ -61,9 +61,9 @@ export default function Hero({ ready }) {
 
     // Never quite still — the shot is handheld
     const float = gsap.to(".hero-handheld", {
-      x: "random(-14, 14)",
-      y: "random(-10, 10)",
-      duration: 7,
+      x: "random(-6, 6)",
+      y: "random(-4, 4)",
+      duration: 8,
       ease: "sine.inOut",
       repeat: -1,
       repeatRefresh: true,
@@ -102,8 +102,9 @@ export default function Hero({ ready }) {
           const current = Math.min(n - 1, Math.floor(p * n));
           const local = Math.min(1, Math.max(0, (p - current / n) * n));
           // Hold the natural frame for a beat, then ease the zoom in.
-          const zoomT = Math.max(0, (local - 0.22) / 0.78);
-          const zoom = 1 + zoomT * 0.15;
+          const zoomT = Math.max(0, (local - 0.28) / 0.72);
+          // Keep zoom gentle — hard crops on ~1k sources read soft when scaled up.
+          const zoom = 1 + zoomT * 0.04;
 
           for (let s = 0; s < n; s++) {
             const on = s === current;
@@ -153,7 +154,8 @@ export default function Hero({ ready }) {
                 fill
                 priority={i === 0}
                 sizes="100vw"
-                placeholder="blur"
+                quality={95}
+                placeholder={blurFor(s.img) ? "blur" : "empty"}
                 blurDataURL={blurFor(s.img)}
                 className="object-cover"
               />

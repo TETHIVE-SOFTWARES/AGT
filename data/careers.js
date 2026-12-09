@@ -97,6 +97,6 @@ export const whyWork = [
 export const lifeShots = [
   { src: "/img/about-1.webp", label: "The yard" },
   { src: "/img/why-1.webp", label: "The pour" },
-  { src: "/img/hero-2.webp", label: "The road" },
+  { src: "/img/hero-2.jpg", label: "The road" },
   { src: "/img/ev-4.webp", label: "The crew" },
 ];

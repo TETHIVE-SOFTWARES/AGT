@@ -21,13 +21,15 @@ const LINE =
   "min-h-12 w-full border-b border-bone/35 bg-transparent px-0 py-3.5 text-[18px] font-medium text-bone outline-none transition-colors placeholder:text-bone-500 focus:border-steel";
 
 const SELECT =
-  "mt-1.5 w-full border border-bone/25 bg-ink-800 px-3 py-3 text-[17px] font-medium text-bone outline-none focus:border-steel";
+  "mt-1.5 box-border h-12 w-full rounded-lg border border-bone/25 bg-ink-800 px-3 text-[16px] font-medium leading-none text-bone outline-none focus:border-steel";
 
-const READOUT = `${SELECT} text-bone-400`;
+const READOUT = `${SELECT} flex items-center text-bone-400`;
 
 function FieldLabel({ children }) {
   return (
-    <span className="flex-1 font-mono text-[14px] font-semibold uppercase tracking-[0.12em] text-bone-300">{children}</span>
+    <span className="block min-h-[2.75rem] font-mono text-[13px] font-semibold uppercase leading-snug tracking-[0.12em] text-bone-300">
+      {children}
+    </span>
   );
 }
 
@@ -175,249 +177,6 @@ function validate(form, selectedIds) {
   return errors;
 }
 
-/** Catalogue quote titles → contact enquiry material titles */
-const QUOTE_TITLE_ALIASES = {
-  "TMT Steel Rods": "TMT Bars",
-  "TMT Bars": "TMT Bars",
-  "TMT Rings": "TMT Rings",
-  Cement: "Cement",
-  "Binding Wire": "Binding Wire",
-  "M-Sand": "M-Sand",
-  "P-Sand": "P-Sand",
-  Jalli: "Jalli",
-  Bricks: "Bricks",
-  "Cement Bricks / Solid Blocks": "Cement Bricks / Solid Blocks",
-  Paints: "Paints",
-  Waterproofing: "Waterproofing",
-  "Bitu Pro": "Bitu Pro",
-  "Waterproofing Compound": "Waterproofing Compound",
-  "Weather Pro": "Weather Pro",
-  "Seal & Dry": "Seal & Dry",
-  "Seal & Dry Hi-Flex": "Seal & Dry Hi-Flex",
-  "Tile Fixo": "Tile Fixo",
-  "Tile Flex": "Tile Flex",
-  "Tile Grout": "Tile Grout",
-  "Epoxy Grout": "Epoxy Grout",
-  Doors: "Doors",
-  Windows: "Windows",
-  Gates: "Gates",
-  Hardware: "Hardware",
-};
-
-const BAR_BRAND_ALIASES = {
-  Tirumala: "TIRUMALA TMT",
-  "TIRUMALA TMT": "TIRUMALA TMT",
-  "TATA Tiscon": "TATA TMT",
-  "TATA TMT": "TATA TMT",
-  "AGNI Steels": "AGNI TMT",
-  "AGNI TMT": "AGNI TMT",
-};
-
-const RING_BRAND_ALIASES = {
-  "TATA Tiscon": "TATA",
-  TATA: "TATA",
-  "AGNI Steels": "AGNI",
-  AGNI: "AGNI",
-};
-
-function resolveEnquiryTitle(item) {
-  if (item.enquiryTitle) return item.enquiryTitle;
-  if (item.kind === "tmt-bars") return "TMT Bars";
-  if (item.kind === "tmt-rings") return "TMT Rings";
-  return QUOTE_TITLE_ALIASES[item.title] || item.title;
-}
-
-function findCatalogueMaterial(catalogue, item) {
-  const wanted = resolveEnquiryTitle(item);
-  return (
-    catalogue.find((material) => material.title === wanted) ||
-    catalogue.find((material) => material.title.toLowerCase() === String(wanted || "").toLowerCase()) ||
-    null
-  );
-}
-
-function applySelectDefaults(material, preferred = {}) {
-  const fields = {};
-  const packs = {};
-  for (const field of material.selects || []) {
-    const wanted = preferred[field.id];
-    const match =
-      wanted && field.options.includes(wanted)
-        ? wanted
-        : field.options.find((option) => option === wanted) ||
-          field.options.find((option) => String(option).toLowerCase() === String(wanted || "").toLowerCase()) ||
-          field.options[0] ||
-          "";
-    fields[field.id] = match;
-    if (field.packs) {
-      const packList = field.packs[match] || [];
-      const wantedPack = preferred[`${field.id}Pack`] || preferred.pack;
-      packs[field.id] =
-        (wantedPack && packList.includes(wantedPack) ? wantedPack : null) || packList[0] || "";
-    }
-  }
-  return { fields, packs };
-}
-
-const ENQUIRY_DRAFT_KEY = "agt.quote.enquiry";
-
-function loadQuoteItems() {
-  try {
-    const raw =
-      window.sessionStorage.getItem("agt.quote.v1") || window.localStorage.getItem("agt.quote.v1");
-    const items = raw ? JSON.parse(raw) : [];
-    return Array.isArray(items) ? items : [];
-  } catch {
-    return [];
-  }
-}
-
-function readEnquiryDraft() {
-  try {
-    const raw = window.sessionStorage.getItem(ENQUIRY_DRAFT_KEY);
-    if (!raw) return null;
-    const draft = JSON.parse(raw);
-    return draft && typeof draft === "object" ? draft : null;
-  } catch {
-    return null;
-  }
-}
-
-function writeEnquiryDraft(draft) {
-  try {
-    window.sessionStorage.setItem(ENQUIRY_DRAFT_KEY, JSON.stringify(draft));
-  } catch {
-    /* ignore */
-  }
-}
-
-function clearEnquiryDraft() {
-  try {
-    window.sessionStorage.removeItem(ENQUIRY_DRAFT_KEY);
-    window.sessionStorage.removeItem("agt.quote.apply");
-  } catch {
-    /* ignore */
-  }
-}
-
-function buildEnquiryDraft(catalogue, items) {
-  const selectedIds = [];
-  const materialQtys = {};
-  const fieldValues = {};
-  const packValues = {};
-  let tmtBrand = null;
-  let tmtSize = null;
-  let tmtQty = "";
-  let ringBrand = null;
-  let ringDia = null;
-  let ringSize = null;
-  let ringQty = "";
-
-  const setQtyKeys = (material, qty) => {
-    if (qty == null || qty === "") return;
-    const value = String(qty);
-    materialQtys[material.id] = value;
-    if (material.enquiryId) materialQtys[material.enquiryId] = value;
-    if (material.title) materialQtys[material.title] = value;
-  };
-
-  for (const item of items) {
-    const material = findCatalogueMaterial(catalogue, item);
-    if (!material) continue;
-    if (!selectedIds.includes(material.id)) selectedIds.push(material.id);
-
-    const qty =
-      item.qty != null && item.qty !== ""
-        ? String(item.qty)
-        : item.quantity != null && item.quantity !== ""
-          ? String(item.quantity)
-          : "";
-
-    if (material.kind === "tmt-bars") {
-      const brandKey =
-        item.barKey ||
-        BAR_BRAND_ALIASES[item.brand] ||
-        (tmtBrands.includes(item.brand) ? item.brand : null);
-      if (brandKey && tmtBrands.includes(brandKey)) tmtBrand = brandKey;
-      const mm =
-        String(item.sizeMm || "").replace(/[^\d]/g, "") ||
-        String(item.size || "").replace(/[^\d]/g, "");
-      if (mm) tmtSize = mm;
-      if (qty) tmtQty = qty;
-      continue;
-    }
-
-    if (material.kind === "tmt-rings") {
-      const brandKey =
-        item.ringKey ||
-        RING_BRAND_ALIASES[item.brand] ||
-        (tmtRingBrands.includes(item.brand) ? item.brand : null);
-      if (brandKey && tmtRingBrands.includes(brandKey)) ringBrand = brandKey;
-      const dia = String(item.barMm || "").replace(/[^\d]/g, "");
-      if (dia) ringDia = dia;
-      if (item.ringSize) ringSize = String(item.ringSize);
-      else if (item.size && String(item.size).includes("·")) {
-        ringSize = String(item.size).split("·").pop().trim();
-      }
-      if (qty) ringQty = qty;
-      continue;
-    }
-
-    if (qty) setQtyKeys(material, qty);
-
-    const preferred = { ...(item.fields || {}) };
-    if (item.brand && !preferred.brand) preferred.brand = item.brand;
-    if (item.size && !preferred.variant && !preferred.color && !preferred.line && !preferred.pack) {
-      preferred.variant = item.size;
-      preferred.color = item.size;
-      preferred.line = item.size;
-      preferred.pack = item.size;
-    }
-    const applied = applySelectDefaults(material, preferred);
-    if (Object.keys(applied.fields).length) fieldValues[material.id] = applied.fields;
-    if (Object.keys(applied.packs).length) packValues[material.id] = applied.packs;
-  }
-
-  if (!selectedIds.length) return null;
-
-  const notes = items
-    .map((item) => {
-      const detail = [
-        item.brand,
-        item.size,
-        item.weight,
-        item.qty ? `qty ${item.qty}${item.unit ? ` ${item.unit}` : ""}` : "",
-      ]
-        .filter(Boolean)
-        .join(" · ");
-      return detail ? `${item.title}: ${detail}` : item.title;
-    })
-    .join("\n");
-
-  return {
-    selectedIds,
-    materialQtys,
-    fieldValues,
-    packValues,
-    tmtBrand,
-    tmtSize,
-    tmtQty,
-    ringBrand,
-    ringDia,
-    ringSize,
-    ringQty,
-    notes: notes ? `Quote from catalogue:\n${notes}` : "",
-  };
-}
-
-function qtyValueFor(material, materialQtys) {
-  const value =
-    materialQtys[material.id] ??
-    (material.enquiryId ? materialQtys[material.enquiryId] : undefined) ??
-    materialQtys[material.title];
-  return value == null || value === "" ? "" : String(value);
-}
-
 export default function ContactYard() {
   const root = useRef(null);
   const [form, setForm] = useState(emptyForm);
@@ -436,7 +195,12 @@ export default function ContactYard() {
   const [errors, setErrors] = useState({});
   const [sending, setSending] = useState("");
   const [sent, setSent] = useState(null);
+  const [quoteItems, setQuoteItems] = useState([]);
+  const notesRef = useRef(null);
   const selectedMaterials = catalogue.filter((item) => selectedIds.includes(item.id));
+  const selectedTitles = new Set(selectedMaterials.map((item) => item.title));
+  const visibleQuoteLines = quoteItems.filter((item) => selectedTitles.has(item.title));
+
   const wantsTmt = selectedMaterials.some((item) => item.kind === "tmt-bars");
   const wantsRings = selectedMaterials.some((item) => item.kind === "tmt-rings");
   const tmtShowsBundle = tmtBrand !== "TIRUMALA TMT";
@@ -466,46 +230,44 @@ export default function ContactYard() {
 
   useEffect(() => {
     if (!catalogue.length) return;
-
-    let draft = readEnquiryDraft();
-    let shouldBuild = false;
     try {
-      shouldBuild = window.sessionStorage.getItem("agt.quote.apply") === "1";
-    } catch {
-      shouldBuild = !draft;
-    }
+      const raw =
+        window.sessionStorage.getItem("agt.quote.v1") ||
+        window.localStorage.getItem("agt.quote.v1");
+      const items = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(items) || !items.length) return;
 
-    if (!draft && shouldBuild) {
-      const items = loadQuoteItems();
-      if (!items.length) return;
-      draft = buildEnquiryDraft(catalogue, items);
-      if (!draft) return;
-      writeEnquiryDraft(draft);
-      try {
-        window.sessionStorage.removeItem("agt.quote.apply");
-      } catch {
-        /* ignore */
+      const titles = [...new Set(items.map((item) => item.title).filter(Boolean))];
+      const matchedIds = catalogue
+        .filter((material) => titles.includes(material.title))
+        .map((material) => material.id);
+      if (matchedIds.length) {
+        setSelectedIds((prev) => [...new Set([...prev, ...matchedIds])]);
       }
-    }
 
-    if (!draft?.selectedIds?.length) return;
-
-    setSelectedIds(draft.selectedIds);
-    setMaterialQtys(draft.materialQtys || {});
-    setFieldValues(draft.fieldValues || {});
-    setPackValues(draft.packValues || {});
-    if (draft.tmtBrand) setTmtBrand(draft.tmtBrand);
-    if (draft.tmtSize) setTmtSize(draft.tmtSize);
-    if (draft.tmtQty) setTmtQty(String(draft.tmtQty));
-    if (draft.ringBrand) setRingBrand(draft.ringBrand);
-    if (draft.ringDia) setRingDia(draft.ringDia);
-    if (draft.ringSize) setRingSize(draft.ringSize);
-    if (draft.ringQty) setRingQty(String(draft.ringQty));
-    if (draft.notes) {
-      setForm((prev) => ({ ...prev, notes: draft.notes }));
+      setQuoteItems(
+        items.map((item) => {
+          const detail = [item.brand, item.size, item.weight, item.qty ? `qty ${item.qty}${item.unit ? ` ${item.unit}` : ""}` : ""]
+            .filter(Boolean)
+            .join(" · ");
+          return {
+            title: item.title,
+            line: detail ? `${item.title}: ${detail}` : item.title,
+            raw: item,
+          };
+        })
+      );
+    } catch {
+      /* ignore bad quote payload */
     }
-    setErrors((current) => ({ ...current, materials: undefined }));
   }, [catalogue]);
+
+  useEffect(() => {
+    const el = notesRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${Math.max(el.scrollHeight, 48)}px`;
+  }, [form.notes]);
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -616,7 +378,7 @@ export default function ContactYard() {
     if (material.kind === "tmt-bars") return tmtQty.trim();
     if (material.kind === "tmt-rings") return ringQty.trim();
     if (!material.quantity) return "";
-    return qtyValueFor(material, materialQtys).trim();
+    return (materialQtys[material.id] || "").trim();
   };
 
   const withQty = (base, material) => {
@@ -680,7 +442,14 @@ export default function ContactYard() {
       materialDetails: details,
       materialQtys: Object.keys(qtysPayload).length ? qtysPayload : undefined,
       town: form.town.trim(),
-      message: form.notes.trim(),
+      message: [
+        visibleQuoteLines.length
+          ? `Quote from catalogue:\n${visibleQuoteLines.map((item) => item.line).join("\n")}`
+          : "",
+        form.notes.trim(),
+      ]
+        .filter(Boolean)
+        .join("\n\n"),
       preferred: form.preferred,
     };
   };
@@ -693,7 +462,6 @@ export default function ContactYard() {
     const body = payload();
     setSending("enquiry");
     await submitEnquiry(body);
-    clearEnquiryDraft();
     setSending("");
     setSent(body);
   };
@@ -706,7 +474,6 @@ export default function ContactYard() {
     window.open(enquiryWhatsAppUrl(body), "_blank", "noopener");
     setSending("whatsapp");
     submitEnquiry(body).then(() => {
-      clearEnquiryDraft();
       setSending("");
       setSent(body);
     });
@@ -767,7 +534,6 @@ export default function ContactYard() {
                   type="button"
                   className="btn btn-ghost mt-8"
                   onClick={() => {
-                    clearEnquiryDraft();
                     setSent(null);
                     setForm(emptyForm);
                     setSelectedIds([]);
@@ -884,9 +650,9 @@ export default function ContactYard() {
                                 min="0"
                                 step="any"
                                 inputMode="decimal"
-                                value={qtyValueFor(material, materialQtys)}
+                                value={materialQtys[material.id] || ""}
                                 onChange={setMaterialQty(material.id)}
-                                placeholder="Qty"
+                                placeholder="0"
                                 className={SELECT}
                               />
                             </label>
@@ -1023,11 +789,27 @@ export default function ContactYard() {
 
                 </div>
 
+                {visibleQuoteLines.length ? (
+                  <div className="mt-8 rounded-xl border border-steel/30 bg-ink-800/80 px-4 py-4 md:px-5">
+                    <p className="font-mono text-[12px] font-semibold uppercase tracking-[0.14em] text-steel">
+                      Quote from catalogue
+                    </p>
+                    <ul className="mt-3 space-y-2.5">
+                      {visibleQuoteLines.map((item) => (
+                        <li key={`${item.title}-${item.line}`} className="border-b border-bone/10 pb-2.5 text-[16px] leading-snug text-bone last:border-0 last:pb-0 md:text-[17px]">
+                          {item.line}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : null}
+
                 <label className="mt-8 block">
                   <span className="sr-only">Notes</span>
                   <textarea
-                    className={`${LINE} min-h-12 resize-none leading-normal`}
-                    rows={1}
+                    ref={notesRef}
+                    className={`${LINE} min-h-12 resize-none overflow-hidden leading-relaxed`}
+                    rows={2}
                     placeholder="Anything else we should know"
                     value={form.notes}
                     onChange={set("notes")}

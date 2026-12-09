@@ -7,16 +7,6 @@ import { initGsap } from "@/lib/anim";
 import { getProducts } from "@/lib/api";
 import Icon from "@/lib/icons";
 
-/* These shots are wider than the standard card, so the card follows the photo. */
-const fullFrame = {
-  Cement: "710 / 473",
-  "TMT Bars": "763 / 593",
-  "TMT Rings": "580 / 580",
-  Paints: "555 / 508",
-  "Seal & Dry Hi-Flex": "733 / 488",
-  "Cement Bricks / Solid Blocks": "646 / 808",
-};
-
 export default function Products() {
   const root = useRef(null);
   const track = useRef(null);
@@ -137,20 +127,16 @@ export default function Products() {
           >
           {products.length
             ? products.map((p) => {
-                const frame = fullFrame[p.title];
                 return (
                   <article
                     key={p.id || p.n}
-                    style={frame ? { aspectRatio: frame } : undefined}
-                    className={`pr-card p-card scanline group relative h-[68vh] min-h-[440px] max-h-[640px] shrink-0 snap-start overflow-hidden border border-bone/10 bg-ink-700 ${
-                      frame ? "w-auto" : "w-[84vw] sm:w-[54vw] md:w-[32vw] lg:w-[25vw]"
-                    }`}
+                    className="pr-card p-card scanline group relative h-[68vh] min-h-[440px] max-h-[640px] w-[84vw] shrink-0 snap-start overflow-hidden border border-bone/10 bg-ink-700 sm:w-[54vw] md:w-[32vw] lg:w-[25vw]"
                   >
                     <Media
                       src={p.img}
                       alt={p.title}
-                      sizes={frame ? "80vw" : "(max-width: 768px) 78vw, 28vw"}
-                      fit={p.title === "Cement" || !frame ? "cover" : "contain"}
+                      sizes="(max-width: 768px) 78vw, 28vw"
+                      fit="cover"
                       scrim={false}
                       className="pr-media absolute inset-0"
                     />

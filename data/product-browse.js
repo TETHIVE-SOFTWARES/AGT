@@ -44,7 +44,7 @@ export const browseBrands = {
       logo: "/brands/tirumala.png",
       desc: "Reliable TMT for residential and commercial builds.",
       catalogBrand: "TIRUMALA TMT",
-      ringBrand: null,
+      ringBrand: "TIRUMALA",
     },
     {
       id: "tata",
