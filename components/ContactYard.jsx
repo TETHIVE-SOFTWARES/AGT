@@ -197,6 +197,7 @@ export default function ContactYard() {
   const [sent, setSent] = useState(null);
   const [quoteItems, setQuoteItems] = useState([]);
   const notesRef = useRef(null);
+  const receivedRef = useRef(null);
   const selectedMaterials = catalogue.filter((item) => selectedIds.includes(item.id));
   const selectedTitles = new Set(selectedMaterials.map((item) => item.title));
   const visibleQuoteLines = quoteItems.filter((item) => selectedTitles.has(item.title));
@@ -302,6 +303,19 @@ export default function ContactYard() {
     const t = window.setTimeout(go, 80);
     return () => window.clearTimeout(t);
   }, []);
+
+  useEffect(() => {
+    if (!sent) return;
+    const target = receivedRef.current;
+    if (!target) return;
+    const go = () => {
+      const lenis = window.__lenis;
+      if (lenis) lenis.scrollTo(target, { offset: -96, duration: 1.0 });
+      else target.scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+    const t = window.setTimeout(go, 60);
+    return () => window.clearTimeout(t);
+  }, [sent]);
 
   const set = (key) => (event) => {
     setForm((current) => ({ ...current, [key]: event.target.value }));
@@ -522,9 +536,11 @@ export default function ContactYard() {
             <div data-reveal className="lg:col-span-7">
               <div className="border border-bone/10 bg-ink">
             {sent ? (
-              <div className="p-6 md:p-10" aria-live="polite">
+              <div ref={receivedRef} className="p-6 md:p-10" aria-live="polite">
                 <p className="eyebrow mb-5">Received</p>
-                <h2 className="display max-w-[14ch] text-4xl text-bone md:text-6xl">We&apos;ll call you back today.</h2>
+                <h2 className="display max-w-[22ch] text-3xl text-bone md:text-5xl">
+                  Thank you for your order! Our sales team will contact you shortly.
+                </h2>
                 <p className="mt-6 max-w-[60ch] text-[18px] leading-relaxed text-bone-600">
                   {sent.products.join(", ")}
                   {sent.town ? ` · ${sent.town}` : ""}
