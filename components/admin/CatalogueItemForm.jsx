@@ -4,6 +4,9 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import Cover from "@/components/Cover";
 import { getCatalogueItems, saveCatalogueItem, uploadImage } from "@/lib/api";
+import { PRODUCT_FILTERS, defaultGroupForTitle } from "@/lib/build-product-cards";
+
+const GROUP_OPTIONS = PRODUCT_FILTERS.filter((f) => f.id !== "all");
 
 const TITLE_FIELD =
   "mt-2 w-full border-b-2 border-bone/25 bg-ink px-4 py-4 font-display text-3xl uppercase leading-[0.95] tracking-[-0.02em] text-bone outline-none focus:border-steel";
@@ -70,6 +73,7 @@ function blank() {
     title: "",
     brands: "",
     desc: "",
+    group: "joinery",
     img: null,
     order: "",
     quantity: true,
@@ -90,6 +94,7 @@ function fromItem(item) {
     title: item.title || "",
     brands: item.brands || "",
     desc: item.desc || "",
+    group: item.group || defaultGroupForTitle(item.title),
     img: item.img ? { key: item.img, url: item.img, file: null, preview: item.img } : null,
     order: String(item.order ?? ""),
     quantity: item.quantity !== false,
@@ -198,6 +203,7 @@ export default function CatalogueItemForm({ itemId = "" }) {
             desc: form.desc.trim(),
             img,
             icon: "hardware",
+            group: form.group || "",
           }
         : null,
       enquiry: {
@@ -213,7 +219,7 @@ export default function CatalogueItemForm({ itemId = "" }) {
     setNoticeBad(!saved?.persisted);
     setNotice(
       saved?.persisted
-        ? "Saved in this browser. The photo goes to the Products page; contact details go to the enquiry form."
+        ? "Saved in this browser. Updates the homepage strip, /products catalogue, and contact enquiry form."
         : "Could not store this in the browser. It will disappear after a refresh — use a smaller image."
     );
     if (saved?.persisted) {
@@ -279,7 +285,7 @@ export default function CatalogueItemForm({ itemId = "" }) {
           </label>
 
           <label className="relative z-[1] mb-8 block">
-            <span className={LABEL}>Brands line — Products page</span>
+            <span className={LABEL}>Brands line — homepage & catalogue</span>
             <input
               className={FIELD}
               placeholder="Ramco · UltraTech · Dalmia"
@@ -289,7 +295,7 @@ export default function CatalogueItemForm({ itemId = "" }) {
           </label>
 
           <label className="relative z-[1] mb-8 block">
-            <span className={LABEL}>Short note — Products page</span>
+            <span className={LABEL}>Short note — homepage & catalogue</span>
             <textarea
               className={`${FIELD} min-h-[96px] resize-y`}
               rows={3}
@@ -298,12 +304,23 @@ export default function CatalogueItemForm({ itemId = "" }) {
               onChange={(e) => setForm({ ...form, desc: e.target.value })}
             />
           </label>
+
+          <label className="relative z-[1] mb-8 block">
+            <span className={LABEL}>Catalogue filter group</span>
+            <select className={`${FIELD} cursor-pointer`} value={form.group} onChange={set("group")}>
+              {GROUP_OPTIONS.map((opt) => (
+                <option key={opt.id} value={opt.id}>
+                  {opt.label}
+                </option>
+              ))}
+            </select>
+          </label>
         </div>
 
         <div className="flex flex-col lg:col-span-6">
-          <p className={LABEL}>Photo — Products page</p>
+          <p className={LABEL}>Photo — homepage & /products</p>
           <p className="mt-2 text-sm leading-relaxed text-bone-600">
-            Leave empty for contact-only items. With a photo, the item also appears on the catalogue.
+            With a photo, the item appears on the homepage strip and the /products catalogue. Dropdowns below drive contact and product options.
           </p>
           <div
             className={

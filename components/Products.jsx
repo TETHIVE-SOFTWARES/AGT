@@ -130,15 +130,16 @@ export default function Products() {
                 return (
                   <article
                     key={p.id || p.n}
-                    className="pr-card p-card scanline group relative h-[68vh] min-h-[440px] max-h-[640px] w-[84vw] shrink-0 snap-start overflow-hidden border border-bone/10 bg-ink-700 sm:w-[54vw] md:w-[32vw] lg:w-[25vw]"
+                    className="pr-card p-card scanline group relative aspect-[4/5] h-auto min-h-0 w-[78vw] max-h-none shrink-0 snap-start overflow-hidden border border-bone/10 bg-ink-700 sm:w-[48vw] md:aspect-[3/4] md:w-[32vw] lg:w-[25vw]"
                   >
                     <Media
                       src={p.img}
                       alt={p.title}
                       sizes="(max-width: 768px) 78vw, 28vw"
-                      fit="cover"
+                      fit="contain"
                       scrim={false}
                       className="pr-media absolute inset-0"
+                      imgClassName="object-center p-5 pb-16 md:p-6 md:pb-20"
                     />
 
                     {/* Index */}
@@ -175,7 +176,7 @@ export default function Products() {
 
             {/* Tail card — closes the sequence with a call to action */}
             {products.length ? (
-              <article className="relative flex h-[68vh] min-h-[440px] max-h-[640px] w-[84vw] shrink-0 snap-start flex-col justify-between border border-steel/25 bg-steel-700/50 p-6 sm:w-[54vw] md:w-[32vw] md:p-9 lg:w-[25vw]">
+              <article className="relative flex aspect-[4/5] w-[78vw] shrink-0 snap-start flex-col justify-between border border-steel/25 bg-steel-700/50 p-6 sm:w-[48vw] md:aspect-[3/4] md:w-[32vw] md:p-9 lg:w-[25vw]">
                 <span className="font-mono text-[14px] tracking-[0.25em] text-steel-300">
                   {String(products.length + 1).padStart(2, "0")}
                 </span>

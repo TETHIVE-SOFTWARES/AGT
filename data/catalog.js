@@ -10,9 +10,8 @@ export const cementBrands = [
   "Dalmia PPC",
   "Dalmia DSP",
   "Dalmia Weather 365",
-  "Ramco PPC",
-  "Ramco Crete",
-  "Ramco Plaster",
+  "Ramco Super Grade",
+  "Ramco Eco Plaster",
 ];
 
 /** Contact enquiry only — no catalogue image yet. */
@@ -23,20 +22,21 @@ export const tileFlexVariants = [
   "TileFlex NT White",
 ];
 
-/**
- * Bitu Pro enquiry cascade — pick a line, then pack size.
- * Contact form only when the Bitu Pro chip is selected.
- */
+/** Pack sizes for waterproofing / coating products. */
+export const weatherProPacks = ["1 Liter", "5 Liter", "10 Liter", "20 Liter"];
+export const bituProPacks = ["4 Liter", "20 Liter"];
+export const sealDryPacks = ["1 Liter", "5 Liter"];
+export const sealDry5PlusPacks = ["1 Liter", "5 Liter"];
+export const hiFlexPacks = ["12 kg", "24 kg"];
+
+/** @deprecated Kept for older saved enquiry drafts that still cascade Bitu Pro lines. */
 export const bituProLines = {
-  "Weather Pro": ["1L", "5L", "20L"],
-  "Seal & Dry SBR": ["1L", "5L"],
-  "Seal & Dry 5 plus": ["1L", "5L"],
+  "Weather Pro": [...weatherProPacks],
+  "Seal & Dry SBR": [...sealDryPacks],
+  "Seal & Dry 5 plus": [...sealDryPacks],
 };
 
 export const bituProLineNames = Object.keys(bituProLines);
-
-/** Seal & Dry Hi-Flex enquiry pack sizes. */
-export const hiFlexPacks = ["12Kg", "24kg"];
 
 /** Sample yard rates for UI — replace with live rates later. */
 const cementSamplePrices = {
@@ -46,9 +46,8 @@ const cementSamplePrices = {
   "Dalmia PPC": 380,
   "Dalmia DSP": 395,
   "Dalmia Weather 365": 405,
-  "Ramco PPC": 375,
-  "Ramco Crete": 385,
-  "Ramco Plaster": 370,
+  "Ramco Super Grade": 375,
+  "Ramco Eco Plaster": 385,
 };
 
 /** @type {Record<string, { mrp: number | null, price: number | null, unit: string }>} */
@@ -159,9 +158,19 @@ function ringBrandMap() {
   };
 }
 
+/** Tata / Agni rings — 6 mm only, sizes 3×3 and 4×4. */
+function ringBrandMapLimited() {
+  return {
+    "6": {
+      "3 x 3": { weight: ringWeights["6"]["3 x 3"] },
+      "4 x 4": { weight: ringWeights["6"]["4 x 4"] },
+    },
+  };
+}
+
 export const tmtRingOptions = {
-  TATA: ringBrandMap(),
-  AGNI: ringBrandMap(),
+  TATA: ringBrandMapLimited(),
+  AGNI: ringBrandMapLimited(),
   TIRUMALA: ringBrandMap(),
 };
 
@@ -188,12 +197,18 @@ export const productRates = {
   "TMT Bars": { mrp: 65, price: 60, unit: "per kg" },
   "TMT Rings": { mrp: 70, price: 64, unit: "per kg" },
   "Binding Wire": { mrp: 95, price: 88, unit: "per kg" },
+  "Cover Blocks": { mrp: 12, price: 10, unit: "per piece" },
   Jalli: { mrp: 55, price: 48, unit: "per cft" },
   "M-Sand": { mrp: 52, price: 45, unit: "per cft" },
   "P-Sand": { mrp: 58, price: 50, unit: "per cft" },
   Bricks: { mrp: 9500, price: 8800, unit: "per 1000" },
+  "Cement Bricks": { mrp: 18, price: 15, unit: "per piece" },
+  "Solid Blocks": { mrp: 28, price: 24, unit: "per piece" },
   "Cement Bricks / Solid Blocks": { mrp: 28, price: 24, unit: "per piece" },
   Paints: { mrp: 420, price: 380, unit: "per litre" },
+  Asian: { mrp: 420, price: 380, unit: "per litre" },
+  Berger: { mrp: 410, price: 370, unit: "per litre" },
+  Indicus: { mrp: 400, price: 360, unit: "per litre" },
   Waterproofing: { mrp: 280, price: 250, unit: "per kg" },
   Doors: { mrp: 12500, price: 10999, unit: "per piece" },
   Hardware: { mrp: 450, price: 399, unit: "per set" },
@@ -201,10 +216,11 @@ export const productRates = {
   "Waterproofing Compound": { mrp: 95, price: 85, unit: "per kg" },
   "Weather Pro": { mrp: 310, price: 275, unit: "per litre" },
   "Seal & Dry": { mrp: 340, price: 299, unit: "per litre" },
+  "Seal & Dry 5 Plus": { mrp: 360, price: 320, unit: "per litre" },
   "Seal & Dry Hi-Flex": { mrp: 2200, price: 1950, unit: "per set" },
   "Tile Fixo": { mrp: 520, price: 480, unit: "per bag" },
   "Tile Flex": { mrp: 480, price: 440, unit: "per bag" },
-  "Tile Grout": { mrp: 95, price: 85, unit: "per kg" },
+  "GECO Joint Filler": { mrp: 95, price: 85, unit: "per kg" },
   "Epoxy Grout": { mrp: 650, price: 599, unit: "per kg" },
   Windows: { mrp: 9800, price: 8999, unit: "per piece" },
   Gates: { mrp: 18500, price: 16999, unit: "per piece" },

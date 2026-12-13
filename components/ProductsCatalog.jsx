@@ -4,259 +4,20 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
-  cementBrands,
   cementRates,
   formatInr,
   productRates,
-  tileFlexVariants,
   tmtBarOptions,
-  tmtBrands,
   tmtRates,
-  tmtRingBrands,
   tmtRingOptions,
   tmtRingRatePerKg,
   tmtUnit,
 } from "@/data/catalog";
+import { getCatalogueItems } from "@/lib/api";
+import { PRODUCT_FILTERS, buildProductCards } from "@/lib/build-product-cards";
 
 const QUOTE_KEY = "agt.quote.v1";
-
-const FILTERS = [
-  { id: "all", label: "All" },
-  { id: "steel", label: "Steel & TMT" },
-  { id: "cement", label: "Cement" },
-  { id: "sand", label: "Sand" },
-  { id: "masonry", label: "Bricks & blocks" },
-  { id: "paints", label: "Paints" },
-  { id: "waterproof", label: "Waterproofing" },
-  { id: "tile", label: "Tile adhesives & grout" },
-  { id: "joinery", label: "Doors & hardware" },
-];
-
-const BRAND_LOGOS = {
-  "TATA TMT": "/brands/tata-tiscon.png",
-  "AGNI TMT": "/brands/agni.png",
-  "TIRUMALA TMT": "/brands/tirumala.png",
-  TATA: "/brands/tata-tiscon.png",
-  AGNI: "/brands/agni.png",
-  TIRUMALA: "/brands/tirumala.png",
-  "Ultratech PPC": "/brands/ultratech.png",
-  "Ultratech Super": "/brands/ultratech.png",
-  "Ultratech OPC": "/brands/ultratech.png",
-  "Dalmia PPC": "/brands/dalmia.png",
-  "Dalmia DSP": "/brands/dalmia.png",
-  "Dalmia Weather 365": "/brands/dalmia.png",
-  "Ramco PPC": "/brands/ramco-supergrade.png",
-  "Ramco Crete": "/brands/ramco-supergrade.png",
-  "Ramco Plaster": "/brands/ramco-supergrade.png",
-};
-
-/** Flat catalogue — everything on one page */
-const ITEMS = [
-  ...tmtBrands.map((brand) => ({
-    id: `tmt-bar-${brand}`,
-    group: "steel",
-    kind: "tmt-bar",
-    title: brand,
-    desc: "High-strength TMT rods.",
-    img: "/img/p-tmt.jpg",
-    logo: BRAND_LOGOS[brand],
-  })),
-  ...tmtRingBrands.map((brand) => ({
-    id: `tmt-ring-${brand}`,
-    group: "steel",
-    kind: "tmt-ring",
-    title: `${brand} Rings`,
-    desc: "Pre-bent rings for columns and beams.",
-    img:
-      brand === "TATA"
-        ? "/img/p-rings-tata.jpg"
-        : brand === "AGNI"
-          ? "/img/p-rings-agni.jpg"
-          : "/img/p-rings.png",
-    logo: BRAND_LOGOS[brand],
-    ringKey: brand,
-  })),
-  {
-    id: "binding-wire",
-    group: "steel",
-    kind: "simple",
-    title: "Binding Wire",
-    desc: "Heat-treated, galvanised and PVC-coated options.",
-    img: "/img/p-wire.png",
-  },
-  ...cementBrands.map((brand) => ({
-    id: `cement-${brand}`,
-    group: "cement",
-    kind: "cement",
-    title: brand,
-    desc: "Bagged cement, ready to load.",
-    img: "/img/p-cement.png",
-    logo: BRAND_LOGOS[brand],
-    brand,
-  })),
-  {
-    id: "msand",
-    group: "sand",
-    kind: "simple",
-    title: "M-Sand",
-    desc: "Manufactured sand for high-compression concrete.",
-    img: "/img/p-msand.png",
-  },
-  {
-    id: "psand",
-    group: "sand",
-    kind: "simple",
-    title: "P-Sand",
-    desc: "Plastering sand, 0–2.36 mm, ready for mortar.",
-    img: "/img/p-psand.png",
-  },
-  {
-    id: "jalli",
-    group: "sand",
-    kind: "simple",
-    title: "Jalli",
-    desc: "Crushed aggregate for concrete and RCC work.",
-    img: "/img/p-jalli.webp",
-  },
-  {
-    id: "bricks",
-    group: "masonry",
-    kind: "simple",
-    title: "Bricks",
-    desc: "Clay, fly-ash and wire-cut bricks.",
-    img: "/img/p-bricks.jpg",
-  },
-  {
-    id: "blocks",
-    group: "masonry",
-    kind: "simple",
-    title: "Cement Bricks / Solid Blocks",
-    desc: "Solid, hollow and cellular blocks.",
-    img: "/img/p-blocks.webp",
-  },
-  {
-    id: "paints",
-    group: "paints",
-    kind: "simple",
-    title: "Paints",
-    desc: "Berger · Asian Paints · True Care · Smart Care",
-    img: "/img/p-paints.png",
-    options: ["Berger", "Asian Paints", "True Care", "Smart Care"],
-  },
-  {
-    id: "waterproofing",
-    group: "waterproof",
-    kind: "simple",
-    title: "Waterproofing",
-    desc: "Integral compounds, SBR agents and elastomeric coatings.",
-    img: "/img/p-waterproof.png",
-  },
-  {
-    id: "bitu-pro",
-    group: "waterproof",
-    kind: "simple",
-    title: "Bitu Pro",
-    desc: "Bitumen coating for terraces, roofs and basements.",
-    img: "/img/p-bitu.png",
-  },
-  {
-    id: "wp-compound",
-    group: "waterproof",
-    kind: "simple",
-    title: "Waterproofing Compound",
-    desc: "Mixed with cement for denser plaster and concrete.",
-    img: "/img/p-compound.png",
-  },
-  {
-    id: "weather-pro",
-    group: "waterproof",
-    kind: "simple",
-    title: "Weather Pro",
-    desc: "Integral compound for site-mixed concrete and mortar.",
-    img: "/img/p-weather.png",
-  },
-  {
-    id: "seal-dry",
-    group: "waterproof",
-    kind: "simple",
-    title: "Seal & Dry",
-    desc: "SBR bonding agent and waterproof coating.",
-    img: "/img/p-sealdry.png",
-  },
-  {
-    id: "hiflex",
-    group: "waterproof",
-    kind: "simple",
-    title: "Seal & Dry Hi-Flex",
-    desc: "Two-component elastomeric coating for wet areas.",
-    img: "/img/p-hiflex.png",
-  },
-  {
-    id: "tile-fixo",
-    group: "tile",
-    kind: "simple",
-    title: "Tile Fixo",
-    desc: "Polymer-modified adhesive for vitrified tiles.",
-    img: "/img/p-tilefixo.png",
-  },
-  {
-    id: "tile-flex",
-    group: "tile",
-    kind: "simple",
-    title: "Tile Flex",
-    desc: "Tile Flex VT / NT adhesives in grey and white.",
-    img: "/img/p-tile-flex.png",
-    options: [...tileFlexVariants],
-  },
-  {
-    id: "tile-grout",
-    group: "tile",
-    kind: "simple",
-    title: "Tile Grout",
-    desc: "1 kg packs in white, brown, ivory, grey, blue and terracotta.",
-    img: "/img/p-tilegrout.jpg",
-  },
-  {
-    id: "epoxy-grout",
-    group: "tile",
-    kind: "simple",
-    title: "Epoxy Grout",
-    desc: "1 kg packs in white, blue, brown, grey and gold.",
-    img: "/img/p-epoxygrout.jpg",
-  },
-  {
-    id: "doors",
-    group: "joinery",
-    kind: "simple",
-    title: "Doors",
-    desc: "Wooden doors in over 650 designs.",
-    img: "/img/p-doors.jpg",
-  },
-  {
-    id: "windows",
-    group: "joinery",
-    kind: "simple",
-    title: "Windows",
-    desc: "Teak, oak and designer wooden windows.",
-    img: "/img/p-window.jpg",
-  },
-  {
-    id: "gates",
-    group: "joinery",
-    kind: "simple",
-    title: "Gates",
-    desc: "Front entry gates in a range of designs.",
-    img: "/img/p-gate.jpg",
-  },
-  {
-    id: "hardware",
-    group: "joinery",
-    kind: "simple",
-    title: "Hardware",
-    desc: "Handles, hinges, latches and metal fixtures.",
-    img: "/img/p-hardware.jpg",
-  },
-];
+const FILTERS = PRODUCT_FILTERS;
 
 function loadQuote() {
   if (typeof window === "undefined") return [];
@@ -425,16 +186,23 @@ function TmtRingCard({ item, onAdd }) {
   return (
     <CardShell img={item.img} logo={item.logo} title={item.title} desc={item.desc}>
       <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
-        <label className="block min-w-0">
-          <FieldLabel>Bar (mm)</FieldLabel>
-          <select className={fieldClass()} value={barMm} onChange={(e) => setBarMm(e.target.value)}>
-            {barSizes.map((mm) => (
-              <option key={mm} value={mm}>
-                {mm} mm
-              </option>
-            ))}
-          </select>
-        </label>
+        {barSizes.length <= 1 ? (
+          <div className="min-w-0">
+            <FieldLabel>Bar (mm)</FieldLabel>
+            <div className={`${fieldClass()} flex items-center text-bone-600`}>{barMm} mm</div>
+          </div>
+        ) : (
+          <label className="block min-w-0">
+            <FieldLabel>Bar (mm)</FieldLabel>
+            <select className={fieldClass()} value={barMm} onChange={(e) => setBarMm(e.target.value)}>
+              {barSizes.map((mm) => (
+                <option key={mm} value={mm}>
+                  {mm} mm
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
         <label className="block min-w-0">
           <FieldLabel>Size</FieldLabel>
           <select className={fieldClass()} value={size} onChange={(e) => setSize(e.target.value)}>
@@ -541,7 +309,7 @@ function SimpleCard({ item, onAdd }) {
       <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
         {options.length ? (
           <label className="col-span-2 block min-w-0">
-            <FieldLabel>Option</FieldLabel>
+            <FieldLabel>{item.optionLabel || "Option"}</FieldLabel>
             <select className={fieldClass()} value={option} onChange={(e) => setOption(e.target.value)}>
               {options.map((o) => (
                 <option key={o} value={o}>
@@ -665,15 +433,41 @@ export default function ProductsCatalog() {
   const [quote, setQuote] = useState([]);
   const [quoteOpen, setQuoteOpen] = useState(false);
   const [toast, setToast] = useState("");
+  const [items, setItems] = useState([]);
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     setQuote(loadQuote());
   }, []);
 
+  useEffect(() => {
+    let live = true;
+    getCatalogueItems().then((catalogue) => {
+      if (!live) return;
+      setItems(buildProductCards(catalogue));
+      setReady(true);
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
+
   const list = useMemo(() => {
-    if (filter === "all") return ITEMS;
-    return ITEMS.filter((item) => item.group === filter);
-  }, [filter]);
+    if (filter === "all") return items;
+    return items.filter((item) => item.group === filter);
+  }, [filter, items]);
+
+  const visibleFilters = useMemo(() => {
+    const used = new Set(items.map((item) => item.group));
+    return FILTERS.filter((f) => f.id === "all" || used.has(f.id));
+  }, [items]);
+
+  useEffect(() => {
+    if (!ready) return;
+    if (filter !== "all" && !visibleFilters.some((f) => f.id === filter)) {
+      setFilter("all");
+    }
+  }, [ready, filter, visibleFilters]);
 
   const addToQuote = useCallback((item) => {
     setQuote((prev) => {
@@ -701,7 +495,7 @@ export default function ProductsCatalog() {
           </div>
 
           <div className="-mx-4 mt-6 flex gap-2 overflow-x-auto overscroll-x-contain px-4 pb-2 [-ms-overflow-style:none] [scrollbar-width:none] sm:mx-0 sm:mt-8 sm:px-0 [&::-webkit-scrollbar]:hidden">
-            {FILTERS.map((f) => {
+            {visibleFilters.map((f) => {
               const on = filter === f.id;
               return (
                 <button
@@ -721,12 +515,22 @@ export default function ProductsCatalog() {
           </div>
 
           <div className="mt-8 grid gap-4 sm:mt-10 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3">
-            {list.map((item) => {
-              if (item.kind === "tmt-bar") return <TmtBarCard key={item.id} item={item} onAdd={addToQuote} />;
-              if (item.kind === "tmt-ring") return <TmtRingCard key={item.id} item={item} onAdd={addToQuote} />;
-              if (item.kind === "cement") return <CementCard key={item.id} item={item} onAdd={addToQuote} />;
-              return <SimpleCard key={item.id} item={item} onAdd={addToQuote} />;
-            })}
+            {!ready ? (
+              <p className="font-mono text-[13px] uppercase tracking-[0.14em] text-bone-500 sm:col-span-2 xl:col-span-3">
+                Loading catalogue…
+              </p>
+            ) : list.length === 0 ? (
+              <p className="text-[16px] text-bone-500 sm:col-span-2 xl:col-span-3">
+                No products in this filter yet. Add or edit items in the admin desk.
+              </p>
+            ) : (
+              list.map((item) => {
+                if (item.kind === "tmt-bar") return <TmtBarCard key={item.id} item={item} onAdd={addToQuote} />;
+                if (item.kind === "tmt-ring") return <TmtRingCard key={item.id} item={item} onAdd={addToQuote} />;
+                if (item.kind === "cement") return <CementCard key={item.id} item={item} onAdd={addToQuote} />;
+                return <SimpleCard key={item.id} item={item} onAdd={addToQuote} />;
+              })
+            )}
           </div>
         </div>
       </section>

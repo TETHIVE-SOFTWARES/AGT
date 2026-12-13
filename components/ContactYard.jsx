@@ -42,13 +42,109 @@ const PILL = "btn btn-ghost cursor-pointer !px-4 !py-2.5 text-[14px] tracking-[0
 const PILL_ON = "!border-steel !bg-steel !text-white";
 
 const emptyForm = {
-  name: "",
-  phone: "",
-  email: "",
+    name: "",
+    phone: "",
+    email: "",
   town: "",
   notes: "",
   preferred: "",
 };
+
+const QUOTE_KEY = "agt.quote.v1";
+
+function clearStoredQuote() {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.removeItem(QUOTE_KEY);
+    window.sessionStorage.removeItem(QUOTE_KEY);
+  } catch {
+    /* ignore */
+  }
+}
+
+function parseBarMm(size) {
+  const mm = String(size || "")
+    .replace(/\s*mm.*/i, "")
+    .trim();
+  return mm || "";
+}
+
+function matchSelectOption(material, option) {
+  if (!option || !(material.selects || []).length) return null;
+  for (const field of material.selects) {
+    if (field.options?.includes(option)) {
+      return { fieldId: field.id, value: option, pack: null };
+    }
+    if (field.packs) {
+      for (const [parent, packs] of Object.entries(field.packs)) {
+        if (packs.includes(option)) {
+          return { fieldId: field.id, value: parent, pack: option };
+        }
+      }
+    }
+  }
+  return null;
+}
+
+function hydrateFromQuote(items, catalogue) {
+  const titles = [...new Set(items.map((item) => item.title).filter(Boolean))];
+  const matchedIds = catalogue.filter((material) => titles.includes(material.title)).map((m) => m.id);
+
+  const nextFields = {};
+  const nextPacks = {};
+  const nextQtys = {};
+  let tmt = null;
+  let ring = null;
+
+  for (const item of items) {
+    const material = catalogue.find((m) => m.title === item.title);
+    if (!material) continue;
+
+    if (material.kind === "tmt-bars") {
+      const sizeMm = parseBarMm(item.size);
+      tmt = {
+        brand: tmtBrands.includes(item.brand) ? item.brand : tmt?.brand,
+        size: sizeMm || tmt?.size,
+        qty: item.qty ? String(item.qty) : tmt?.qty,
+      };
+      continue;
+    }
+
+    if (material.kind === "tmt-rings") {
+      const parts = String(item.size || "")
+        .split("·")
+        .map((part) => part.trim())
+        .filter(Boolean);
+      const dia = parseBarMm(parts[0] || "");
+      ring = {
+        brand: tmtRingBrands.includes(item.brand) ? item.brand : ring?.brand,
+        dia: dia || ring?.dia,
+        size: parts[1] || ring?.size,
+        qty: item.qty ? String(item.qty) : ring?.qty,
+      };
+      continue;
+    }
+
+    if (item.qty) nextQtys[material.id] = String(item.qty);
+
+    const option = item.brand || item.size || "";
+    const matched = matchSelectOption(material, option);
+    if (!matched) continue;
+
+    nextFields[material.id] = {
+      ...(nextFields[material.id] || {}),
+      [matched.fieldId]: matched.value,
+    };
+    if (matched.pack) {
+      nextPacks[material.id] = {
+        ...(nextPacks[material.id] || {}),
+        [matched.fieldId]: matched.pack,
+      };
+    }
+  }
+
+  return { matchedIds, nextFields, nextPacks, nextQtys, tmt, ring };
+}
 
 function TownField({ value, onChange }) {
   const root = useRef(null);
@@ -188,8 +284,14 @@ export default function ContactYard() {
   const [tmtSize, setTmtSize] = useState(Object.keys(tmtBarOptions[tmtBrands[0]] || {})[0] || "8");
   const [tmtQty, setTmtQty] = useState("");
   const [ringBrand, setRingBrand] = useState(tmtRingBrands[0]);
-  const [ringDia, setRingDia] = useState("8");
-  const [ringSize, setRingSize] = useState(Object.keys(tmtRingOptions[tmtRingBrands[0]]?.["8"] || {})[0] || "");
+  const [ringDia, setRingDia] = useState(
+    () => Object.keys(tmtRingOptions[tmtRingBrands[0]] || {})[0] || "6"
+  );
+  const [ringSize, setRingSize] = useState(() => {
+    const brand = tmtRingBrands[0];
+    const dia = Object.keys(tmtRingOptions[brand] || {})[0];
+    return Object.keys(tmtRingOptions[brand]?.[dia] || {})[0] || "";
+  });
   const [ringQty, setRingQty] = useState("");
   const [materialQtys, setMaterialQtys] = useState({});
   const [errors, setErrors] = useState({});
@@ -232,23 +334,43 @@ export default function ContactYard() {
   useEffect(() => {
     if (!catalogue.length) return;
     try {
-      const raw =
-        window.sessionStorage.getItem("agt.quote.v1") ||
-        window.localStorage.getItem("agt.quote.v1");
+      const raw = window.sessionStorage.getItem(QUOTE_KEY) || window.localStorage.getItem(QUOTE_KEY);
       const items = raw ? JSON.parse(raw) : [];
       if (!Array.isArray(items) || !items.length) return;
 
-      const titles = [...new Set(items.map((item) => item.title).filter(Boolean))];
-      const matchedIds = catalogue
-        .filter((material) => titles.includes(material.title))
-        .map((material) => material.id);
-      if (matchedIds.length) {
-        setSelectedIds((prev) => [...new Set([...prev, ...matchedIds])]);
+      const hydrated = hydrateFromQuote(items, catalogue);
+      if (hydrated.matchedIds.length) {
+        setSelectedIds((prev) => [...new Set([...prev, ...hydrated.matchedIds])]);
+      }
+      if (Object.keys(hydrated.nextFields).length) {
+        setFieldValues((prev) => ({ ...prev, ...hydrated.nextFields }));
+      }
+      if (Object.keys(hydrated.nextPacks).length) {
+        setPackValues((prev) => ({ ...prev, ...hydrated.nextPacks }));
+      }
+      if (Object.keys(hydrated.nextQtys).length) {
+        setMaterialQtys((prev) => ({ ...prev, ...hydrated.nextQtys }));
+      }
+      if (hydrated.tmt) {
+        if (hydrated.tmt.brand) setTmtBrand(hydrated.tmt.brand);
+        if (hydrated.tmt.size) setTmtSize(hydrated.tmt.size);
+        if (hydrated.tmt.qty) setTmtQty(hydrated.tmt.qty);
+      }
+      if (hydrated.ring) {
+        if (hydrated.ring.brand) setRingBrand(hydrated.ring.brand);
+        if (hydrated.ring.dia) setRingDia(hydrated.ring.dia);
+        if (hydrated.ring.size) setRingSize(hydrated.ring.size);
+        if (hydrated.ring.qty) setRingQty(hydrated.ring.qty);
       }
 
       setQuoteItems(
         items.map((item) => {
-          const detail = [item.brand, item.size, item.weight, item.qty ? `qty ${item.qty}${item.unit ? ` ${item.unit}` : ""}` : ""]
+          const detail = [
+            item.brand,
+            item.size,
+            item.weight,
+            item.qty ? `qty ${item.qty}${item.unit ? ` ${item.unit}` : ""}` : "",
+          ]
             .filter(Boolean)
             .join(" · ");
           return {
@@ -468,6 +590,13 @@ export default function ContactYard() {
     };
   };
 
+  const finishSubmit = async (body) => {
+    await submitEnquiry(body);
+    clearStoredQuote();
+    setQuoteItems([]);
+    setSent(body);
+  };
+
   const submit = async (event) => {
     event.preventDefault();
     const next = validate(form, selectedIds);
@@ -475,9 +604,8 @@ export default function ContactYard() {
     if (Object.keys(next).length) return;
     const body = payload();
     setSending("enquiry");
-    await submitEnquiry(body);
+    await finishSubmit(body);
     setSending("");
-    setSent(body);
   };
 
   const sendWhatsApp = () => {
@@ -487,9 +615,8 @@ export default function ContactYard() {
     const body = payload();
     window.open(enquiryWhatsAppUrl(body), "_blank", "noopener");
     setSending("whatsapp");
-    submitEnquiry(body).then(() => {
+    finishSubmit(body).then(() => {
       setSending("");
-      setSent(body);
     });
   };
 
@@ -755,20 +882,27 @@ export default function ContactYard() {
                           ))}
                         </select>
                       </label>
-                      <label className="flex flex-col">
-                        <FieldLabel>Bar (mm)</FieldLabel>
-                        <select
-                          value={ringDia}
-                          onChange={(e) => setRingDia(e.target.value)}
-                          className={SELECT}
-                        >
-                          {ringDias.map((d) => (
-                            <option key={d} value={d}>
-                              {d} mm
-                            </option>
-                          ))}
-                        </select>
-                      </label>
+                      {ringDias.length <= 1 ? (
+                        <div className="flex flex-col">
+                          <FieldLabel>Bar (mm)</FieldLabel>
+                          <div className={READOUT}>{dash(ringDia, "mm")}</div>
+                        </div>
+                      ) : (
+                        <label className="flex flex-col">
+                          <FieldLabel>Bar (mm)</FieldLabel>
+                          <select
+                            value={ringDia}
+                            onChange={(e) => setRingDia(e.target.value)}
+                            className={SELECT}
+                          >
+                            {ringDias.map((d) => (
+                              <option key={d} value={d}>
+                                {d} mm
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                      )}
                       <label className="flex flex-col">
                         <FieldLabel>Size</FieldLabel>
                         <select
@@ -803,7 +937,7 @@ export default function ContactYard() {
                     </div>
                   ) : null}
 
-                </div>
+            </div>
 
                 {visibleQuoteLines.length ? (
                   <div className="mt-8 rounded-xl border border-steel/30 bg-ink-800/80 px-4 py-4 md:px-5">
@@ -817,7 +951,7 @@ export default function ContactYard() {
                         </li>
                       ))}
                     </ul>
-                  </div>
+            </div>
                 ) : null}
 
                 <label className="mt-8 block">
@@ -848,7 +982,7 @@ export default function ContactYard() {
                         {choice}
                       </label>
                     ))}
-                  </div>
+            </div>
                   {errors.preferred ? <p role="alert" className="mt-3 font-mono text-[14px] text-sand">{errors.preferred}</p> : null}
                 </fieldset>
 
@@ -895,11 +1029,11 @@ export default function ContactYard() {
             02 — The yard
           </p>
           <div data-reveal className="yard-map relative aspect-[4/3] overflow-hidden border border-bone/15 md:aspect-[16/7]">
-            <iframe
+          <iframe
               title="Ambika Global Traders yard"
               src={company.mapsEmbed}
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
+            loading="lazy"
+            referrerPolicy="no-referrer-when-downgrade"
               className="absolute inset-0 h-full w-full"
             />
             <div className="absolute bottom-4 left-4 right-4 hidden max-w-sm border border-bone/15 bg-ink/90 p-5 md:block">
@@ -932,9 +1066,9 @@ export default function ContactYard() {
                 {town}
               </span>
             ))}
-          </div>
         </div>
-      </section>
+      </div>
+    </section>
 
     </div>
   );

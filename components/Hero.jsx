@@ -94,42 +94,45 @@ export default function Hero({ ready }) {
     const n = heroSlides.length;
 
     const ctx = gsap.context(() => {
+      const show = (progress, withZoom) => {
+        const p = Math.min(0.9999, Math.max(0, progress));
+        const current = Math.min(n - 1, Math.floor(p * n));
+        const local = Math.min(1, Math.max(0, (p - current / n) * n));
+        // Hold the natural frame for a beat, then ease the zoom in.
+        const zoomT = withZoom ? Math.max(0, (local - 0.28) / 0.72) : 0;
+        // Keep zoom gentle — hard crops on ~1k sources read soft when scaled up.
+        const zoom = 1 + zoomT * 0.04;
+
+        for (let s = 0; s < n; s++) {
+          const on = s === current;
+          // Visibility only on the slide shell — avoid fighting child opacity/intro tweens.
+          gsap.set(`[data-slide='${s}']`, {
+            autoAlpha: on ? 1 : 0,
+            visibility: on ? "visible" : "hidden",
+            pointerEvents: on ? "auto" : "none",
+          });
+          gsap.set(`.hero-img-${s}`, {
+            autoAlpha: on ? 1 : 0,
+            visibility: on ? "visible" : "hidden",
+            scale: on ? zoom : 1,
+          });
+        }
+      };
+
+      show(0, false);
+
       const mm = gsap.matchMedia();
 
       mm.add("(prefers-reduced-motion: no-preference)", () => {
-        const show = (progress) => {
-          const p = Math.min(0.9999, Math.max(0, progress));
-          const current = Math.min(n - 1, Math.floor(p * n));
-          const local = Math.min(1, Math.max(0, (p - current / n) * n));
-          // Hold the natural frame for a beat, then ease the zoom in.
-          const zoomT = Math.max(0, (local - 0.28) / 0.72);
-          // Keep zoom gentle — hard crops on ~1k sources read soft when scaled up.
-          const zoom = 1 + zoomT * 0.04;
-
-          for (let s = 0; s < n; s++) {
-            const on = s === current;
-            gsap.set(`[data-slide='${s}']`, { autoAlpha: on ? 1 : 0, y: 0, rotateX: 0, z: 0 });
-            gsap.set(`[data-slide='${s}'] .h-line > span, [data-slide='${s}'] .h-fade`, {
-              y: 0,
-              z: 0,
-              rotateX: 0,
-              opacity: on ? 1 : 0,
-            });
-            gsap.set(`.hero-img-${s}`, { autoAlpha: on ? 1 : 0, scale: on ? zoom : 1 });
-          }
-        };
-
-        show(0);
-
         const trigger = ScrollTrigger.create({
           trigger: root.current,
           start: "top top",
-          end: `+=${n * 160}%`,
+          end: `+=${n * 65}%`,
           pin: true,
-          scrub: 0.85,
+          scrub: 0.55,
           anticipatePin: 1,
-          onRefresh: (self) => show(self.progress),
-          onUpdate: (self) => show(self.progress),
+          onRefresh: (self) => show(self.progress, true),
+          onUpdate: (self) => show(self.progress, true),
         });
 
         return () => trigger.kill();
@@ -147,7 +150,12 @@ export default function Hero({ ready }) {
       <div ref={cam} className="absolute inset-0 will-change-transform">
         <div className="hero-handheld absolute inset-0 will-change-transform">
           {heroSlides.map((s, i) => (
-            <div key={s.img} className={`hero-img-${i} absolute inset-0 origin-center will-change-transform`}>
+            <div
+              key={s.img}
+              className={`hero-img-${i} absolute inset-0 origin-center will-change-transform`}
+              style={i === 0 ? undefined : { opacity: 0, visibility: "hidden" }}
+              aria-hidden={i !== 0}
+            >
               <Image
                 src={s.img}
                 alt=""
@@ -180,12 +188,14 @@ export default function Hero({ ready }) {
 
       {/* ---------- Headline stack ---------- */}
       <div className="photo-type relative z-10 mx-auto flex h-full max-w-[1680px] flex-col justify-end px-5 pb-28 md:px-10 md:pb-28">
-        <div className="relative">
+        <div className="relative isolate">
           {heroSlides.map((s, i) => (
             <div
               key={s.line1}
               data-slide={i}
               className={i === 0 ? "relative" : "absolute inset-x-0 bottom-0"}
+              style={i === 0 ? undefined : { opacity: 0, visibility: "hidden" }}
+              aria-hidden={i !== 0}
             >
               <p className="h-fade mb-5 font-mono text-[14px] font-bold uppercase tracking-[0.2em] text-white drop-shadow-[0_1px_8px_rgba(0,0,0,0.55)] md:mb-7 md:text-[16px] md:tracking-[0.22em]">
                 {s.kicker}
