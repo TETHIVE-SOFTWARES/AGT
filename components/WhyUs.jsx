@@ -125,7 +125,7 @@ export default function WhyUs() {
             />
             {/* ---------- Text, on its own surface ---------- */}
             <div
-              className={`relative z-10 order-2 flex h-full min-h-0 items-stretch overflow-y-auto overscroll-contain px-5 py-8 md:px-12 md:py-12 lg:px-16 ${
+              className={`relative z-10 order-2 flex h-full min-h-0 items-stretch px-5 py-8 md:overflow-y-auto md:overscroll-contain md:px-12 md:py-12 lg:px-16 ${
                 i % 2 === 1 ? "md:order-2" : "md:order-1"
               }`}
             >
