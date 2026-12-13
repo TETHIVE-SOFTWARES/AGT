@@ -125,32 +125,35 @@ export default function WhyUs() {
             />
             {/* ---------- Text, on its own surface ---------- */}
             <div
-              className={`relative z-10 order-2 flex items-center px-5 py-10 md:px-12 md:py-12 lg:px-16 ${
+              className={`relative z-10 order-2 flex h-full min-h-0 items-stretch overflow-y-auto overscroll-contain px-5 py-8 md:px-12 md:py-12 lg:px-16 ${
                 i % 2 === 1 ? "md:order-2" : "md:order-1"
               }`}
             >
-              <div className="w-full max-w-[54ch]">
-                <p className="why-rise display text-[min(17vw,13vh)] leading-[0.85] text-bone/10 md:text-[min(8vw,14vh)]">
-                  {p.n}
-                </p>
-                <h3 className="why-rise display -mt-[0.18em] flex flex-wrap items-center gap-3 text-[clamp(2.5rem,10vw,3.85rem)] leading-[1.05] text-bone md:gap-4 md:text-[min(4.8vw,8.4vh)]">
-                  <span>{p.title}</span>
-                  <span className="why-icon icon-draw inline-flex shrink-0 text-steel-300">
-                    <Icon name={p.icon} size={54} />
-                  </span>
-                </h3>
-                <p className="why-rise mt-6 text-[21px] leading-relaxed text-bone-600 md:mt-8 md:text-[24px] md:leading-[1.55]">
+              <div className="flex w-full max-w-[56ch] flex-col justify-center gap-1 md:min-h-full md:justify-between md:py-2">
+                <div>
+                  <p className="why-rise display pt-1 text-[min(15vw,11vh)] leading-[0.9] text-bone/10 md:pt-2 md:text-[min(6.8vw,12vh)]">
+                    {p.n}
+                  </p>
+                  <h3 className="why-rise display -mt-[0.12em] flex min-w-0 flex-wrap items-center gap-3 text-[clamp(2.35rem,9vw,3.6rem)] leading-[1.05] text-bone md:gap-4 md:text-[min(4.4vw,7.4vh)]">
+                    <span className="min-w-0">{p.title}</span>
+                    <span className="why-icon icon-draw inline-flex shrink-0 text-steel-300">
+                      <Icon name={p.icon} size={52} />
+                    </span>
+                  </h3>
+                </div>
+
+                <p className="why-rise mt-5 text-[20px] leading-relaxed text-bone-600 md:mt-0 md:text-[23px] md:leading-[1.55]">
                   {p.desc}
                 </p>
 
-                <ul className="why-rise mt-8 space-y-px border-t border-bone/10 md:mt-10">
+                <ul className="why-rise mt-6 space-y-px border-t border-bone/10 md:mt-0">
                   {p.points.map((pt) => (
                     <li
                       key={pt}
-                      className="flex items-center gap-4 border-b border-bone/10 py-5 md:py-6"
+                      className="flex items-center gap-4 border-b border-bone/10 py-4 md:py-5"
                     >
-                      <span className="h-2 w-2 rotate-45 bg-steel" />
-                      <span className="min-w-0 font-mono text-[16px] uppercase leading-snug tracking-[0.06em] text-bone sm:text-[17px] sm:tracking-[0.16em]">
+                      <span className="h-2 w-2 shrink-0 rotate-45 bg-steel" />
+                      <span className="min-w-0 font-mono text-[16px] uppercase leading-snug tracking-[0.06em] text-bone sm:text-[17px] sm:tracking-[0.14em]">
                         {pt}
                       </span>
                     </li>
