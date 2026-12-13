@@ -23,10 +23,20 @@ export default function WhyUs() {
         const panels = gsap.utils.toArray(".why-panel");
         panels.forEach((panel, i) => {
           if (i >= panels.length - 1) return;
+          /* Scale + soft veil only — never drop panel opacity (that punches a black hole
+             through the sticky stack while the next card scrolls in). */
           gsap.to(panel.querySelector(".why-inner"), {
-            scale: 0.94,
-            opacity: 0.62,
-            filter: "brightness(0.72)",
+            scale: 0.97,
+            ease: "none",
+            scrollTrigger: {
+              trigger: panels[i + 1],
+              start: "top bottom",
+              end: "top top",
+              scrub: true,
+            },
+          });
+          gsap.to(panel.querySelector(".why-veil"), {
+            opacity: 0.28,
             ease: "none",
             scrollTrigger: {
               trigger: panels[i + 1],
@@ -107,37 +117,43 @@ export default function WhyUs() {
 
       {/* Stacked panels */}
       {whyPanels.map((p, i) => (
-        <div key={p.n} className="why-panel w-full md:sticky md:top-[7.5vh] md:h-[85vh]">
+        <div key={p.n} className="why-panel w-full bg-ink md:sticky md:top-[7.5vh] md:h-[85vh]">
           <div className="why-inner relative grid h-auto w-full grid-rows-[minmax(200px,36vh)_auto] overflow-hidden bg-ink md:h-full md:origin-center md:grid-cols-2 md:grid-rows-1">
+            <div
+              className="why-veil pointer-events-none absolute inset-0 z-20 bg-ink opacity-0"
+              aria-hidden
+            />
             {/* ---------- Text, on its own surface ---------- */}
             <div
-              className={`relative z-10 order-2 flex items-center px-5 py-8 md:px-12 md:py-10 lg:px-16 ${
+              className={`relative z-10 order-2 flex h-full min-h-0 items-stretch px-5 py-8 md:overflow-y-auto md:overscroll-contain md:px-12 md:py-12 lg:px-16 ${
                 i % 2 === 1 ? "md:order-2" : "md:order-1"
               }`}
             >
-              <div className="max-w-[46ch]">
-                <span className="why-rise why-icon icon-draw mb-5 block text-steel-300">
-                  <Icon name={p.icon} size={46} />
-                </span>
+              <div className="flex w-full max-w-[56ch] flex-col justify-center gap-1 md:min-h-full md:justify-between md:py-2">
+                <div>
+                  <p className="why-rise display pt-1 text-[min(15vw,11vh)] leading-[0.9] text-bone/10 md:pt-2 md:text-[min(6.8vw,12vh)]">
+                    {p.n}
+                  </p>
+                  <h3 className="why-rise display -mt-[0.12em] flex min-w-0 flex-wrap items-center gap-3 text-[clamp(2.35rem,9vw,3.6rem)] leading-[1.05] text-bone md:gap-4 md:text-[min(4.4vw,7.4vh)]">
+                    <span className="min-w-0">{p.title}</span>
+                    <span className="why-icon icon-draw inline-flex shrink-0 text-steel-300">
+                      <Icon name={p.icon} size={52} />
+                    </span>
+                  </h3>
+                </div>
 
-                <p className="why-rise display text-[min(14vw,10.5vh)] leading-[0.85] text-bone/10 md:text-[min(6.6vw,11.5vh)]">
-                  {p.n}
-                </p>
-                <h3 className="why-rise display -mt-[0.22em] text-[clamp(1.85rem,8vw,2.6rem)] leading-[1.05] text-bone md:text-[min(3.4vw,6.4vh)]">
-                  {p.title}
-                </h3>
-                <p className="why-rise mt-5 text-[18px] leading-relaxed text-bone-600 md:mt-7 md:text-[17px]">
+                <p className="why-rise mt-5 text-[20px] leading-relaxed text-bone-600 md:mt-0 md:text-[23px] md:leading-[1.55]">
                   {p.desc}
                 </p>
 
-                <ul className="why-rise mt-6 space-y-px border-t border-bone/10 md:mt-8">
+                <ul className="why-rise mt-6 space-y-px border-t border-bone/10 md:mt-0">
                   {p.points.map((pt) => (
                     <li
                       key={pt}
-                      className="flex items-center gap-4 border-b border-bone/10 py-3.5"
+                      className="flex items-center gap-4 border-b border-bone/10 py-4 md:py-5"
                     >
-                      <span className="h-1.5 w-1.5 rotate-45 bg-steel" />
-                      <span className="min-w-0 font-mono text-[14px] uppercase leading-snug tracking-[0.06em] text-bone sm:tracking-[0.18em]">
+                      <span className="h-2 w-2 shrink-0 rotate-45 bg-steel" />
+                      <span className="min-w-0 font-mono text-[16px] uppercase leading-snug tracking-[0.06em] text-bone sm:text-[17px] sm:tracking-[0.14em]">
                         {pt}
                       </span>
                     </li>

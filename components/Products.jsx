@@ -7,16 +7,6 @@ import { initGsap } from "@/lib/anim";
 import { getProducts } from "@/lib/api";
 import Icon from "@/lib/icons";
 
-/* These shots are wider than the standard card, so the card follows the photo. */
-const fullFrame = {
-  Cement: "710 / 473",
-  "TMT Bars": "763 / 593",
-  "TMT Rings": "580 / 580",
-  Paints: "555 / 508",
-  "Seal & Dry Hi-Flex": "733 / 488",
-  "Cement Bricks / Solid Blocks": "646 / 808",
-};
-
 export default function Products() {
   const root = useRef(null);
   const track = useRef(null);
@@ -137,22 +127,19 @@ export default function Products() {
           >
           {products.length
             ? products.map((p) => {
-                const frame = fullFrame[p.title];
                 return (
                   <article
                     key={p.id || p.n}
-                    style={frame ? { aspectRatio: frame } : undefined}
-                    className={`pr-card p-card scanline group relative h-[52vh] min-h-[340px] max-h-[520px] shrink-0 snap-start overflow-hidden border border-bone/10 bg-ink-700 ${
-                      frame ? "w-auto" : "w-[78vw] sm:w-[48vw] md:w-[30vw] lg:w-[24vw]"
-                    }`}
+                    className="pr-card p-card scanline group relative aspect-[4/5] h-auto min-h-0 w-[78vw] max-h-none shrink-0 snap-start overflow-hidden border border-bone/10 bg-ink-700 sm:w-[48vw] md:aspect-[3/4] md:w-[32vw] lg:w-[25vw]"
                   >
                     <Media
                       src={p.img}
                       alt={p.title}
-                      sizes={frame ? "70vw" : "(max-width: 768px) 72vw, 26vw"}
+                      sizes="(max-width: 768px) 78vw, 28vw"
                       fit="contain"
                       scrim={false}
-                      className="pr-media absolute inset-5 bottom-16 md:inset-7 md:bottom-20"
+                      className="pr-media absolute inset-0"
+                      imgClassName="object-center p-5 pb-16 md:p-6 md:pb-20"
                     />
 
                     {/* Index */}
@@ -189,7 +176,7 @@ export default function Products() {
 
             {/* Tail card — closes the sequence with a call to action */}
             {products.length ? (
-              <article className="relative flex h-[52vh] min-h-[340px] max-h-[520px] w-[78vw] shrink-0 snap-start flex-col justify-between border border-steel/25 bg-steel-700/50 p-6 sm:w-[48vw] md:w-[30vw] md:p-9 lg:w-[24vw]">
+              <article className="relative flex aspect-[4/5] w-[78vw] shrink-0 snap-start flex-col justify-between border border-steel/25 bg-steel-700/50 p-6 sm:w-[48vw] md:aspect-[3/4] md:w-[32vw] md:p-9 lg:w-[25vw]">
                 <span className="font-mono text-[14px] tracking-[0.25em] text-steel-300">
                   {String(products.length + 1).padStart(2, "0")}
                 </span>

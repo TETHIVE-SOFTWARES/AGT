@@ -1,4 +1,3 @@
-import PageHero from "@/components/PageHero";
 import ProductsCatalog from "@/components/ProductsCatalog";
 
 export const metadata = {
@@ -10,14 +9,6 @@ export const metadata = {
 export default function ProductsPage() {
   return (
     <main>
-      <PageHero
-        image="/img/openings-hero.webp"
-        eyebrow="03 — Catalogue"
-        title="Products"
-        accent="we stock."
-        intro="Same stock as the yard floor — browse the range and send an enquiry when you are ready to load."
-        crumb="Products"
-      />
       <ProductsCatalog />
     </main>
   );

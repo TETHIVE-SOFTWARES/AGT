@@ -56,7 +56,7 @@ const DUOTONE =
 // Width and WebP quality per filename prefix. Sized to the layout, not to the
 // monitor — nothing here is ever displayed larger than these numbers.
 const profile = (name) => {
-  if (name.startsWith("hero")) return [1800, 76];
+  if (name.startsWith("hero")) return [1920, 92];
   if (name.startsWith("cta")) return [1800, 72];
   if (name.startsWith("why")) return [1400, 72];
   if (name.startsWith("about")) return [1300, 74];

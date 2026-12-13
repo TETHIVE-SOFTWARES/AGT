@@ -21,13 +21,15 @@ const LINE =
   "min-h-12 w-full border-b border-bone/35 bg-transparent px-0 py-3.5 text-[18px] font-medium text-bone outline-none transition-colors placeholder:text-bone-500 focus:border-steel";
 
 const SELECT =
-  "mt-1.5 w-full border border-bone/25 bg-ink-800 px-3 py-3 text-[17px] font-medium text-bone outline-none focus:border-steel";
+  "mt-1.5 box-border h-12 w-full rounded-lg border border-bone/25 bg-ink-800 px-3 text-[16px] font-medium leading-none text-bone outline-none focus:border-steel";
 
-const READOUT = `${SELECT} text-bone-400`;
+const READOUT = `${SELECT} flex items-center text-bone-400`;
 
 function FieldLabel({ children }) {
   return (
-    <span className="flex-1 font-mono text-[14px] font-semibold uppercase tracking-[0.12em] text-bone-300">{children}</span>
+    <span className="block min-h-[2.75rem] font-mono text-[13px] font-semibold uppercase leading-snug tracking-[0.12em] text-bone-300">
+      {children}
+    </span>
   );
 }
 
@@ -40,13 +42,109 @@ const PILL = "btn btn-ghost cursor-pointer !px-4 !py-2.5 text-[14px] tracking-[0
 const PILL_ON = "!border-steel !bg-steel !text-white";
 
 const emptyForm = {
-  name: "",
-  phone: "",
-  email: "",
+    name: "",
+    phone: "",
+    email: "",
   town: "",
   notes: "",
   preferred: "",
 };
+
+const QUOTE_KEY = "agt.quote.v1";
+
+function clearStoredQuote() {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.removeItem(QUOTE_KEY);
+    window.sessionStorage.removeItem(QUOTE_KEY);
+  } catch {
+    /* ignore */
+  }
+}
+
+function parseBarMm(size) {
+  const mm = String(size || "")
+    .replace(/\s*mm.*/i, "")
+    .trim();
+  return mm || "";
+}
+
+function matchSelectOption(material, option) {
+  if (!option || !(material.selects || []).length) return null;
+  for (const field of material.selects) {
+    if (field.options?.includes(option)) {
+      return { fieldId: field.id, value: option, pack: null };
+    }
+    if (field.packs) {
+      for (const [parent, packs] of Object.entries(field.packs)) {
+        if (packs.includes(option)) {
+          return { fieldId: field.id, value: parent, pack: option };
+        }
+      }
+    }
+  }
+  return null;
+}
+
+function hydrateFromQuote(items, catalogue) {
+  const titles = [...new Set(items.map((item) => item.title).filter(Boolean))];
+  const matchedIds = catalogue.filter((material) => titles.includes(material.title)).map((m) => m.id);
+
+  const nextFields = {};
+  const nextPacks = {};
+  const nextQtys = {};
+  let tmt = null;
+  let ring = null;
+
+  for (const item of items) {
+    const material = catalogue.find((m) => m.title === item.title);
+    if (!material) continue;
+
+    if (material.kind === "tmt-bars") {
+      const sizeMm = parseBarMm(item.size);
+      tmt = {
+        brand: tmtBrands.includes(item.brand) ? item.brand : tmt?.brand,
+        size: sizeMm || tmt?.size,
+        qty: item.qty ? String(item.qty) : tmt?.qty,
+      };
+      continue;
+    }
+
+    if (material.kind === "tmt-rings") {
+      const parts = String(item.size || "")
+        .split("·")
+        .map((part) => part.trim())
+        .filter(Boolean);
+      const dia = parseBarMm(parts[0] || "");
+      ring = {
+        brand: tmtRingBrands.includes(item.brand) ? item.brand : ring?.brand,
+        dia: dia || ring?.dia,
+        size: parts[1] || ring?.size,
+        qty: item.qty ? String(item.qty) : ring?.qty,
+      };
+      continue;
+    }
+
+    if (item.qty) nextQtys[material.id] = String(item.qty);
+
+    const option = item.brand || item.size || "";
+    const matched = matchSelectOption(material, option);
+    if (!matched) continue;
+
+    nextFields[material.id] = {
+      ...(nextFields[material.id] || {}),
+      [matched.fieldId]: matched.value,
+    };
+    if (matched.pack) {
+      nextPacks[material.id] = {
+        ...(nextPacks[material.id] || {}),
+        [matched.fieldId]: matched.pack,
+      };
+    }
+  }
+
+  return { matchedIds, nextFields, nextPacks, nextQtys, tmt, ring };
+}
 
 function TownField({ value, onChange }) {
   const root = useRef(null);
@@ -112,23 +210,6 @@ function TownField({ value, onChange }) {
         </ul>
       ) : null}
     </div>
-  );
-}
-
-function Mark({ children }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      className="h-7 w-7 text-steel transition-transform duration-500 group-hover:translate-x-1"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.6"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      {children}
-    </svg>
   );
 }
 
@@ -203,16 +284,27 @@ export default function ContactYard() {
   const [tmtSize, setTmtSize] = useState(Object.keys(tmtBarOptions[tmtBrands[0]] || {})[0] || "8");
   const [tmtQty, setTmtQty] = useState("");
   const [ringBrand, setRingBrand] = useState(tmtRingBrands[0]);
-  const [ringDia, setRingDia] = useState("8");
-  const [ringSize, setRingSize] = useState(Object.keys(tmtRingOptions[tmtRingBrands[0]]?.["8"] || {})[0] || "");
+  const [ringDia, setRingDia] = useState(
+    () => Object.keys(tmtRingOptions[tmtRingBrands[0]] || {})[0] || "6"
+  );
+  const [ringSize, setRingSize] = useState(() => {
+    const brand = tmtRingBrands[0];
+    const dia = Object.keys(tmtRingOptions[brand] || {})[0];
+    return Object.keys(tmtRingOptions[brand]?.[dia] || {})[0] || "";
+  });
   const [ringQty, setRingQty] = useState("");
   const [materialQtys, setMaterialQtys] = useState({});
   const [errors, setErrors] = useState({});
   const [sending, setSending] = useState("");
-  const [sent, setSent] = useState(null);
   const [toast, setToast] = useState("");
-
+  const [sent, setSent] = useState(null);
+  const [quoteItems, setQuoteItems] = useState([]);
+  const notesRef = useRef(null);
+  const receivedRef = useRef(null);
   const selectedMaterials = catalogue.filter((item) => selectedIds.includes(item.id));
+  const selectedTitles = new Set(selectedMaterials.map((item) => item.title));
+  const visibleQuoteLines = quoteItems.filter((item) => selectedTitles.has(item.title));
+
   const wantsTmt = selectedMaterials.some((item) => item.kind === "tmt-bars");
   const wantsRings = selectedMaterials.some((item) => item.kind === "tmt-rings");
   const tmtShowsBundle = tmtBrand !== "TIRUMALA TMT";
@@ -243,34 +335,63 @@ export default function ContactYard() {
   useEffect(() => {
     if (!catalogue.length) return;
     try {
-      const raw =
-        window.sessionStorage.getItem("agt.quote.v1") ||
-        window.localStorage.getItem("agt.quote.v1");
+      const raw = window.sessionStorage.getItem(QUOTE_KEY) || window.localStorage.getItem(QUOTE_KEY);
       const items = raw ? JSON.parse(raw) : [];
       if (!Array.isArray(items) || !items.length) return;
 
-      const titles = [...new Set(items.map((item) => item.title).filter(Boolean))];
-      const matchedIds = catalogue
-        .filter((material) => titles.includes(material.title))
-        .map((material) => material.id);
-      if (matchedIds.length) {
-        setSelectedIds((prev) => [...new Set([...prev, ...matchedIds])]);
+      const hydrated = hydrateFromQuote(items, catalogue);
+      if (hydrated.matchedIds.length) {
+        setSelectedIds((prev) => [...new Set([...prev, ...hydrated.matchedIds])]);
+      }
+      if (Object.keys(hydrated.nextFields).length) {
+        setFieldValues((prev) => ({ ...prev, ...hydrated.nextFields }));
+      }
+      if (Object.keys(hydrated.nextPacks).length) {
+        setPackValues((prev) => ({ ...prev, ...hydrated.nextPacks }));
+      }
+      if (Object.keys(hydrated.nextQtys).length) {
+        setMaterialQtys((prev) => ({ ...prev, ...hydrated.nextQtys }));
+      }
+      if (hydrated.tmt) {
+        if (hydrated.tmt.brand) setTmtBrand(hydrated.tmt.brand);
+        if (hydrated.tmt.size) setTmtSize(hydrated.tmt.size);
+        if (hydrated.tmt.qty) setTmtQty(hydrated.tmt.qty);
+      }
+      if (hydrated.ring) {
+        if (hydrated.ring.brand) setRingBrand(hydrated.ring.brand);
+        if (hydrated.ring.dia) setRingDia(hydrated.ring.dia);
+        if (hydrated.ring.size) setRingSize(hydrated.ring.size);
+        if (hydrated.ring.qty) setRingQty(hydrated.ring.qty);
       }
 
-      const lines = items.map((item) => {
-        const detail = [item.brand, item.size, item.weight, item.qty ? `qty ${item.qty}${item.unit ? ` ${item.unit}` : ""}` : ""]
-          .filter(Boolean)
-          .join(" · ");
-        return detail ? `${item.title}: ${detail}` : item.title;
-      });
-      setForm((prev) => {
-        if (prev.notes.trim()) return prev;
-        return { ...prev, notes: `Quote from catalogue:\n${lines.join("\n")}` };
-      });
+      setQuoteItems(
+        items.map((item) => {
+          const detail = [
+            item.brand,
+            item.size,
+            item.weight,
+            item.qty ? `qty ${item.qty}${item.unit ? ` ${item.unit}` : ""}` : "",
+          ]
+            .filter(Boolean)
+            .join(" · ");
+          return {
+            title: item.title,
+            line: detail ? `${item.title}: ${detail}` : item.title,
+            raw: item,
+          };
+        })
+      );
     } catch {
       /* ignore bad quote payload */
     }
   }, [catalogue]);
+
+  useEffect(() => {
+    const el = notesRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${Math.max(el.scrollHeight, 48)}px`;
+  }, [form.notes]);
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -305,6 +426,19 @@ export default function ContactYard() {
     const t = window.setTimeout(go, 80);
     return () => window.clearTimeout(t);
   }, []);
+
+  useEffect(() => {
+    if (!sent) return;
+    const target = receivedRef.current;
+    if (!target) return;
+    const go = () => {
+      const lenis = window.__lenis;
+      if (lenis) lenis.scrollTo(target, { offset: -96, duration: 1.0 });
+      else target.scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+    const t = window.setTimeout(go, 60);
+    return () => window.clearTimeout(t);
+  }, [sent]);
 
   const set = (key) => (event) => {
     setForm((current) => ({ ...current, [key]: event.target.value }));
@@ -445,9 +579,28 @@ export default function ContactYard() {
       materialDetails: details,
       materialQtys: Object.keys(qtysPayload).length ? qtysPayload : undefined,
       town: form.town.trim(),
-      message: form.notes.trim(),
+      message: [
+        visibleQuoteLines.length
+          ? `Quote from catalogue:\n${visibleQuoteLines.map((item) => item.line).join("\n")}`
+          : "",
+        form.notes.trim(),
+      ]
+        .filter(Boolean)
+        .join("\n\n"),
       preferred: form.preferred,
     };
+  };
+
+  const finishSubmit = async (body, channel) => {
+    const result = await submitEnquiry({ ...body, channel });
+    if (!result.ok) {
+      setToast(result.error || "Could not send. Please try again or call the yard.");
+      window.setTimeout(() => setToast(""), 4000);
+      return;
+    }
+    clearStoredQuote();
+    setQuoteItems([]);
+    setSent(body);
   };
 
   const submit = async (event) => {
@@ -457,14 +610,8 @@ export default function ContactYard() {
     if (Object.keys(next).length) return;
     const body = payload();
     setSending("enquiry");
-    const result = await submitEnquiry({ ...body, channel: "form" });
+    await finishSubmit(body, "form");
     setSending("");
-    if (!result.ok) {
-      setToast(result.error || "Could not send. Please try again or call the yard.");
-      window.setTimeout(() => setToast(""), 4000);
-      return;
-    }
-    setSent(body);
   };
 
   const sendWhatsApp = () => {
@@ -476,17 +623,9 @@ export default function ContactYard() {
     openWhatsApp(body);
     // The enquiry is also saved and emailed to the yard, whatever happens in WhatsApp.
     submitEnquiry({ ...body, channel: "whatsapp" });
+    clearStoredQuote();
+    setQuoteItems([]);
     setSent(body);
-  };
-
-  const copy = async (value) => {
-    try {
-      await navigator.clipboard.writeText(value);
-      setToast("Copied");
-    } catch {
-      setToast("Copy failed");
-    }
-    window.setTimeout(() => setToast(""), 1600);
   };
 
   return (
@@ -514,135 +653,12 @@ export default function ContactYard() {
         }
       />
 
-      <section className="hair-t bg-ink py-24 md:py-36">
-        <div className="mx-auto max-w-[1680px] px-5 md:px-10">
-          <p data-reveal className="eyebrow mb-10">
-            01 — Reach us
-          </p>
-          <div data-reveal className="grid grid-cols-1 items-stretch md:grid-cols-2 lg:grid-cols-12">
-            <Reach
-              className="lg:col-span-3"
-              label="Call"
-              icon={
-                <Mark>
-                  <path d="M7 3.5h3.2l1.4 3.4-2 1.2a11 11 0 0 0 5.3 5.3l1.2-2 3.4 1.4V16a1.5 1.5 0 0 1-1.5 1.5A14.5 14.5 0 0 1 4.5 5 1.5 1.5 0 0 1 6 3.5H7Z" />
-                </Mark>
-              }
-              action={
-                <a href="tel:+916385801701" className="link-sweep font-mono text-[16px] font-semibold uppercase tracking-[0.14em] text-steel">
-                  Call now
-                </a>
-              }
-            >
-              <ul className="space-y-2">
-                {company.phones.map((phone) => (
-                  <li key={phone} className="flex items-baseline justify-between gap-3">
-                    <a href={`tel:${phone.replace(/\s/g, "")}`} className="text-[18px] leading-relaxed text-bone">
-                      {phone}
-                    </a>
-                    <button
-                      type="button"
-                      onClick={() => copy(phone)}
-                      className="font-mono text-[14px] uppercase tracking-[0.16em] text-bone-500 outline-none focus-visible:ring-2 focus-visible:ring-steel"
-                    >
-                      Copy
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </Reach>
-
-            <Reach
-              className="lg:col-span-3"
-              label="WhatsApp"
-              icon={
-                <Mark>
-                  <path d="M5 6.5h14v9H8.5L5 18.5v-12Z" />
-                </Mark>
-              }
-              action={
-                <a
-                  href={company.social.whatsapp}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="link-sweep font-mono text-[16px] font-semibold uppercase tracking-[0.14em] text-steel"
-                >
-                  Chat on WhatsApp
-                </a>
-              }
-            >
-              <p className="text-[18px] leading-relaxed text-bone">{company.phones[0]}</p>
-            </Reach>
-
-            <Reach
-              className="lg:col-span-3"
-              label="Email"
-              icon={
-                <Mark>
-                  <path d="M3.5 6.5h17v11h-17z" />
-                  <path d="m4 7 8 6.5L20 7" />
-                </Mark>
-              }
-              action={
-                <a href={`mailto:${company.email}`} className="link-sweep font-mono text-[16px] font-semibold uppercase tracking-[0.14em] text-steel">
-                  Send mail
-                </a>
-              }
-            >
-              <div className="flex items-baseline justify-between gap-3">
-                <a href={`mailto:${company.email}`} className="text-[18px] leading-relaxed text-bone">
-                  {company.email}
-                </a>
-                <button
-                  type="button"
-                  onClick={() => copy(company.email)}
-                  className="shrink-0 font-mono text-[14px] uppercase tracking-[0.16em] text-bone-500 outline-none focus-visible:ring-2 focus-visible:ring-steel"
-                >
-                  Copy
-                </button>
-              </div>
-            </Reach>
-
-            <Reach
-              className="lg:col-span-3"
-              label="Visit"
-              icon={
-                <Mark>
-                  <path d="M12 21s6.5-5.6 6.5-10.2a6.5 6.5 0 1 0-13 0C5.5 15.4 12 21 12 21Z" />
-                  <circle cx="12" cy="10.5" r="2.1" />
-                </Mark>
-              }
-              action={
-                <a
-                  href={company.maps}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="link-sweep font-mono text-[16px] font-semibold uppercase tracking-[0.14em] text-steel"
-                >
-                  Get directions
-                </a>
-              }
-            >
-              <p className="text-[18px] leading-relaxed text-bone">
-                8/105/3, Balamore Road
-                <br />
-                Erachakulam
-                <br />
-                Kanyakumari district
-                <br />
-                629901
-              </p>
-            </Reach>
-          </div>
-        </div>
-      </section>
-
       {/* Enquiry form + side photo: photo top aligns with the white form box top */}
       <section id="enquiry" className="hair-t bg-ink-800 py-24 md:py-36">
         <div className="mx-auto max-w-[1680px] px-5 md:px-10">
           <div className="grid lg:grid-cols-12 lg:gap-14">
             <div data-reveal className="lg:col-span-7">
-              <p className="eyebrow mb-5">02 — Enquiry</p>
+              <p className="eyebrow mb-5">01 — Enquiry</p>
               <h2 className="display max-w-[14ch] text-[8.6vw] leading-[1.05] text-bone md:text-[3.3vw]">
                 What do you need?
               </h2>
@@ -655,9 +671,11 @@ export default function ContactYard() {
             <div data-reveal className="lg:col-span-7">
               <div className="border border-bone/10 bg-ink">
             {sent ? (
-              <div className="p-6 md:p-10" aria-live="polite">
+              <div ref={receivedRef} className="p-6 md:p-10" aria-live="polite">
                 <p className="eyebrow mb-5">Received</p>
-                <h2 className="display max-w-[14ch] text-4xl text-bone md:text-6xl">We&apos;ll call you back today.</h2>
+                <h2 className="display max-w-[22ch] text-3xl text-bone md:text-5xl">
+                  Thank you for your order! Our sales team will contact you shortly.
+                </h2>
                 <p className="mt-6 max-w-[60ch] text-[18px] leading-relaxed text-bone-600">
                   {sent.products.join(", ")}
                   {sent.town ? ` · ${sent.town}` : ""}
@@ -872,20 +890,27 @@ export default function ContactYard() {
                           ))}
                         </select>
                       </label>
-                      <label className="flex flex-col">
-                        <FieldLabel>Bar (mm)</FieldLabel>
-                        <select
-                          value={ringDia}
-                          onChange={(e) => setRingDia(e.target.value)}
-                          className={SELECT}
-                        >
-                          {ringDias.map((d) => (
-                            <option key={d} value={d}>
-                              {d} mm
-                            </option>
-                          ))}
-                        </select>
-                      </label>
+                      {ringDias.length <= 1 ? (
+                        <div className="flex flex-col">
+                          <FieldLabel>Bar (mm)</FieldLabel>
+                          <div className={READOUT}>{dash(ringDia, "mm")}</div>
+                        </div>
+                      ) : (
+                        <label className="flex flex-col">
+                          <FieldLabel>Bar (mm)</FieldLabel>
+                          <select
+                            value={ringDia}
+                            onChange={(e) => setRingDia(e.target.value)}
+                            className={SELECT}
+                          >
+                            {ringDias.map((d) => (
+                              <option key={d} value={d}>
+                                {d} mm
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                      )}
                       <label className="flex flex-col">
                         <FieldLabel>Size</FieldLabel>
                         <select
@@ -920,13 +945,29 @@ export default function ContactYard() {
                     </div>
                   ) : null}
 
-                </div>
+            </div>
+
+                {visibleQuoteLines.length ? (
+                  <div className="mt-8 rounded-xl border border-steel/30 bg-ink-800/80 px-4 py-4 md:px-5">
+                    <p className="font-mono text-[12px] font-semibold uppercase tracking-[0.14em] text-steel">
+                      Quote from catalogue
+                    </p>
+                    <ul className="mt-3 space-y-2.5">
+                      {visibleQuoteLines.map((item) => (
+                        <li key={`${item.title}-${item.line}`} className="border-b border-bone/10 pb-2.5 text-[16px] leading-snug text-bone last:border-0 last:pb-0 md:text-[17px]">
+                          {item.line}
+                        </li>
+                      ))}
+                    </ul>
+            </div>
+                ) : null}
 
                 <label className="mt-8 block">
                   <span className="sr-only">Notes</span>
                   <textarea
-                    className={`${LINE} min-h-12 resize-none leading-normal`}
-                    rows={1}
+                    ref={notesRef}
+                    className={`${LINE} min-h-12 resize-none overflow-hidden leading-relaxed`}
+                    rows={2}
                     placeholder="Anything else we should know"
                     value={form.notes}
                     onChange={set("notes")}
@@ -949,7 +990,7 @@ export default function ContactYard() {
                         {choice}
                       </label>
                     ))}
-                  </div>
+            </div>
                   {errors.preferred ? <p role="alert" className="mt-3 font-mono text-[14px] text-sand">{errors.preferred}</p> : null}
                 </fieldset>
 
@@ -993,14 +1034,14 @@ export default function ContactYard() {
       <section className="on-dark bg-ink py-24 md:py-36">
         <div className="mx-auto max-w-[1680px] px-5 md:px-10">
           <p data-reveal className="eyebrow mb-8">
-            03 — The yard
+            02 — The yard
           </p>
           <div data-reveal className="yard-map relative aspect-[4/3] overflow-hidden border border-bone/15 md:aspect-[16/7]">
-            <iframe
+          <iframe
               title="Ambika Global Traders yard"
               src={company.mapsEmbed}
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
+            loading="lazy"
+            referrerPolicy="no-referrer-when-downgrade"
               className="absolute inset-0 h-full w-full"
             />
             <div className="absolute bottom-4 left-4 right-4 hidden max-w-sm border border-bone/15 bg-ink/90 p-5 md:block">
@@ -1016,7 +1057,7 @@ export default function ContactYard() {
       <section className="relative bg-ink py-24 md:py-36">
         <div className="mx-auto max-w-[1680px] px-5 md:px-10">
           <p data-reveal className="eyebrow mb-6">
-            04 — Delivery area
+            03 — Delivery area
           </p>
           <h2 data-reveal className="display max-w-[14ch] text-[8.6vw] leading-[1.05] text-bone md:text-[3.3vw]">
             Three districts. <span className="text-steel-400">Covered properly.</span>
@@ -1033,9 +1074,9 @@ export default function ContactYard() {
                 {town}
               </span>
             ))}
-          </div>
         </div>
-      </section>
+      </div>
+    </section>
 
       {toast ? (
         <p role="status" className="fixed bottom-24 left-1/2 z-[70] max-w-[90vw] -translate-x-1/2 border border-bone/15 bg-ink px-4 py-2 text-center font-mono text-[14px] uppercase tracking-[0.12em] text-bone md:bottom-6">
@@ -1043,19 +1084,6 @@ export default function ContactYard() {
         </p>
       ) : null}
     </div>
-  );
-}
-
-function Reach({ label, icon, action, children, className = "" }) {
-  return (
-    <article className={`group flex h-full flex-col border-b border-bone/10 py-8 transition-colors last:border-b-0 hover:border-steel md:px-6 md:[&:nth-child(odd)]:border-r lg:border-b-0 lg:border-l lg:border-r-0 lg:px-8 lg:py-2 lg:first:border-l-0 lg:first:pl-0 lg:last:pr-0 lg:[&:nth-child(odd)]:border-r-0 ${className}`}>
-      <div className="mb-5 flex items-center justify-between gap-3">
-        <p className="font-mono text-[16px] font-semibold uppercase tracking-[0.16em] text-steel">{label}</p>
-        {icon}
-      </div>
-      <div className="flex-1">{children}</div>
-      <div className="mt-8">{action}</div>
-    </article>
   );
 }
 

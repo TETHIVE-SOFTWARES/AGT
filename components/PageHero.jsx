@@ -43,11 +43,11 @@ export default function PageHero({
       );
       // Cropping zoom only on framed heroes — fullImage keeps every pixel.
       if (!fullImage) {
-        gsap.fromTo(
-          ".ph-shot",
-          { scale: 1.18 },
-          { scale: 1.05, duration: 14, ease: "power2.out" }
-        );
+      gsap.fromTo(
+        ".ph-shot",
+        { scale: 1.18 },
+        { scale: 1.05, duration: 14, ease: "power2.out" }
+      );
       }
     }, root);
     return () => ctx.revert();
