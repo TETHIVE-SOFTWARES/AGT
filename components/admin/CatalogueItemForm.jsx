@@ -186,9 +186,16 @@ export default function CatalogueItemForm({ itemId = "" }) {
     }
     setSaving(true);
     let img = form.img?.url || "";
-    if (form.img?.file) {
-      const uploaded = await uploadImage(form.img.file);
-      img = uploaded.url;
+    try {
+      if (form.img?.file) {
+        const uploaded = await uploadImage(form.img.file);
+        img = uploaded.url;
+      }
+    } catch (error) {
+      setSaving(false);
+      setNoticeBad(true);
+      setNotice(error.message || "Could not upload the photo. Try a smaller image.");
+      return;
     }
 
     const title = form.title.trim();
@@ -219,8 +226,8 @@ export default function CatalogueItemForm({ itemId = "" }) {
     setNoticeBad(!saved?.persisted);
     setNotice(
       saved?.persisted
-        ? "Saved in this browser. Updates the homepage strip, /products catalogue, and contact enquiry form."
-        : "Could not store this in the browser. It will disappear after a refresh — use a smaller image."
+        ? "Saved. Updates the homepage strip, /products catalogue, and contact enquiry form."
+        : "Could not save. Your desk session may have expired — log in again and retry."
     );
     if (saved?.persisted) {
       setForm((current) => ({

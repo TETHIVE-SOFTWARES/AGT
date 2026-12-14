@@ -1,5 +1,5 @@
 import EventArticle from "@/components/EventArticle";
-import { getEventBySlug } from "@/lib/api";
+import { getEventBySlug } from "@/lib/server/repo";
 
 export const dynamic = "force-dynamic";
 
