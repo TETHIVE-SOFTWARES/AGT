@@ -12,6 +12,7 @@ export const cementBrands = [
   "Dalmia Weather 365",
   "Ramco Super Grade",
   "Ramco Eco Plaster",
+  "Ramco Supercrete",
 ];
 
 /** Contact enquiry only — no catalogue image yet. */
@@ -48,6 +49,7 @@ const cementSamplePrices = {
   "Dalmia Weather 365": 405,
   "Ramco Super Grade": 375,
   "Ramco Eco Plaster": 385,
+  "Ramco Supercrete": 380,
 };
 
 /** @type {Record<string, { mrp: number | null, price: number | null, unit: string }>} */
@@ -120,7 +122,7 @@ export const tmtUnit = "per kg";
 export const tmtRingRatePerKg = 64;
 
 /**
- * TMT Rings — AGNI / TATA share the yard ring weight list (kg per piece).
+ * TMT Rings — yard ring weight list (kg per piece).
  * brand → bar mm → size label → weight
  */
 const ringWeights = {
@@ -147,18 +149,7 @@ const ringWeights = {
   },
 };
 
-function ringBrandMap() {
-  return {
-    "8": Object.fromEntries(
-      Object.entries(ringWeights["8"]).map(([size, weight]) => [size, { weight }])
-    ),
-    "6": Object.fromEntries(
-      Object.entries(ringWeights["6"]).map(([size, weight]) => [size, { weight }])
-    ),
-  };
-}
-
-/** Tata / Agni rings — 6 mm only, sizes 3×3 and 4×4. */
+/** Tirumala rings — 6 mm only, sizes 3×3 and 4×4. */
 function ringBrandMapLimited() {
   return {
     "6": {
@@ -169,9 +160,7 @@ function ringBrandMapLimited() {
 }
 
 export const tmtRingOptions = {
-  TATA: ringBrandMapLimited(),
-  AGNI: ringBrandMapLimited(),
-  TIRUMALA: ringBrandMap(),
+  TIRUMALA: ringBrandMapLimited(),
 };
 
 export const tmtRingBrands = Object.keys(tmtRingOptions);
@@ -196,8 +185,8 @@ export const productRates = {
   Cement: { mrp: 420, price: 390, unit: "per bag" },
   "TMT Bars": { mrp: 65, price: 60, unit: "per kg" },
   "TMT Rings": { mrp: 70, price: 64, unit: "per kg" },
-  "Binding Wire": { mrp: 95, price: 88, unit: "per kg" },
   "Cover Blocks": { mrp: 12, price: 10, unit: "per piece" },
+  "Binding Wire": { mrp: 95, price: 88, unit: "per kg" },
   Jalli: { mrp: 55, price: 48, unit: "per cft" },
   "M-Sand": { mrp: 52, price: 45, unit: "per cft" },
   "P-Sand": { mrp: 58, price: 50, unit: "per cft" },
@@ -238,4 +227,42 @@ export function formatInr(n) {
     currency: "INR",
     maximumFractionDigits: n % 1 === 0 ? 0 : 2,
   }).format(n);
+}
+
+/** Seed / fallback rate for a catalogue title. */
+export function defaultProductRate(title) {
+  const rate = productRates[title];
+  if (!rate) return null;
+  return {
+    mrp: rate.mrp ?? null,
+    price: rate.price ?? null,
+    unit: rate.unit || "",
+  };
+}
+
+/** Resolve display rate: saved product fields win, then seed defaults. */
+export function resolveProductRate(item, title = item?.title) {
+  const fallback = defaultProductRate(title) || { mrp: null, price: null, unit: "" };
+  const price = item?.price != null && item.price !== "" ? Number(item.price) : fallback.price;
+  const mrp = item?.mrp != null && item.mrp !== "" ? Number(item.mrp) : fallback.mrp;
+  const unit = (item?.unit && String(item.unit).trim()) || fallback.unit || "";
+  return {
+    mrp: Number.isFinite(mrp) ? mrp : null,
+    price: Number.isFinite(price) ? price : null,
+    unit,
+  };
+}
+
+/** Cement grade rate: per-brand override map, then cementRates seed. */
+export function resolveCementRate(brand, brandRates) {
+  const saved = brandRates && typeof brandRates === "object" ? brandRates[brand] : null;
+  const seed = cementRates[brand] || { mrp: null, price: null, unit: "per bag" };
+  const price = saved?.price != null ? Number(saved.price) : seed.price;
+  const mrp = saved?.mrp != null ? Number(saved.mrp) : seed.mrp;
+  const unit = (saved?.unit && String(saved.unit).trim()) || seed.unit || "per bag";
+  return {
+    mrp: Number.isFinite(mrp) ? mrp : null,
+    price: Number.isFinite(price) ? price : null,
+    unit,
+  };
 }

@@ -20,7 +20,7 @@ export default function EditEventPage({ params }) {
         eyebrow="01 — Events"
         title="Edit"
         accent="event."
-        intro="Changes saved here show on the public events page."
+        intro="Changes saved here show on the public events page in this browser."
         crumb="Edit"
         parent={{ href: "/admin/events", label: "Events" }}
       />

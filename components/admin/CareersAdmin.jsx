@@ -84,7 +84,7 @@ export default function CareersAdmin() {
       {pending ? (
         <ConfirmDialog
           title={pending.title}
-          body="This role will come off the public careers page."
+          body="This role will come off the public careers page in this browser."
           onConfirm={onDelete}
           onCancel={() => setPending(null)}
         />

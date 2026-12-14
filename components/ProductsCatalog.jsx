@@ -4,20 +4,20 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
-  cementRates,
   formatInr,
-  productRates,
+  resolveCementRate,
+  resolveProductRate,
   tmtBarOptions,
   tmtRates,
   tmtRingOptions,
   tmtRingRatePerKg,
   tmtUnit,
 } from "@/data/catalog";
-import { getCatalogueItems } from "@/lib/api";
-import { PRODUCT_FILTERS, buildProductCards } from "@/lib/build-product-cards";
+import { getCatalogueItems, getProductCategories } from "@/lib/api";
+import { buildProductCards } from "@/lib/build-product-cards";
+import { withAllFilter } from "@/data/product-categories";
 
 const QUOTE_KEY = "agt.quote.v1";
-const FILTERS = PRODUCT_FILTERS;
 
 function loadQuote() {
   if (typeof window === "undefined") return [];
@@ -108,8 +108,10 @@ function TmtBarCard({ item, onAdd }) {
   const [size, setSize] = useState(sizes[0] || "8");
   const [qty, setQty] = useState("1");
   const row = tmtBarOptions[brand]?.[size];
+  const overrideKg = item.ratePerKg != null ? Number(item.ratePerKg) : null;
   const rate = tmtRates[brand]?.[size];
-  const price = formatInr(rate?.price);
+  const perKg = Number.isFinite(overrideKg) ? overrideKg : rate?.price;
+  const price = formatInr(perKg);
 
   return (
     <CardShell img={item.img} logo={item.logo} title={item.title} desc={item.desc}>
@@ -180,7 +182,9 @@ function TmtRingCard({ item, onAdd }) {
   }, [brand, barMm, size]);
 
   const weight = sizeMap[size]?.weight;
-  const piecePrice = weight != null ? Number((weight * tmtRingRatePerKg).toFixed(2)) : null;
+  const overrideKg = item.ratePerKg != null ? Number(item.ratePerKg) : null;
+  const perKg = Number.isFinite(overrideKg) ? overrideKg : tmtRingRatePerKg;
+  const piecePrice = weight != null ? Number((weight * perKg).toFixed(2)) : null;
   const price = formatInr(piecePrice);
 
   return (
@@ -256,7 +260,7 @@ function TmtRingCard({ item, onAdd }) {
 
 function CementCard({ item, onAdd }) {
   const [qty, setQty] = useState("1");
-  const rate = cementRates[item.brand] || { price: null, unit: "per bag" };
+  const rate = resolveCementRate(item.brand, item.brandRates);
   const price = formatInr(rate.price);
 
   return (
@@ -301,7 +305,7 @@ function SimpleCard({ item, onAdd }) {
   const options = item.options || [];
   const [option, setOption] = useState(options[0] || "");
   const [qty, setQty] = useState("1");
-  const rate = productRates[item.title] || { price: null, unit: "" };
+  const rate = resolveProductRate(item);
   const price = formatInr(rate.price);
 
   return (
@@ -434,6 +438,7 @@ export default function ProductsCatalog() {
   const [quoteOpen, setQuoteOpen] = useState(false);
   const [toast, setToast] = useState("");
   const [items, setItems] = useState([]);
+  const [filters, setFilters] = useState(() => withAllFilter([]));
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
@@ -442,9 +447,10 @@ export default function ProductsCatalog() {
 
   useEffect(() => {
     let live = true;
-    getCatalogueItems().then((catalogue) => {
+    Promise.all([getCatalogueItems(), getProductCategories()]).then(([catalogue, categories]) => {
       if (!live) return;
-      setItems(buildProductCards(catalogue));
+      setFilters(withAllFilter(categories));
+      setItems(buildProductCards(catalogue, categories));
       setReady(true);
     });
     return () => {
@@ -459,8 +465,8 @@ export default function ProductsCatalog() {
 
   const visibleFilters = useMemo(() => {
     const used = new Set(items.map((item) => item.group));
-    return FILTERS.filter((f) => f.id === "all" || used.has(f.id));
-  }, [items]);
+    return filters.filter((f) => f.id === "all" || used.has(f.id));
+  }, [filters, items]);
 
   useEffect(() => {
     if (!ready) return;

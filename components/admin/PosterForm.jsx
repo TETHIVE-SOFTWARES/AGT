@@ -81,16 +81,9 @@ export default function PosterForm({ jobId = "" }) {
     }
     setSaving(true);
     let poster = form.poster?.url || "";
-    try {
-      if (form.poster?.file) {
-        const uploaded = await uploadImage(form.poster.file);
-        poster = uploaded.url;
-      }
-    } catch (error) {
-      setSaving(false);
-      setNoticeBad(true);
-      setNotice(error.message || "Could not upload the photo. Try a smaller image.");
-      return;
+    if (form.poster?.file) {
+      const uploaded = await uploadImage(form.poster.file);
+      poster = uploaded.url;
     }
     const payload = {
       title: form.title.trim(),
@@ -103,8 +96,8 @@ export default function PosterForm({ jobId = "" }) {
     setNoticeBad(!saved?.persisted);
     setNotice(
       saved?.persisted
-        ? "Saved. An open poster shows on the careers page."
-        : "Could not save. Your desk session may have expired — log in again and retry."
+        ? "Saved in this browser. An open poster shows on the careers page."
+        : "Could not store this in the browser. It will disappear after a refresh — use a smaller image."
     );
     if (saved?.persisted && !editing) setForm(blank());
     if (saved?.persisted && editing) {

@@ -140,7 +140,7 @@ function numberedAlt(title, index) {
 }
 
 function isUpload(src) {
-  return typeof src === "string" && (src.startsWith("data:") || src.startsWith("blob:") || src.startsWith("/api/uploads/"));
+  return typeof src === "string" && (src.startsWith("data:") || src.startsWith("blob:"));
 }
 
 /**

@@ -41,7 +41,7 @@ function validate(form, resume, jobs) {
   if (!jobs.some((job) => job.title === form.position)) errors.position = "Choose a role.";
   if (!resume) errors.resume = "Attach your CV — PDF or Word.";
   else if (!/\.(pdf|doc|docx)$/i.test(resume.name)) errors.resume = "Use a PDF or Word file.";
-  else if (resume.size > 4 * 1024 * 1024) errors.resume = "Keep the file under 4 MB.";
+  else if (resume.size > 5 * 1024 * 1024) errors.resume = "Keep the file under 5 MB.";
   return errors;
 }
 
@@ -103,12 +103,8 @@ export default function ApplicationForm({ jobs: jobsProp, role }) {
       address: form.address.trim(),
       resume: resume ? { name: resume.name, size: resume.size, type: resume.type } : null,
     };
-    const result = await submitApplication(formData, resume);
+    await submitApplication(formData);
     setSending(false);
-    if (!result.ok) {
-      setErrors({ form: result.error || "Could not send your application. Please try again or call the yard." });
-      return;
-    }
     setSent(true);
   };
 
@@ -229,9 +225,6 @@ export default function ApplicationForm({ jobs: jobsProp, role }) {
                     ) : null}
                   </Field>
                 </div>
-                {errors.form ? (
-                  <p role="alert" className="mt-8 text-center font-mono text-[14px] text-sand">{errors.form}</p>
-                ) : null}
                 <div className="mt-10 flex justify-center">
                   <button
                     type="submit"

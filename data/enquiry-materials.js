@@ -49,8 +49,8 @@ export const seedEnquiryMaterials = [
   }),
   mat(2, "enq-tmt-bars", "TMT Bars", { kind: "tmt-bars" }),
   mat(3, "enq-tmt-rings", "TMT Rings", { kind: "tmt-rings" }),
-  mat(4, "enq-cover-blocks", "Cover Blocks"),
-  mat(5, "enq-binding-wire", "Binding Wire"),
+  mat(4, "enq-binding-wire", "Binding Wire"),
+  mat(5, "enq-cover-blocks", "Cover Blocks"),
   mat(6, "enq-jalli", "Jalli"),
   mat(7, "enq-msand", "M-Sand"),
   mat(8, "enq-psand", "P-Sand"),
@@ -59,42 +59,42 @@ export const seedEnquiryMaterials = [
   mat(11, "enq-solid-blocks", "Solid Blocks", {
     selects: [select("size", "Size", ["4 inch", "6 inch"])],
   }),
-  mat(12, "enq-paint-asian", "Asian"),
-  mat(13, "enq-paint-berger", "Berger"),
-  mat(14, "enq-paint-indicus", "Indicus"),
-  mat(15, "enq-waterproofing", "Waterproofing"),
-  mat(16, "enq-bitu-pro", "Bitu Pro", {
+  mat(12, "enq-waterproofing", "Waterproofing"),
+  mat(13, "enq-bitu-pro", "Bitu Pro", {
     selects: [select("pack", "Pack size", [...bituProPacks])],
   }),
-  mat(17, "enq-wp-compound", "Waterproofing Compound"),
-  mat(18, "enq-weather-pro", "Weather Pro", {
+  mat(14, "enq-wp-compound", "Waterproofing Compound"),
+  mat(15, "enq-weather-pro", "Weather Pro", {
     selects: [select("pack", "Pack size", [...weatherProPacks])],
   }),
-  mat(19, "enq-seal-dry", "Seal & Dry", {
+  mat(16, "enq-seal-dry", "Seal & Dry", {
     selects: [select("pack", "Pack size", [...sealDryPacks])],
   }),
-  mat(20, "enq-seal-dry-5plus", "Seal & Dry 5 Plus", {
+  mat(17, "enq-seal-dry-5plus", "Seal & Dry 5 Plus", {
     selects: [select("pack", "Pack size", [...sealDry5PlusPacks])],
   }),
-  mat(21, "enq-hiflex", "Seal & Dry Hi-Flex", {
+  mat(18, "enq-hiflex", "Seal & Dry Hi-Flex", {
     selects: [select("pack", "Pack size", [...hiFlexPacks])],
   }),
-  mat(22, "enq-tilefixo", "Tile Fixo"),
-  mat(23, "enq-tile-flex", "Tile Flex", {
+  mat(19, "enq-tilefixo", "Tile Fixo"),
+  mat(20, "enq-tile-flex", "Tile Flex", {
     selects: [select("variant", "Tile Flex variant", [...tileFlexVariants])],
   }),
-  mat(24, "enq-tile-grout", "GECO Joint Filler", {
+  mat(21, "enq-tile-grout", "GECO Joint Filler", {
     selects: [
       select("color", "Color", ["White", "Brown", "Ivory", "Grey", "Blue", "Terracotta"]),
     ],
   }),
-  mat(25, "enq-epoxy-grout", "Epoxy Grout", {
+  mat(22, "enq-epoxy-grout", "Epoxy Grout", {
     selects: [
       select("color", "Color", ["White", "Blue", "Brown", "Grey", "Gold"]),
     ],
   }),
-  mat(26, "enq-hardware", "Hardware"),
-  mat(27, "enq-doors", "Doors"),
-  mat(28, "enq-windows", "Windows"),
-  mat(29, "enq-gates", "Gates"),
+  mat(23, "enq-hardware", "Hardware"),
+  mat(24, "enq-doors", "Doors"),
+  mat(25, "enq-windows", "Windows"),
+  mat(26, "enq-gates", "Gates"),
+  mat(27, "enq-paint-asian", "Asian"),
+  mat(28, "enq-paint-berger", "Berger"),
+  mat(29, "enq-paint-indicus", "Indicus"),
 ];

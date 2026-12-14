@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Media from "@/components/Media";
 import PageHero from "@/components/PageHero";
 import { initGsap } from "@/lib/anim";
-import { getCatalogueItems, openWhatsApp, submitEnquiry } from "@/lib/api";
+import { enquiryWhatsAppUrl, getCatalogueItems, submitEnquiry } from "@/lib/api";
 import {
   tmtBarDetailLabel,
   tmtBarOptions,
@@ -296,7 +296,6 @@ export default function ContactYard() {
   const [materialQtys, setMaterialQtys] = useState({});
   const [errors, setErrors] = useState({});
   const [sending, setSending] = useState("");
-  const [toast, setToast] = useState("");
   const [sent, setSent] = useState(null);
   const [quoteItems, setQuoteItems] = useState([]);
   const notesRef = useRef(null);
@@ -591,13 +590,8 @@ export default function ContactYard() {
     };
   };
 
-  const finishSubmit = async (body, channel) => {
-    const result = await submitEnquiry({ ...body, channel });
-    if (!result.ok) {
-      setToast(result.error || "Could not send. Please try again or call the yard.");
-      window.setTimeout(() => setToast(""), 4000);
-      return;
-    }
+  const finishSubmit = async (body) => {
+    await submitEnquiry(body);
     clearStoredQuote();
     setQuoteItems([]);
     setSent(body);
@@ -610,7 +604,7 @@ export default function ContactYard() {
     if (Object.keys(next).length) return;
     const body = payload();
     setSending("enquiry");
-    await finishSubmit(body, "form");
+    await finishSubmit(body);
     setSending("");
   };
 
@@ -619,13 +613,11 @@ export default function ContactYard() {
     setErrors(next);
     if (Object.keys(next).length) return;
     const body = payload();
-    // WhatsApp opens first, inside the click, with the whole message already typed.
-    openWhatsApp(body);
-    // The enquiry is also saved and emailed to the yard, whatever happens in WhatsApp.
-    submitEnquiry({ ...body, channel: "whatsapp" });
-    clearStoredQuote();
-    setQuoteItems([]);
-    setSent(body);
+    window.open(enquiryWhatsAppUrl(body), "_blank", "noopener");
+    setSending("whatsapp");
+    finishSubmit(body).then(() => {
+      setSending("");
+    });
   };
 
   return (
@@ -1078,11 +1070,6 @@ export default function ContactYard() {
       </div>
     </section>
 
-      {toast ? (
-        <p role="status" className="fixed bottom-24 left-1/2 z-[70] max-w-[90vw] -translate-x-1/2 border border-bone/15 bg-ink px-4 py-2 text-center font-mono text-[14px] uppercase tracking-[0.12em] text-bone md:bottom-6">
-          {toast}
-        </p>
-      ) : null}
     </div>
   );
 }

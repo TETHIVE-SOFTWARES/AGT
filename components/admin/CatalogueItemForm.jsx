@@ -3,10 +3,14 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import Cover from "@/components/Cover";
-import { getCatalogueItems, saveCatalogueItem, uploadImage } from "@/lib/api";
-import { PRODUCT_FILTERS, defaultGroupForTitle } from "@/lib/build-product-cards";
-
-const GROUP_OPTIONS = PRODUCT_FILTERS.filter((f) => f.id !== "all");
+import {
+  cementBrands,
+  cementRates,
+  defaultProductRate,
+  tmtRingRatePerKg,
+} from "@/data/catalog";
+import { getCatalogueItems, getProductCategories, saveCatalogueItem, uploadImage } from "@/lib/api";
+import { defaultGroupForTitle } from "@/lib/build-product-cards";
 
 const TITLE_FIELD =
   "mt-2 w-full border-b-2 border-bone/25 bg-ink px-4 py-4 font-display text-3xl uppercase leading-[0.95] tracking-[-0.02em] text-bone outline-none focus:border-steel";
@@ -66,6 +70,56 @@ function textToPacks(text) {
   return packs;
 }
 
+function moneyText(value) {
+  if (value == null || value === "") return "";
+  const n = Number(value);
+  return Number.isFinite(n) ? String(n) : "";
+}
+
+function parseMoney(value) {
+  const raw = String(value ?? "").replace(/,/g, "").trim();
+  if (!raw) return null;
+  const n = Number(raw);
+  return Number.isFinite(n) ? n : null;
+}
+
+function brandRatesToText(brandRates) {
+  const source =
+    brandRates && typeof brandRates === "object" && Object.keys(brandRates).length
+      ? brandRates
+      : Object.fromEntries(
+          cementBrands.map((brand) => [brand, cementRates[brand] || { price: null }])
+        );
+  return cementBrands
+    .map((brand) => {
+      const price = source[brand]?.price;
+      return price != null && price !== "" ? `${brand} = ${price}` : `${brand} =`;
+    })
+    .join("\n");
+}
+
+function textToBrandRates(text) {
+  const rates = {};
+  String(text || "")
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .forEach((line) => {
+      const eq = line.indexOf("=");
+      if (eq < 0) return;
+      const brand = line.slice(0, eq).trim();
+      const price = parseMoney(line.slice(eq + 1));
+      if (!brand || price == null) return;
+      const seed = cementRates[brand];
+      rates[brand] = {
+        price,
+        mrp: seed?.mrp != null ? Math.round(price * 1.08) : null,
+        unit: seed?.unit || "per bag",
+      };
+    });
+  return Object.keys(rates).length ? rates : null;
+}
+
 function blank() {
   return {
     productId: null,
@@ -73,12 +127,15 @@ function blank() {
     title: "",
     brands: "",
     desc: "",
-    group: "joinery",
+    group: "product-categories",
     img: null,
     order: "",
     quantity: true,
     kind: "fields",
     selects: [],
+    price: "",
+    unit: "",
+    brandRatesText: brandRatesToText(null),
   };
 }
 
@@ -88,13 +145,19 @@ function shot(file) {
 }
 
 function fromItem(item) {
+  const title = item.title || "";
+  const seed = defaultProductRate(title);
+  const isSteelChart = item.kind === "tmt-bars" || item.kind === "tmt-rings" || title === "TMT Bars" || title === "TMT Rings";
+  const seedPrice = isSteelChart
+    ? item.ratePerKg ?? item.price ?? (title === "TMT Rings" ? tmtRingRatePerKg : seed?.price)
+    : item.price ?? seed?.price;
   return {
     productId: item.productId || null,
     enquiryId: item.enquiryId || null,
-    title: item.title || "",
+    title,
     brands: item.brands || "",
     desc: item.desc || "",
-    group: item.group || defaultGroupForTitle(item.title),
+    group: item.group || defaultGroupForTitle(title),
     img: item.img ? { key: item.img, url: item.img, file: null, preview: item.img } : null,
     order: String(item.order ?? ""),
     quantity: item.quantity !== false,
@@ -106,6 +169,9 @@ function fromItem(item) {
       usePacks: Boolean(field.packs && Object.keys(field.packs).length),
       packsText: packsToText(field.packs),
     })),
+    price: moneyText(seedPrice),
+    unit: item.unit || seed?.unit || (isSteelChart ? "per kg" : ""),
+    brandRatesText: brandRatesToText(item.brandRates),
   };
 }
 
@@ -135,24 +201,34 @@ function toSelects(form) {
 export default function CatalogueItemForm({ itemId = "" }) {
   const editing = Boolean(itemId);
   const [form, setForm] = useState(blank);
-  const [ready, setReady] = useState(!editing);
+  const [categories, setCategories] = useState([]);
+  const [ready, setReady] = useState(false);
   const [missing, setMissing] = useState(false);
   const [notice, setNotice] = useState("");
   const [noticeBad, setNoticeBad] = useState(false);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    if (!editing) return;
     let live = true;
-    getCatalogueItems().then((list) => {
-      if (!live) return;
-      const item = list.find(
-        (entry) => entry.id === itemId || entry.productId === itemId || entry.enquiryId === itemId
-      );
-      if (!item) setMissing(true);
-      else setForm(fromItem(item));
-      setReady(true);
-    });
+    Promise.all([getProductCategories(), editing ? getCatalogueItems() : Promise.resolve(null)]).then(
+      ([cats, list]) => {
+        if (!live) return;
+        setCategories(cats);
+        if (editing) {
+          const item = (list || []).find(
+            (entry) => entry.id === itemId || entry.productId === itemId || entry.enquiryId === itemId
+          );
+          if (!item) setMissing(true);
+          else setForm(fromItem(item));
+        } else if (cats[0]?.id) {
+          setForm((current) => ({
+            ...current,
+            group: current.group || cats[0].id,
+          }));
+        }
+        setReady(true);
+      }
+    );
     return () => {
       live = false;
     };
@@ -186,20 +262,18 @@ export default function CatalogueItemForm({ itemId = "" }) {
     }
     setSaving(true);
     let img = form.img?.url || "";
-    try {
-      if (form.img?.file) {
-        const uploaded = await uploadImage(form.img.file);
-        img = uploaded.url;
-      }
-    } catch (error) {
-      setSaving(false);
-      setNoticeBad(true);
-      setNotice(error.message || "Could not upload the photo. Try a smaller image.");
-      return;
+    if (form.img?.file) {
+      const uploaded = await uploadImage(form.img.file);
+      img = uploaded.url;
     }
 
     const title = form.title.trim();
     const hasProduct = Boolean(form.productId || img);
+    const price = parseMoney(form.price);
+    const unit = form.unit.trim();
+    const isCement = title === "Cement" || form.kind === "cement";
+    const isSteelChart =
+      form.kind === "tmt-bars" || form.kind === "tmt-rings" || title === "TMT Bars" || title === "TMT Rings";
     const saved = await saveCatalogueItem({
       productId: form.productId,
       enquiryId: form.enquiryId,
@@ -211,6 +285,11 @@ export default function CatalogueItemForm({ itemId = "" }) {
             img,
             icon: "hardware",
             group: form.group || "",
+            order: form.order.trim() ? Number(form.order) : undefined,
+            price,
+            unit,
+            brandRates: isCement ? textToBrandRates(form.brandRatesText) : null,
+            ratePerKg: isSteelChart ? price : null,
           }
         : null,
       enquiry: {
@@ -226,8 +305,8 @@ export default function CatalogueItemForm({ itemId = "" }) {
     setNoticeBad(!saved?.persisted);
     setNotice(
       saved?.persisted
-        ? "Saved. Updates the homepage strip, /products catalogue, and contact enquiry form."
-        : "Could not save. Your desk session may have expired — log in again and retry."
+        ? "Saved in this browser. Updates the homepage strip, /products catalogue, and contact enquiry form."
+        : "Could not store this in the browser. It will disappear after a refresh — use a smaller image."
     );
     if (saved?.persisted) {
       setForm((current) => ({
@@ -313,15 +392,83 @@ export default function CatalogueItemForm({ itemId = "" }) {
           </label>
 
           <label className="relative z-[1] mb-8 block">
-            <span className={LABEL}>Catalogue filter group</span>
+            <span className={LABEL}>Category — /products filter</span>
             <select className={`${FIELD} cursor-pointer`} value={form.group} onChange={set("group")}>
-              {GROUP_OPTIONS.map((opt) => (
+              {categories.map((opt) => (
                 <option key={opt.id} value={opt.id}>
                   {opt.label}
                 </option>
               ))}
             </select>
+            <span className="mt-2 block text-sm text-bone-600">
+              Add or rename categories on the Products & Enquiry list page.
+            </span>
           </label>
+
+          <label className="relative z-[1] mb-8 block">
+            <span className={LABEL}>Catalogue order</span>
+            <input
+              className={FIELD}
+              type="number"
+              min="1"
+              step="1"
+              value={form.order}
+              onChange={set("order")}
+              placeholder="Auto"
+            />
+            <span className="mt-2 block text-sm text-bone-600">
+              Lower numbers appear first. You can also drag order with ↑ ↓ on the products list.
+            </span>
+          </label>
+
+          <div className="relative z-[1] mb-2">
+            <p className={LABEL}>Rate — /products catalogue</p>
+            <p className="mt-2 text-sm leading-relaxed text-bone-600">
+              {form.title.trim() === "Cement"
+                ? "Set a selling price per cement brand (one line each). Shown on /products."
+                : form.kind === "tmt-bars" ||
+                    form.kind === "tmt-rings" ||
+                    form.title.trim() === "TMT Bars" ||
+                    form.title.trim() === "TMT Rings"
+                  ? "Selling rate per kg. Rings convert this to a per-piece rate from weight."
+                  : "Selling price shown on the product card. Leave blank to use the seed default."}
+            </p>
+          </div>
+
+          {form.title.trim() === "Cement" ? (
+            <label className="relative z-[1] mb-8 block">
+              <span className={LABEL}>Brand rates (₹ per bag)</span>
+              <textarea
+                className={`${AREA} mt-2 min-h-[180px]`}
+                rows={8}
+                value={form.brandRatesText}
+                onChange={(e) => setForm({ ...form, brandRatesText: e.target.value })}
+                placeholder={"Ultratech PPC = 390\nRamco Supercrete = 380"}
+              />
+            </label>
+          ) : (
+            <div className="relative z-[1] mb-8 grid gap-6 sm:grid-cols-2">
+              <label className="block">
+                <span className={LABEL}>Selling rate (₹)</span>
+                <input
+                  className={FIELD}
+                  inputMode="decimal"
+                  placeholder="e.g. 88"
+                  value={form.price}
+                  onChange={(e) => setForm({ ...form, price: e.target.value })}
+                />
+              </label>
+              <label className="block">
+                <span className={LABEL}>Unit</span>
+                <input
+                  className={FIELD}
+                  placeholder="per piece / per kg / per bag…"
+                  value={form.unit}
+                  onChange={(e) => setForm({ ...form, unit: e.target.value })}
+                />
+              </label>
+            </div>
+          )}
         </div>
 
         <div className="flex flex-col lg:col-span-6">
@@ -388,30 +535,15 @@ export default function CatalogueItemForm({ itemId = "" }) {
           These dropdowns and the quantity field appear when this item is picked on the contact page.
         </p>
 
-        <div className="mt-8 grid gap-8 sm:grid-cols-2">
-          <label className="block">
-            <span className={LABEL}>Order on the form</span>
-            <input
-              className={FIELD}
-              type="number"
-              min="1"
-              step="1"
-              value={form.order}
-              onChange={set("order")}
-              placeholder="Auto"
-            />
-          </label>
-
-          <label className="flex items-end gap-3 pb-3">
-            <input
-              type="checkbox"
-              checked={form.quantity}
-              onChange={set("quantity")}
-              className="h-5 w-5 accent-[rgb(var(--c-steel))]"
-            />
-            <span className={LABEL}>Show quantity field</span>
-          </label>
-        </div>
+        <label className="mt-8 flex items-end gap-3 pb-3">
+          <input
+            type="checkbox"
+            checked={form.quantity}
+            onChange={set("quantity")}
+            className="h-5 w-5 accent-[rgb(var(--c-steel))]"
+          />
+          <span className={LABEL}>Show quantity field</span>
+        </label>
 
         <fieldset className="mt-8">
           <legend className={`${LABEL} mb-4`}>Field type</legend>

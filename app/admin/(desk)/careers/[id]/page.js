@@ -20,7 +20,7 @@ export default function EditCareerPage({ params }) {
         eyebrow="02 — Careers"
         title="Edit"
         accent="career."
-        intro="Changes saved here show on the public careers page."
+        intro="Changes saved here show on the public careers page in this browser."
         crumb="Edit"
         parent={{ href: "/admin/careers", label: "Careers" }}
       />
