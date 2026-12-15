@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Media from "@/components/Media";
 import { initGsap } from "@/lib/anim";
-import { getProducts } from "@/lib/api";
+import { getHomeSlides } from "@/lib/api";
 import Icon from "@/lib/icons";
 
 export default function Products() {
@@ -14,7 +14,7 @@ export default function Products() {
   const [products, setProducts] = useState([]);
 
   useEffect(() => {
-    getProducts().then(setProducts);
+    getHomeSlides().then(setProducts);
   }, []);
 
   /* Products arrive after first paint. Without a reset, scroll anchoring keeps

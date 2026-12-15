@@ -46,6 +46,14 @@ export default function AdminHome() {
             </p>
             <span className="absolute inset-x-0 bottom-0 block h-px w-0 bg-steel transition-all duration-700 group-hover:w-full" />
           </Link>
+          <Link href="/admin/home-products" className="group relative border border-bone/10 bg-ink-800 p-8">
+            <p className="eyebrow mb-4">04</p>
+            <h2 className="display text-3xl text-bone">Home Products</h2>
+            <p className="mt-3 text-sm leading-relaxed text-bone-600">
+              The photo cards in the scrolling strip on the home page: add, edit, delete and reorder.
+            </p>
+            <span className="absolute inset-x-0 bottom-0 block h-px w-0 bg-steel transition-all duration-700 group-hover:w-full" />
+          </Link>
         </div>
       </section>
     </main>
