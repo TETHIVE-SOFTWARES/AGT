@@ -11,9 +11,14 @@
     "sync:events": "node scripts/sync-event-images.mjs"
   },
   "dependencies": {
+    "@neon/config": "^1.14.17",
+    "@neon/env": "^2.1.20",
+    "@vercel/functions": "^3.12.1",
     "gsap": "3.12.5",
     "lenis": "1.1.14",
     "next": "14.2.15",
+    "nodemailer": "^10.6.3",
+    "pg": "^8.23.1",
     "react": "18.3.1",
     "react-dom": "18.3.1"
   },
