@@ -87,9 +87,18 @@ Two things to confirm with the client:
 
 ## Imagery
 
-`public/img/` holds licence-free stock (Unsplash), pre-processed into WebP at the exact sizes the
-layout needs (3.8 MB for the whole page, down from 13 MB of source JPEG). `public/brands/` holds
-the dealer logos and the AGT mark from the current site.
+Every picture and video lives in the **database**. The source files are in `media/`
+(`media/img/`, `media/brands/`, `media/careers/`, `media/video/`) and `npm run dev` / `npm run build`
+first run [`scripts/sync-media.mjs`](scripts/sync-media.mjs), which copies new or changed files into
+the `media` table (and removes rows for deleted files). Pages keep using plain paths such as
+`/img/p-cement.png`: `next.config.mjs` rewrites `/img`, `/brands`, `/careers` and `/video` to
+[`app/api/media`](app/api/media/[...path]/route.js), which serves them from PostgreSQL with caching
+and Range support (needed for video on iPhones). To add or swap a picture: put the file in `media/`,
+commit, push — the deploy loads it. `DATABASE_URL` must be set wherever you build (Vercel already has it).
+Photos uploaded in the yard desk go to a separate `uploads` table. `public/` only keeps `favicon.ico`.
+
+`media/img/` holds licence-free stock (Unsplash), pre-processed into WebP at the exact sizes the
+layout needs. `media/brands/` holds the dealer logos and the AGT mark from the current site.
 
 Every content image renders through [`components/Media.jsx`](components/Media.jsx), which owns the
 whole image look in one place:
@@ -105,7 +114,7 @@ whole image look in one place:
 
 `images.unoptimized` is on in `next.config.mjs`. The assets are already pre-sized, so Next's
 on-demand optimiser had nothing to add — and on a cold cache it was queueing ~50 resize jobs on
-first paint, which is why images used to arrive late. They now serve straight from `/public`.
+first paint, which is why images used to arrive late. They are now served straight from the database with long cache headers.
 
 To regenerate after swapping images:
 
@@ -116,12 +125,12 @@ npm run images
 
 [`scripts/images.mjs`](scripts/images.mjs) encodes anything in `assets-src/` into pre-sized WebP and
 rebuilds `lib/blur.js`. With no `assets-src/` it just rebuilds the blur map, which is what you want
-after hand-swapping a file in `public/img/`.
+after hand-swapping a file in `media/img/`.
 
 ## Form behaviour
 
-There is no backend. The enquiry form opens WhatsApp with a prefilled message to the yard number,
-which is a genuine working path for this business. Wiring it to email or a CRM is a later step.
+The contact form saves the enquiry to PostgreSQL, emails the yard and the customer, and the
+"Send via WhatsApp" button opens WhatsApp with the message prefilled (see Backend below).
 
 ## Performance
 
@@ -157,3 +166,42 @@ style-and-layout at 3.8 ms median / 9.4 ms worst against a 16.7 ms frame budget.
 
 - Respects `prefers-reduced-motion`: smooth scroll, pinning and scrubbed timelines are all skipped.
 - Custom cursor is disabled on touch devices; a WhatsApp button appears there instead.
+
+
+## Backend (Next.js + PostgreSQL + SMTP)
+
+No separate server: the API lives in `app/api` (Next.js route handlers).
+
+```bash
+cp .env.example .env.local   # set DATABASE_URL, ADMIN_PASSWORD, SMTP_*
+createdb agt
+npm run dev
+```
+
+- **Database** — PostgreSQL via `pg` (`lib/server/db.js`). Tables are created and the starter
+  events / jobs / products are loaded on the first request (`lib/server/schema.js`, `seed.js`).
+  Events, jobs, products and contact-form materials share one table shape; to add another
+  managed list, add it to `CONTENT_TABLES` and `COLLECTIONS` (`lib/server/repo.js`).
+  `enquiries`, `applications` (with resume) and `uploads` (photos) are their own tables.
+- **Email** — plain SMTP through nodemailer (`lib/server/mail.js`). With `SMTP_HOST` empty, mail is
+  printed to the server console. Enquiries and applications email the yard and send the visitor a receipt.
+- **WhatsApp** — the "Send via WhatsApp" buttons open `wa.me` with the whole enquiry already written,
+  and also save + email the enquiry.
+- **Yard desk** — `/admin`, password in `ADMIN_PASSWORD`. All write endpoints require its cookie.
+  Public endpoints: `GET /api/{events,jobs,products,enquiry-materials}`, `POST /api/enquiries`, `POST /api/applications`.
+
+## Deploying on Render (database on Neon)
+
+1. At neon.tech create a project, then copy its connection string from **Connect** (choose the
+   *pooled* one, the host contains `-pooler`).
+2. Push the repo to GitHub, then in Render choose **New -> Blueprint** and pick it.
+3. Fill the prompted values: `DATABASE_URL` (the Neon string), `SITE_URL`, `SMTP_USER` / `SMTP_PASS`
+   (Brevo SMTP login and key), `MAIL_FROM`, `MAIL_TO`. `ADMIN_PASSWORD` is generated; read it under
+   the service's **Environment** tab.
+4. Tables and starter data are created on the first request. Nothing else to run.
+
+Email: Render's free plan blocks SMTP ports 25/465/587, so the blueprint uses Brevo
+(`smtp-relay.brevo.com`, port **2525**, free 300 emails a day). Verify the sender address in Brevo
+first. `NEXT_PUBLIC_*` values are baked in at build time, so redeploy after changing them. The free
+web service sleeps after ~15 minutes idle (first visit then takes ~30-60 s), and Neon's free database
+also wakes on first use.

@@ -1,7 +1,7 @@
 /**
  * Asset pipeline.
  *
- * 1. Encodes source photographs into pre-sized WebP in public/img
+ * 1. Encodes source photographs into pre-sized WebP in media/img
  * 2. Regenerates lib/blur.js with a 24px inline preview for every image
  *
  * Needs ffmpeg once:   npm i -D ffmpeg-static
@@ -19,7 +19,7 @@ import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SRC = path.join(root, "assets-src");
-const IMG = path.join(root, "public", "img");
+const IMG = path.join(root, "media", "img");
 const TMP = path.join(root, ".image-tmp");
 
 let FF;
@@ -131,4 +131,4 @@ const total = fs
   .reduce((n, f) => n + fs.statSync(path.join(IMG, f)).size, 0);
 
 console.log(`\nblur entries: ${Object.keys(blur).length}`);
-console.log(`public/img total: ${(total / 1024 / 1024).toFixed(2)} MB`);
+console.log(`media/img total: ${(total / 1024 / 1024).toFixed(2)} MB`);

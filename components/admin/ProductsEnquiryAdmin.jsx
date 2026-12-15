@@ -181,7 +181,7 @@ export default function ProductsEnquiryAdmin() {
     const result = await saveProductCategories(cleaned);
     setBusy(false);
     if (!result?.persisted) {
-      flash("Could not store categories in this browser.", true);
+      flash("Could not save categories. Your desk session may have expired — log in again and retry.", true);
       return;
     }
     setCategories(result.categories);
@@ -240,7 +240,7 @@ export default function ProductsEnquiryAdmin() {
     const orderResult = await reorderCatalogueItems(flatIds);
     if (!orderResult?.persisted) {
       setBusy(false);
-      flash("Could not store the new order.", true);
+      flash("Could not save the new order. Your desk session may have expired — log in again and retry.", true);
       await load();
       return;
     }
@@ -607,8 +607,8 @@ export default function ProductsEnquiryAdmin() {
           title={pending.title}
           body={
             pending.hasProduct
-              ? "This will remove the product from the homepage, /products catalogue, and contact enquiry form in this browser."
-              : "This will remove it from the contact enquiry form in this browser."
+              ? "This will remove the product from the homepage, /products catalogue, and contact enquiry form."
+              : "This will remove it from the contact enquiry form."
           }
           onConfirm={onDelete}
           onCancel={() => setPending(null)}

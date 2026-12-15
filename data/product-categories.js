@@ -1,6 +1,6 @@
 /**
  * Seed catalogue filter categories for /products.
- * Editable from the admin desk — stored in this browser until a backend exists.
+ * Editable from the admin desk — saved in the database. These are the first-run values.
  */
 
 export const DEFAULT_PRODUCT_CATEGORIES = [

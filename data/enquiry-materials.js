@@ -1,6 +1,7 @@
 /**
  * Seed for contact enquiry materials.
- * Editable from /admin/products — stored in this browser until a backend exists.
+ * Editable from /admin/products — saved in the database. These are the first-run values; the
+ * database copy is refreshed from this file for any item not edited in the desk.
  *
  * Schema:
  * {

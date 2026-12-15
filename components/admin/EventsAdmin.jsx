@@ -81,7 +81,7 @@ export default function EventsAdmin() {
       {pending ? (
         <ConfirmDialog
           title={pending.title}
-          body="This event will come off the public page in this browser."
+          body="This event will come off the public page."
           onConfirm={onDelete}
           onCancel={() => setPending(null)}
         />
