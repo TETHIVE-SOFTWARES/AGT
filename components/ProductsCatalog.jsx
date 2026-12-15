@@ -13,8 +13,8 @@ import {
   tmtRingRatePerKg,
   tmtUnit,
 } from "@/data/catalog";
-import { getCatalogueItems, getProductCategories } from "@/lib/api";
-import { buildProductCards } from "@/lib/build-product-cards";
+import { getCardOrders, getCatalogueItems, getProductCategories } from "@/lib/api";
+import { buildProductCards, sortCardsByOrder } from "@/lib/build-product-cards";
 import { withAllFilter } from "@/data/product-categories";
 
 const QUOTE_KEY = "agt.quote.v1";
@@ -439,6 +439,7 @@ export default function ProductsCatalog() {
   const [toast, setToast] = useState("");
   const [items, setItems] = useState([]);
   const [filters, setFilters] = useState(() => withAllFilter([]));
+  const [cardOrders, setCardOrders] = useState({});
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
@@ -447,8 +448,9 @@ export default function ProductsCatalog() {
 
   useEffect(() => {
     let live = true;
-    Promise.all([getCatalogueItems(), getProductCategories()]).then(([catalogue, categories]) => {
+    Promise.all([getCatalogueItems(), getProductCategories(), getCardOrders()]).then(([catalogue, categories, orders]) => {
       if (!live) return;
+      setCardOrders(orders || {});
       setFilters(withAllFilter(categories));
       setItems(buildProductCards(catalogue, categories));
       setReady(true);
@@ -459,19 +461,12 @@ export default function ProductsCatalog() {
   }, []);
 
   const list = useMemo(() => {
-    if (filter === "all") return items;
-    // A category can be ordered on its own in the desk; items without a saved
-    // position there follow the main catalogue order.
-    return items
-      .filter((item) => item.group === filter)
-      .sort((a, b) => {
-        const rank = (item) => {
-          const n = Number(item.catOrder?.[filter]);
-          return Number.isFinite(n) ? n : 1e6 + item.seq;
-        };
-        return rank(a) - rank(b);
-      });
-  }, [filter, items]);
+    if (filter === "all") return sortCardsByOrder(items, cardOrders.all);
+    return sortCardsByOrder(
+      items.filter((item) => item.group === filter),
+      cardOrders[filter]
+    );
+  }, [filter, items, cardOrders]);
 
   const visibleFilters = useMemo(() => {
     const used = new Set(items.map((item) => item.group));

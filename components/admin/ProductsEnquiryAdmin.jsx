@@ -8,17 +8,18 @@ import Cover from "@/components/Cover";
 import { slugCategoryId } from "@/data/product-categories";
 import {
   deleteCatalogueItem,
+  getCardOrders,
   getCatalogueItems,
   getProductCategories,
-  reorderCatalogueItems,
+  saveCardOrder,
   saveProductCategories,
   updateProduct,
 } from "@/lib/api";
 import {
   defaultGroupForTitle,
-  expandChildMeta,
+  buildProductCards,
+  sortCardsByOrder,
   expandChildrenForItem,
-  expandKindForItem,
 } from "@/lib/build-product-cards";
 
 function kindLabel(kind) {
@@ -34,18 +35,6 @@ function resolveItemGroup(item, categoryIds) {
   return [...categoryIds][0] || fallback || "";
 }
 
-function withLocalOrder(list) {
-  return list.map((item, index) => ({ ...item, order: index + 1 }));
-}
-
-function moveInList(list, index, delta) {
-  const target = index + delta;
-  if (target < 0 || target >= list.length) return list;
-  const next = [...list];
-  [next[index], next[target]] = [next[target], next[index]];
-  return next;
-}
-
 export default function ProductsEnquiryAdmin() {
   const [items, setItems] = useState([]);
   const [categories, setCategories] = useState([]);
@@ -57,19 +46,18 @@ export default function ProductsEnquiryAdmin() {
   const [noticeBad, setNoticeBad] = useState(false);
   const [busy, setBusy] = useState(false);
   const [categoriesDirty, setCategoriesDirty] = useState(false);
+  const [cardOrders, setCardOrders] = useState({});
   const [dirtyScopes, setDirtyScopes] = useState(() => new Set());
   const productsDirty = dirtyScopes.size > 0;
   const setProductsDirty = (on, scope) =>
-    setDirtyScopes((current) => {
-      if (!on) return new Set();
-      return new Set(current).add(scope);
-    });
+    setDirtyScopes((current) => (on ? new Set(current).add(scope) : new Set()));
   const [editingCategoryId, setEditingCategoryId] = useState(null);
   const editInputRef = useRef(null);
 
   const load = async () => {
-    const [list, cats] = await Promise.all([getCatalogueItems(), getProductCategories()]);
+    const [list, cats, orders] = await Promise.all([getCatalogueItems(), getProductCategories(), getCardOrders()]);
     setItems(list);
+    setCardOrders(orders || {});
     setCategories(cats);
     setCategoriesDirty(false);
     setProductsDirty(false);
@@ -87,44 +75,23 @@ export default function ProductsEnquiryAdmin() {
 
   const categoryIds = useMemo(() => new Set(categories.map((c) => c.id)), [categories]);
 
-  const groupedProducts = useMemo(() => {
-    const buckets = new Map(categories.map((cat) => [cat.id, []]));
-    const orphan = [];
-    const sorted = [...items].sort(
-      (a, b) =>
-        (a.order - b.order) ||
-        String(a.title).localeCompare(String(b.title))
-    );
-    for (const item of sorted) {
-      const group = resolveItemGroup(item, categoryIds);
-      if (buckets.has(group)) buckets.get(group).push(item);
-      else orphan.push(item);
-    }
-    // Each category keeps its own order (catOrder); items without one follow the main order.
-    const rank = (item, id) => {
-      const n = Number(item.catOrder?.[id]);
-      return Number.isFinite(n) ? n : 1e6 + (Number(item.order) || 0);
-    };
-    const sections = categories.map((cat) => ({
-      category: cat,
-      items: [...(buckets.get(cat.id) || [])].sort((a, b) => rank(a, cat.id) - rank(b, cat.id)),
-    }));
-    if (orphan.length) {
-      sections.push({
-        category: { id: "__other", label: "Uncategorised" },
-        items: orphan,
+  /* Every card shown on /products is its own row, so any card can sit anywhere. */
+  const sections = useMemo(() => {
+    const cards = buildProductCards(items, categories);
+    const list = [{ id: "all", label: "All", cards: sortCardsByOrder(cards, cardOrders.all) }];
+    for (const cat of categories) {
+      list.push({
+        id: cat.id,
+        label: cat.label,
+        cards: sortCardsByOrder(
+          cards.filter((card) => card.group === cat.id),
+          cardOrders[cat.id]
+        ),
       });
     }
-    return sections;
-  }, [categories, categoryIds, items]);
-
-  const allItems = useMemo(
-    () =>
-      [...items].sort(
-        (a, b) => (a.order - b.order) || String(a.title).localeCompare(String(b.title))
-      ),
-    [items]
-  );
+    const shown = new Set(cards.map((card) => card.sourceId));
+    return { list, contactOnly: items.filter((item) => !shown.has(item.id)) };
+  }, [items, categories, cardOrders]);
 
   const flash = (message, bad = false) => {
     setNoticeBad(bad);
@@ -208,43 +175,27 @@ export default function ProductsEnquiryAdmin() {
     flash("Categories saved. They drive the /products filter pills.");
   };
 
-  /** Move one product to a new place in the All list or in a single category. */
-  const repositionItem = (categoryId, from, to) => {
-    const list =
-      categoryId === "__all"
-        ? allItems
-        : groupedProducts.find((entry) => entry.category.id === categoryId)?.items;
-    if (!list) return;
-    const target = Math.max(0, Math.min(list.length - 1, to));
-    if (from === target || from < 0 || from >= list.length) return;
-    const next = [...list];
+  /** Move one card to a new place in one list (All or a single category). */
+  const moveCard = (scopeId, from, to) => {
+    const section = sections.list.find((entry) => entry.id === scopeId);
+    if (!section) return;
+    const target = Math.max(0, Math.min(section.cards.length - 1, to));
+    if (from === target || from < 0 || from >= section.cards.length) return;
+    const next = [...section.cards];
     const [picked] = next.splice(from, 1);
     next.splice(target, 0, picked);
-    const position = new Map(next.map((item, index) => [item.id, index + 1]));
-    setItems((current) =>
-      current.map((item) => {
-        const place = position.get(item.id);
-        if (!place) return item;
-        if (categoryId === "__all") return { ...item, order: place };
-        return { ...item, catOrder: { ...(item.catOrder || {}), [categoryId]: place } };
-      })
-    );
-    setProductsDirty(true, categoryId);
+    setCardOrders((current) => ({ ...current, [scopeId]: next.map((card) => card.id) }));
+    setProductsDirty(true, scopeId);
   };
 
-  const moveItemInCategory = (categoryId, index, delta) => repositionItem(categoryId, index, index + delta);
-
-  const moveBrand = (itemId, index, delta) => {
-    setItems((current) =>
-      current.map((item) => {
-        if (item.id !== itemId) return item;
-        const children = expandChildrenForItem(item);
-        const next = moveInList(children, index, delta);
-        if (next === children) return item;
-        return { ...item, brandOrder: next };
-      })
-    );
-    setProductsDirty(true, "brands");
+  const requestDeleteCard = (card) => {
+    const item = items.find((entry) => entry.id === card.sourceId);
+    if (!item) return;
+    if (card.brand && ["tmt-bar", "tmt-ring", "cement"].includes(card.kind)) {
+      setPendingBrand({ itemId: item.id, brand: card.brand, title: card.title });
+    } else {
+      setPending(item);
+    }
   };
 
   const confirmDeleteBrand = () => {
@@ -265,15 +216,10 @@ export default function ProductsEnquiryAdmin() {
     setBusy(true);
     for (const scope of dirtyScopes) {
       if (scope === "brands") continue;
-      const list =
-        scope === "__all"
-          ? allItems
-          : groupedProducts.find((entry) => entry.category.id === scope)?.items || [];
-      const orderResult = await reorderCatalogueItems(
-        list.map((item) => item.id),
-        scope === "__all" ? "all" : scope
-      );
-      if (!orderResult?.persisted) {
+      const section = sections.list.find((entry) => entry.id === scope);
+      if (!section) continue;
+      const saved = await saveCardOrder(scope, section.cards.map((card) => card.id));
+      if (!saved?.persisted) {
         setBusy(false);
         flash("Could not save the new order. Your desk session may have expired — log in again and retry.", true);
         await load();
@@ -446,187 +392,127 @@ export default function ProductsEnquiryAdmin() {
       <section>
         <h2 className="font-display text-2xl uppercase tracking-wide text-bone md:text-3xl">Products</h2>
         <p className="mt-2 max-w-[60ch] text-sm leading-relaxed text-bone-600">
-          Every category, and All, has its own order — moving a product in one does not move it in the others. Use ↑ ↓, or type a position number and press Enter to jump anywhere, then click Save product order.
+          Every card on /products is its own row, brands included. All and each category have their own order, so moving
+          a card in one does not move it in the others. Use ↑ ↓, or type a position and press Enter to jump anywhere,
+          then click Save product order.
         </p>
 
         <div className="mt-8 space-y-10">
-          {[{ category: { id: "__all", label: "All" }, items: allItems }, ...groupedProducts].map((section) => (
-            <div key={section.category.id} className="border border-bone/10 bg-ink-800/30 p-4 md:p-6">
-              <h3 className="font-display text-xl uppercase tracking-wide text-bone md:text-2xl">
-                {section.category.label}
-              </h3>
+          {sections.list.map((section) => (
+            <div key={section.id} className="border border-bone/10 bg-ink-800/30 p-4 md:p-6">
+              <h3 className="font-display text-xl uppercase tracking-wide text-bone md:text-2xl">{section.label}</h3>
               <p className="mt-1 font-mono text-[12px] uppercase tracking-[0.14em] text-bone-600">
-                {section.items.length
-                  ? `${section.items.length} item${section.items.length === 1 ? "" : "s"} · ${section.category.id === "__all" ? "order shown on /products → All" : "reorder within this category"}`
+                {section.cards.length
+                  ? `${section.cards.length} card${section.cards.length === 1 ? "" : "s"} · ${
+                      section.id === "all" ? "order shown on /products → All" : "order shown on this category's filter"
+                    }`
                   : "No products in this category yet"}
               </p>
 
               <ul className="mt-5 border-t border-bone/10">
-                {section.items.map((item, index) => {
-                  const children = expandChildrenForItem(item);
-                  const expand = expandKindForItem(item);
-                  return (
-                    <li key={item.id} className="border-b border-bone/10 py-5">
-                      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                        <div className="flex min-w-0 items-center gap-4">
-                          {item.img ? (
-                            <div className="on-dark relative h-16 w-20 shrink-0 overflow-hidden border border-bone/15 bg-ink">
-                              <Cover src={item.img} alt="" sizes="80px" fit="contain" className="absolute inset-0" />
-                            </div>
-                          ) : (
-                            <div className="flex h-16 w-20 shrink-0 items-center justify-center border border-dashed border-bone/25 bg-ink">
-                              <span className="font-mono text-[12px] uppercase tracking-[0.12em] text-bone-600">
-                                No photo
-                              </span>
-                            </div>
-                          )}
-                          <div className="min-w-0">
-                            <p className="font-mono text-[14px] uppercase tracking-[0.16em] text-bone-600">
-                              {String(index + 1).padStart(2, "0")}
-                              {item.managed ? " · Added here" : ""}
-                              {" · "}
-                              {item.hasProduct ? "Catalogue" : "Contact only"}
-                              {" · "}
-                              {kindLabel(item.kind)}
-                              {expand ? ` · Expands to ${children.length}` : ""}
-                            </p>
-                            <p className="truncate font-display text-lg uppercase tracking-wide text-bone">
-                              {item.title}
-                            </p>
-                          </div>
-                        </div>
-                        <div className="flex flex-wrap gap-2">
-                          <input
-                            key={`${section.category.id}-${item.id}-${index}`}
-                            type="number"
-                            min={1}
-                            max={section.items.length}
-                            defaultValue={index + 1}
-                            disabled={busy}
-                            aria-label={`Position of ${item.title}`}
-                            title="Type a position and press Enter"
-                            onKeyDown={(e) => {
-                              if (e.key === "Enter") {
-                                e.preventDefault();
-                                e.currentTarget.blur();
-                              }
-                            }}
-                            onBlur={(e) => {
-                              const place = Number.parseInt(e.target.value, 10);
-                              if (Number.isFinite(place)) repositionItem(section.category.id, index, place - 1);
-                            }}
-                            className="w-16 border-b border-bone/25 bg-transparent px-1 py-3 text-center font-mono text-[15px] text-bone outline-none focus:border-steel"
-                          />
-                          <button
-                            type="button"
-                            className="btn btn-ghost !px-4 !py-3"
-                            disabled={busy || index === 0}
-                            onClick={() => moveItemInCategory(section.category.id, index, -1)}
-                          >
-                            ↑
-                          </button>
-                          <button
-                            type="button"
-                            className="btn btn-ghost !px-4 !py-3"
-                            disabled={busy || index === section.items.length - 1}
-                            onClick={() => moveItemInCategory(section.category.id, index, 1)}
-                          >
-                            ↓
-                          </button>
-                          <Link href={`/admin/products/${item.id}`} className="btn btn-ghost !px-5 !py-3">
-                            Edit
-                          </Link>
-                          <button
-                            type="button"
-                            onClick={() => setPending(item)}
-                            className="btn btn-ghost !px-5 !py-3"
-                          >
-                            Delete
-                          </button>
-                        </div>
+                {section.cards.map((card, index) => (
+                  <li
+                    key={card.id}
+                    className="flex flex-col gap-4 border-b border-bone/10 py-5 sm:flex-row sm:items-center sm:justify-between"
+                  >
+                    <div className="flex min-w-0 items-center gap-4">
+                      <div className="on-dark relative h-16 w-20 shrink-0 overflow-hidden border border-bone/15 bg-ink">
+                        {card.img ? (
+                          <Cover src={card.img} alt="" sizes="80px" fit="contain" className="absolute inset-0" />
+                        ) : null}
                       </div>
-
-                      {children.length ? (
-                        <ul className="mt-4 border-t border-bone/10 md:ml-6">
-                          {children.map((child, childIndex) => {
-                            const meta = expandChildMeta(item, child);
-                            return (
-                              <li
-                                key={`${item.id}-${child}`}
-                                className="flex flex-col gap-4 border-b border-bone/10 py-5 sm:flex-row sm:items-center sm:justify-between"
-                              >
-                                <div className="flex min-w-0 items-center gap-4">
-                                  <div className="on-dark relative h-16 w-20 shrink-0 overflow-hidden border border-bone/15 bg-ink">
-                                    {meta.img ? (
-                                      <Cover
-                                        src={meta.img}
-                                        alt=""
-                                        sizes="80px"
-                                        fit="contain"
-                                        className="absolute inset-0"
-                                      />
-                                    ) : null}
-                                  </div>
-                                  <div className="min-w-0">
-                                    <p className="font-mono text-[14px] uppercase tracking-[0.16em] text-bone-600">
-                                      {String(childIndex + 1).padStart(2, "0")}
-                                      {" · Catalogue card"}
-                                      {meta.logo ? " · Brand" : ""}
-                                    </p>
-                                    <p className="truncate font-display text-lg uppercase tracking-wide text-bone">
-                                      {meta.title}
-                                    </p>
-                                  </div>
-                                </div>
-                                <div className="flex flex-wrap gap-2">
-                                  <button
-                                    type="button"
-                                    className="btn btn-ghost !px-4 !py-3"
-                                    disabled={busy || childIndex === 0}
-                                    onClick={() => moveBrand(item.id, childIndex, -1)}
-                                  >
-                                    ↑
-                                  </button>
-                                  <button
-                                    type="button"
-                                    className="btn btn-ghost !px-4 !py-3"
-                                    disabled={busy || childIndex === children.length - 1}
-                                    onClick={() => moveBrand(item.id, childIndex, 1)}
-                                  >
-                                    ↓
-                                  </button>
-                                  <Link
-                                    href={`/admin/products/${item.id}`}
-                                    className="btn btn-ghost !px-5 !py-3"
-                                  >
-                                    Edit
-                                  </Link>
-                                  <button
-                                    type="button"
-                                    className="btn btn-ghost !px-5 !py-3"
-                                    disabled={busy}
-                                    onClick={() =>
-                                      setPendingBrand({
-                                        itemId: item.id,
-                                        brand: child,
-                                        title: meta.title,
-                                      })
-                                    }
-                                  >
-                                    Delete
-                                  </button>
-                                </div>
-                              </li>
-                            );
-                          })}
-                        </ul>
-                      ) : null}
-                    </li>
-                  );
-                })}
+                      <div className="min-w-0">
+                        <p className="font-mono text-[14px] uppercase tracking-[0.16em] text-bone-600">
+                          {String(index + 1).padStart(2, "0")}
+                        </p>
+                        <p className="truncate font-display text-lg uppercase tracking-wide text-bone">{card.title}</p>
+                      </div>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <input
+                        key={`${section.id}-${card.id}-${index}`}
+                        type="number"
+                        min={1}
+                        max={section.cards.length}
+                        defaultValue={index + 1}
+                        disabled={busy}
+                        aria-label={`Position of ${card.title}`}
+                        title="Type a position and press Enter"
+                        onFocus={(e) => e.target.select()}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") {
+                            e.preventDefault();
+                            e.currentTarget.blur();
+                          }
+                        }}
+                        onBlur={(e) => {
+                          const place = Number.parseInt(e.target.value, 10);
+                          if (Number.isFinite(place)) moveCard(section.id, index, place - 1);
+                        }}
+                        className="w-16 border-b border-bone/25 bg-transparent px-1 py-3 text-center font-mono text-[15px] text-bone outline-none focus:border-steel"
+                      />
+                      <button
+                        type="button"
+                        className="btn btn-ghost !px-4 !py-3"
+                        disabled={busy || index === 0}
+                        onClick={() => moveCard(section.id, index, index - 1)}
+                      >
+                        ↑
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-ghost !px-4 !py-3"
+                        disabled={busy || index === section.cards.length - 1}
+                        onClick={() => moveCard(section.id, index, index + 1)}
+                      >
+                        ↓
+                      </button>
+                      <Link href={`/admin/products/${card.sourceId}`} className="btn btn-ghost !px-5 !py-3">
+                        Edit
+                      </Link>
+                      <button
+                        type="button"
+                        className="btn btn-ghost !px-5 !py-3"
+                        disabled={busy}
+                        onClick={() => requestDeleteCard(card)}
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  </li>
+                ))}
               </ul>
             </div>
           ))}
+
+          {sections.contactOnly.length ? (
+            <div className="border border-bone/10 bg-ink-800/30 p-4 md:p-6">
+              <h3 className="font-display text-xl uppercase tracking-wide text-bone md:text-2xl">
+                Contact form only
+              </h3>
+              <p className="mt-1 font-mono text-[12px] uppercase tracking-[0.14em] text-bone-600">
+                No photo, so not on /products. Only in the enquiry form
+              </p>
+              <ul className="mt-5 border-t border-bone/10">
+                {sections.contactOnly.map((item) => (
+                  <li
+                    key={item.id}
+                    className="flex flex-col gap-4 border-b border-bone/10 py-5 sm:flex-row sm:items-center sm:justify-between"
+                  >
+                    <p className="truncate font-display text-lg uppercase tracking-wide text-bone">{item.title}</p>
+                    <div className="flex gap-2">
+                      <Link href={`/admin/products/${item.id}`} className="btn btn-ghost !px-5 !py-3">
+                        Edit
+                      </Link>
+                      <button type="button" className="btn btn-ghost !px-5 !py-3" onClick={() => setPending(item)}>
+                        Delete
+                      </button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
         </div>
 
         <div className="mt-6 flex justify-end">
