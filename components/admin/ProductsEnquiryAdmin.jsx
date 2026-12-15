@@ -107,6 +107,14 @@ export default function ProductsEnquiryAdmin() {
     return sections;
   }, [categories, categoryIds, items]);
 
+  const allItems = useMemo(
+    () =>
+      [...items].sort(
+        (a, b) => (a.order - b.order) || String(a.title).localeCompare(String(b.title))
+      ),
+    [items]
+  );
+
   const flash = (message, bad = false) => {
     setNoticeBad(bad);
     setNotice(message);
@@ -190,6 +198,13 @@ export default function ProductsEnquiryAdmin() {
   };
 
   const moveItemInCategory = (categoryId, index, delta) => {
+    if (categoryId === "__all") {
+      const moved = moveInList(allItems, index, delta);
+      if (moved === allItems) return;
+      setItems(withLocalOrder(moved));
+      setProductsDirty(true);
+      return;
+    }
     const section = groupedProducts.find((entry) => entry.category.id === categoryId);
     if (!section) return;
     const moved = moveInList(section.items, index, delta);
@@ -410,18 +425,18 @@ export default function ProductsEnquiryAdmin() {
       <section>
         <h2 className="font-display text-2xl uppercase tracking-wide text-bone md:text-3xl">Products</h2>
         <p className="mt-2 max-w-[60ch] text-sm leading-relaxed text-bone-600">
-          Products are grouped by category. Use ↑ ↓ inside a category to set first, second, and further — then click Save product order.
+          The All list shows every product in the order used on /products. Products are also grouped by category below. Use ↑ ↓ inside a category to set first, second, and further — then click Save product order.
         </p>
 
         <div className="mt-8 space-y-10">
-          {groupedProducts.map((section) => (
+          {[{ category: { id: "__all", label: "All" }, items: allItems }, ...groupedProducts].map((section) => (
             <div key={section.category.id} className="border border-bone/10 bg-ink-800/30 p-4 md:p-6">
               <h3 className="font-display text-xl uppercase tracking-wide text-bone md:text-2xl">
                 {section.category.label}
               </h3>
               <p className="mt-1 font-mono text-[12px] uppercase tracking-[0.14em] text-bone-600">
                 {section.items.length
-                  ? `${section.items.length} item${section.items.length === 1 ? "" : "s"} · reorder within this category`
+                  ? `${section.items.length} item${section.items.length === 1 ? "" : "s"} · ${section.category.id === "__all" ? "order shown on /products → All" : "reorder within this category"}`
                   : "No products in this category yet"}
               </p>
 
