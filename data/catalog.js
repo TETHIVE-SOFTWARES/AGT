@@ -49,6 +49,7 @@ const cementSamplePrices = {
   "Dalmia Weather 365": 405,
   "Ramco Super Grade": 375,
   "Ramco Eco Plaster": 385,
+  "Ramco Supercrete": 380,
 };
 
 /** @type {Record<string, { mrp: number | null, price: number | null, unit: string }>} */
@@ -225,4 +226,42 @@ export function formatInr(n) {
     currency: "INR",
     maximumFractionDigits: n % 1 === 0 ? 0 : 2,
   }).format(n);
+}
+
+/** Seed / fallback rate for a catalogue title. */
+export function defaultProductRate(title) {
+  const rate = productRates[title];
+  if (!rate) return null;
+  return {
+    mrp: rate.mrp ?? null,
+    price: rate.price ?? null,
+    unit: rate.unit || "",
+  };
+}
+
+/** Resolve display rate: saved product fields win, then seed defaults. */
+export function resolveProductRate(item, title = item?.title) {
+  const fallback = defaultProductRate(title) || { mrp: null, price: null, unit: "" };
+  const price = item?.price != null && item.price !== "" ? Number(item.price) : fallback.price;
+  const mrp = item?.mrp != null && item.mrp !== "" ? Number(item.mrp) : fallback.mrp;
+  const unit = (item?.unit && String(item.unit).trim()) || fallback.unit || "";
+  return {
+    mrp: Number.isFinite(mrp) ? mrp : null,
+    price: Number.isFinite(price) ? price : null,
+    unit,
+  };
+}
+
+/** Cement grade rate: per-brand override map, then cementRates seed. */
+export function resolveCementRate(brand, brandRates) {
+  const saved = brandRates && typeof brandRates === "object" ? brandRates[brand] : null;
+  const seed = cementRates[brand] || { mrp: null, price: null, unit: "per bag" };
+  const price = saved?.price != null ? Number(saved.price) : seed.price;
+  const mrp = saved?.mrp != null ? Number(saved.mrp) : seed.mrp;
+  const unit = (saved?.unit && String(saved.unit).trim()) || seed.unit || "per bag";
+  return {
+    mrp: Number.isFinite(mrp) ? mrp : null,
+    price: Number.isFinite(price) ? price : null,
+    unit,
+  };
 }
