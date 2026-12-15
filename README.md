@@ -87,9 +87,18 @@ Two things to confirm with the client:
 
 ## Imagery
 
-`public/img/` holds licence-free stock (Unsplash), pre-processed into WebP at the exact sizes the
-layout needs (3.8 MB for the whole page, down from 13 MB of source JPEG). `public/brands/` holds
-the dealer logos and the AGT mark from the current site.
+Every picture and video lives in the **database**. The source files are in `media/`
+(`media/img/`, `media/brands/`, `media/careers/`, `media/video/`) and `npm run dev` / `npm run build`
+first run [`scripts/sync-media.mjs`](scripts/sync-media.mjs), which copies new or changed files into
+the `media` table (and removes rows for deleted files). Pages keep using plain paths such as
+`/img/p-cement.png`: `next.config.mjs` rewrites `/img`, `/brands`, `/careers` and `/video` to
+[`app/api/media`](app/api/media/[...path]/route.js), which serves them from PostgreSQL with caching
+and Range support (needed for video on iPhones). To add or swap a picture: put the file in `media/`,
+commit, push — the deploy loads it. `DATABASE_URL` must be set wherever you build (Vercel already has it).
+Photos uploaded in the yard desk go to a separate `uploads` table. `public/` only keeps `favicon.ico`.
+
+`media/img/` holds licence-free stock (Unsplash), pre-processed into WebP at the exact sizes the
+layout needs. `media/brands/` holds the dealer logos and the AGT mark from the current site.
 
 Every content image renders through [`components/Media.jsx`](components/Media.jsx), which owns the
 whole image look in one place:
@@ -105,7 +114,7 @@ whole image look in one place:
 
 `images.unoptimized` is on in `next.config.mjs`. The assets are already pre-sized, so Next's
 on-demand optimiser had nothing to add — and on a cold cache it was queueing ~50 resize jobs on
-first paint, which is why images used to arrive late. They now serve straight from `/public`.
+first paint, which is why images used to arrive late. They are now served straight from the database with long cache headers.
 
 To regenerate after swapping images:
 
@@ -116,7 +125,7 @@ npm run images
 
 [`scripts/images.mjs`](scripts/images.mjs) encodes anything in `assets-src/` into pre-sized WebP and
 rebuilds `lib/blur.js`. With no `assets-src/` it just rebuilds the blur map, which is what you want
-after hand-swapping a file in `public/img/`.
+after hand-swapping a file in `media/img/`.
 
 ## Form behaviour
 

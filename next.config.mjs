@@ -16,5 +16,15 @@ const nextConfig = {
     // makes them appear immediately.
     unoptimized: true,
   },
+
+  // Pictures and videos live in PostgreSQL (table "media", filled from the media/
+  // folder by scripts/sync-media.mjs). Pages keep using the same /img/... paths;
+  // these rewrites hand them to app/api/media, which streams them from the database.
+  async rewrites() {
+    return ["img", "brands", "careers", "video"].map((folder) => ({
+      source: `/${folder}/:path*`,
+      destination: `/api/media/${folder}/:path*`,
+    }));
+  },
 };
 export default nextConfig;

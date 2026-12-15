@@ -1,5 +1,5 @@
 /**
- * Scan public/img/events/<slug>/ and write data/event-images.generated.js.
+ * Scan media/img/events/<slug>/ and write data/event-images.generated.js.
  * Drop photos in a slug folder, then run: npm run sync:events
  */
 import { readdir, writeFile } from "node:fs/promises";
@@ -7,7 +7,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const eventsDir = path.join(root, "public", "img", "events");
+const eventsDir = path.join(root, "media", "img", "events");
 const outFile = path.join(root, "data", "event-images.generated.js");
 const extensions = new Set([".webp", ".jpg", ".jpeg", ".png"]);
 
