@@ -9,7 +9,7 @@ export async function PUT(request) {
   if (denied) return denied;
   try {
     const body = await request.json();
-    await setCatalogueOrder(body?.items);
+    await setCatalogueOrder(body?.items, typeof body?.scope === "string" ? body.scope : "all");
     return NextResponse.json({ ok: true });
   } catch (error) {
     return fail(error);

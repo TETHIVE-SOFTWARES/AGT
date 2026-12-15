@@ -57,7 +57,13 @@ export default function ProductsEnquiryAdmin() {
   const [noticeBad, setNoticeBad] = useState(false);
   const [busy, setBusy] = useState(false);
   const [categoriesDirty, setCategoriesDirty] = useState(false);
-  const [productsDirty, setProductsDirty] = useState(false);
+  const [dirtyScopes, setDirtyScopes] = useState(() => new Set());
+  const productsDirty = dirtyScopes.size > 0;
+  const setProductsDirty = (on, scope) =>
+    setDirtyScopes((current) => {
+      if (!on) return new Set();
+      return new Set(current).add(scope);
+    });
   const [editingCategoryId, setEditingCategoryId] = useState(null);
   const editInputRef = useRef(null);
 
@@ -94,9 +100,14 @@ export default function ProductsEnquiryAdmin() {
       if (buckets.has(group)) buckets.get(group).push(item);
       else orphan.push(item);
     }
+    // Each category keeps its own order (catOrder); items without one follow the main order.
+    const rank = (item, id) => {
+      const n = Number(item.catOrder?.[id]);
+      return Number.isFinite(n) ? n : 1e6 + (Number(item.order) || 0);
+    };
     const sections = categories.map((cat) => ({
       category: cat,
-      items: buckets.get(cat.id) || [],
+      items: [...(buckets.get(cat.id) || [])].sort((a, b) => rank(a, cat.id) - rank(b, cat.id)),
     }));
     if (orphan.length) {
       sections.push({
@@ -197,27 +208,31 @@ export default function ProductsEnquiryAdmin() {
     flash("Categories saved. They drive the /products filter pills.");
   };
 
-  const moveItemInCategory = (categoryId, index, delta) => {
-    if (categoryId === "__all") {
-      const moved = moveInList(allItems, index, delta);
-      if (moved === allItems) return;
-      setItems(withLocalOrder(moved));
-      setProductsDirty(true);
-      return;
-    }
-    const section = groupedProducts.find((entry) => entry.category.id === categoryId);
-    if (!section) return;
-    const moved = moveInList(section.items, index, delta);
-    if (moved === section.items) return;
-    const nextSectionItems = withLocalOrder(moved);
-    const rebuilt = [];
-    for (const entry of groupedProducts) {
-      if (entry.category.id === categoryId) rebuilt.push(...nextSectionItems);
-      else rebuilt.push(...entry.items);
-    }
-    setItems(withLocalOrder(rebuilt));
-    setProductsDirty(true);
+  /** Move one product to a new place in the All list or in a single category. */
+  const repositionItem = (categoryId, from, to) => {
+    const list =
+      categoryId === "__all"
+        ? allItems
+        : groupedProducts.find((entry) => entry.category.id === categoryId)?.items;
+    if (!list) return;
+    const target = Math.max(0, Math.min(list.length - 1, to));
+    if (from === target || from < 0 || from >= list.length) return;
+    const next = [...list];
+    const [picked] = next.splice(from, 1);
+    next.splice(target, 0, picked);
+    const position = new Map(next.map((item, index) => [item.id, index + 1]));
+    setItems((current) =>
+      current.map((item) => {
+        const place = position.get(item.id);
+        if (!place) return item;
+        if (categoryId === "__all") return { ...item, order: place };
+        return { ...item, catOrder: { ...(item.catOrder || {}), [categoryId]: place } };
+      })
+    );
+    setProductsDirty(true, categoryId);
   };
+
+  const moveItemInCategory = (categoryId, index, delta) => repositionItem(categoryId, index, index + delta);
 
   const moveBrand = (itemId, index, delta) => {
     setItems((current) =>
@@ -229,7 +244,7 @@ export default function ProductsEnquiryAdmin() {
         return { ...item, brandOrder: next };
       })
     );
-    setProductsDirty(true);
+    setProductsDirty(true, "brands");
   };
 
   const confirmDeleteBrand = () => {
@@ -243,21 +258,27 @@ export default function ProductsEnquiryAdmin() {
         return { ...item, brandOrder: children };
       })
     );
-    setProductsDirty(true);
+    setProductsDirty(true, "brands");
   };
 
   const saveProducts = async () => {
     setBusy(true);
-    const flatIds = [];
-    for (const entry of groupedProducts) {
-      for (const item of entry.items) flatIds.push(item.id);
-    }
-    const orderResult = await reorderCatalogueItems(flatIds);
-    if (!orderResult?.persisted) {
-      setBusy(false);
-      flash("Could not save the new order. Your desk session may have expired — log in again and retry.", true);
-      await load();
-      return;
+    for (const scope of dirtyScopes) {
+      if (scope === "brands") continue;
+      const list =
+        scope === "__all"
+          ? allItems
+          : groupedProducts.find((entry) => entry.category.id === scope)?.items || [];
+      const orderResult = await reorderCatalogueItems(
+        list.map((item) => item.id),
+        scope === "__all" ? "all" : scope
+      );
+      if (!orderResult?.persisted) {
+        setBusy(false);
+        flash("Could not save the new order. Your desk session may have expired — log in again and retry.", true);
+        await load();
+        return;
+      }
     }
 
     for (const item of items) {
@@ -425,7 +446,7 @@ export default function ProductsEnquiryAdmin() {
       <section>
         <h2 className="font-display text-2xl uppercase tracking-wide text-bone md:text-3xl">Products</h2>
         <p className="mt-2 max-w-[60ch] text-sm leading-relaxed text-bone-600">
-          The All list shows every product in the order used on /products. Products are also grouped by category below. Use ↑ ↓ inside a category to set first, second, and further — then click Save product order.
+          Every category, and All, has its own order — moving a product in one does not move it in the others. Use ↑ ↓, or type a position number and press Enter to jump anywhere, then click Save product order.
         </p>
 
         <div className="mt-8 space-y-10">
@@ -475,6 +496,27 @@ export default function ProductsEnquiryAdmin() {
                           </div>
                         </div>
                         <div className="flex flex-wrap gap-2">
+                          <input
+                            key={`${section.category.id}-${item.id}-${index}`}
+                            type="number"
+                            min={1}
+                            max={section.items.length}
+                            defaultValue={index + 1}
+                            disabled={busy}
+                            aria-label={`Position of ${item.title}`}
+                            title="Type a position and press Enter"
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter") {
+                                e.preventDefault();
+                                e.currentTarget.blur();
+                              }
+                            }}
+                            onBlur={(e) => {
+                              const place = Number.parseInt(e.target.value, 10);
+                              if (Number.isFinite(place)) repositionItem(section.category.id, index, place - 1);
+                            }}
+                            className="w-16 border-b border-bone/25 bg-transparent px-1 py-3 text-center font-mono text-[15px] text-bone outline-none focus:border-steel"
+                          />
                           <button
                             type="button"
                             className="btn btn-ghost !px-4 !py-3"

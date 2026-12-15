@@ -460,7 +460,17 @@ export default function ProductsCatalog() {
 
   const list = useMemo(() => {
     if (filter === "all") return items;
-    return items.filter((item) => item.group === filter);
+    // A category can be ordered on its own in the desk; items without a saved
+    // position there follow the main catalogue order.
+    return items
+      .filter((item) => item.group === filter)
+      .sort((a, b) => {
+        const rank = (item) => {
+          const n = Number(item.catOrder?.[filter]);
+          return Number.isFinite(n) ? n : 1e6 + item.seq;
+        };
+        return rank(a) - rank(b);
+      });
   }, [filter, items]);
 
   const visibleFilters = useMemo(() => {
