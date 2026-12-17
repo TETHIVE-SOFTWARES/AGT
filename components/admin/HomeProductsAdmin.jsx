@@ -116,7 +116,7 @@ export default function HomeProductsAdmin() {
 
   return (
     <div className="mx-auto max-w-[1680px] px-5 pb-16 pt-12 md:px-10 md:pb-24 md:pt-16">
-      <AdminNav current="/admin/home-products" />
+      <AdminNav current="/agt-master/home-products" />
 
       <div className="mb-8 flex flex-wrap gap-3">
         <button type="button" className="btn btn-solid" disabled={busy} onClick={() => setForm({ ...empty })}>

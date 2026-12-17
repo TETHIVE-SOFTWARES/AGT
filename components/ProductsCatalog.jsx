@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -88,8 +88,14 @@ function CardShell({ img, logo, title, desc, children }) {
           />
         ) : null}
         {logo ? (
-          <div className="absolute left-3 top-3 rounded-sm bg-white/95 p-1.5 shadow-sm">
-            <Image src={logo} alt="" width={72} height={28} className="h-7 w-auto object-contain" />
+          <div className={`absolute left-3 top-3 bg-white/95 shadow-sm ${logo.includes("agni") ? "rounded-sm p-1.5" : "rounded-md p-2"}`}>
+            <Image
+              src={logo}
+              alt=""
+              width={140}
+              height={56}
+              className={`w-auto object-contain ${logo.includes("agni") ? "h-7" : "h-12 sm:h-14"}`}
+            />
           </div>
         ) : null}
       </div>
@@ -535,11 +541,26 @@ export default function ProductsCatalog() {
                 No products in this filter yet. Add or edit items in the admin desk.
               </p>
             ) : (
-              list.map((item) => {
-                if (item.kind === "tmt-bar") return <TmtBarCard key={item.id} item={item} onAdd={addToQuote} />;
-                if (item.kind === "tmt-ring") return <TmtRingCard key={item.id} item={item} onAdd={addToQuote} />;
-                if (item.kind === "cement") return <CementCard key={item.id} item={item} onAdd={addToQuote} />;
-                return <SimpleCard key={item.id} item={item} onAdd={addToQuote} />;
+              list.map((item, index) => {
+                const card =
+                  item.kind === "tmt-bar" ? <TmtBarCard item={item} onAdd={addToQuote} />
+                  : item.kind === "tmt-ring" ? <TmtRingCard item={item} onAdd={addToQuote} />
+                  : item.kind === "cement" ? <CementCard item={item} onAdd={addToQuote} />
+                  : <SimpleCard item={item} onAdd={addToQuote} />;
+                const startsVarious =
+                  filter === "all" &&
+                  item.group === "product-categories" &&
+                  !list.slice(0, index).some((c) => c.group === "product-categories");
+                return (
+                  <Fragment key={item.id}>
+                    {startsVarious ? (
+                      <h3 className="mt-6 border-b border-bone/10 pb-3 font-display text-[26px] uppercase tracking-wide text-bone sm:col-span-2 xl:col-span-3 sm:text-[30px]">
+                        Various products
+                      </h3>
+                    ) : null}
+                    {card}
+                  </Fragment>
+                );
               })
             )}
           </div>

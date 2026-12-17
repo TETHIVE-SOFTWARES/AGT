@@ -179,7 +179,7 @@ export default function EventForm({ eventId = "" }) {
     return (
       <div>
         <p className="text-[18px] leading-relaxed text-bone-600">This event is not on the record.</p>
-        <Link href="/admin/events" className="btn btn-ghost mt-8">
+        <Link href="/agt-master/events" className="btn btn-ghost mt-8">
           Back to events
         </Link>
       </div>
@@ -199,7 +199,7 @@ export default function EventForm({ eventId = "" }) {
         <h2 className="font-display text-4xl uppercase leading-[0.9] tracking-[-0.02em] text-bone sm:text-5xl md:text-6xl">
           {editing ? "Edit event" : "Add event"}
         </h2>
-        <Link href="/admin/events" className={`${GHOST} !px-5 !py-3`}>
+        <Link href="/agt-master/events" className={`${GHOST} !px-5 !py-3`}>
           Back to events
         </Link>
       </div>

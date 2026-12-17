@@ -123,7 +123,7 @@ export default function PosterForm({ jobId = "" }) {
     return (
       <div>
         <p className="text-[18px] leading-relaxed text-bone-600">This career is not on the page.</p>
-        <Link href="/admin/careers" className="btn btn-ghost mt-8">
+        <Link href="/agt-master/careers" className="btn btn-ghost mt-8">
           Back to careers
         </Link>
       </div>
@@ -143,7 +143,7 @@ export default function PosterForm({ jobId = "" }) {
         <h2 className="font-display text-4xl uppercase leading-[0.9] tracking-[-0.02em] text-bone sm:text-5xl md:text-6xl">
           {editing ? "Edit career" : "Add career"}
         </h2>
-        <Link href="/admin/careers" className={`${GHOST} !px-5 !py-3`}>
+        <Link href="/agt-master/careers" className={`${GHOST} !px-5 !py-3`}>
           Back to careers
         </Link>
       </div>

@@ -262,10 +262,10 @@ export default function ProductsEnquiryAdmin() {
 
   return (
     <div className="mx-auto max-w-[1680px] px-5 pb-16 pt-12 md:px-10 md:pb-24 md:pt-16">
-      <AdminNav current="/admin/products" />
+      <AdminNav current="/agt-master/products" />
 
       <div className="mb-8 flex flex-wrap gap-3">
-        <Link href="/admin/products/new" className="btn btn-solid">
+        <Link href="/agt-master/products/new" className="btn btn-solid">
           Add item
         </Link>
       </div>
@@ -467,7 +467,7 @@ export default function ProductsEnquiryAdmin() {
                       >
                         ↓
                       </button>
-                      <Link href={`/admin/products/${card.sourceId}`} className="btn btn-ghost !px-5 !py-3">
+                      <Link href={`/agt-master/products/${card.sourceId}${card.brand ? `?brand=${encodeURIComponent(card.brand)}` : ""}`} className="btn btn-ghost !px-5 !py-3">
                         Edit
                       </Link>
                       <button
@@ -501,7 +501,7 @@ export default function ProductsEnquiryAdmin() {
                   >
                     <p className="truncate font-display text-lg uppercase tracking-wide text-bone">{item.title}</p>
                     <div className="flex gap-2">
-                      <Link href={`/admin/products/${item.id}`} className="btn btn-ghost !px-5 !py-3">
+                      <Link href={`/agt-master/products/${item.id}`} className="btn btn-ghost !px-5 !py-3">
                         Edit
                       </Link>
                       <button type="button" className="btn btn-ghost !px-5 !py-3" onClick={() => setPending(item)}>

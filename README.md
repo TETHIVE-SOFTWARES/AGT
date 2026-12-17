@@ -187,7 +187,7 @@ npm run dev
   printed to the server console. Enquiries and applications email the yard and send the visitor a receipt.
 - **WhatsApp** — the "Send via WhatsApp" buttons open `wa.me` with the whole enquiry already written,
   and also save + email the enquiry.
-- **Yard desk** — `/admin`, password in `ADMIN_PASSWORD`. All write endpoints require its cookie.
+- **Yard desk** — `/agt-master`, password in `ADMIN_PASSWORD`. All write endpoints require its cookie.
   Public endpoints: `GET /api/{events,jobs,products,enquiry-materials}`, `POST /api/enquiries`, `POST /api/applications`.
 
 ## Deploying on Render (database on Neon)

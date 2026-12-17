@@ -19,7 +19,7 @@ export default function AdminEventsPage() {
         accent="record."
         intro="Add a meet with its photos and description, or edit one already on the record."
         crumb="Events"
-        parent={{ href: "/admin", label: "Desk" }}
+        parent={{ href: "/agt-master", label: "Desk" }}
       />
       <EventsAdmin />
     </main>

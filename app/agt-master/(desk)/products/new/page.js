@@ -20,10 +20,10 @@ export default function NewProductPage() {
         accent="item."
         intro="One item, one place — the photo goes to the catalogue, the dropdowns to the contact form."
         crumb="Add"
-        parent={{ href: "/admin/products", label: "Products" }}
+        parent={{ href: "/agt-master/products", label: "Products" }}
       />
       <div className="mx-auto max-w-[1680px] px-5 pb-16 pt-12 md:px-10 md:pb-24 md:pt-16">
-        <AdminNav current="/admin/products" />
+        <AdminNav current="/agt-master/products" />
         <CatalogueItemForm />
       </div>
     </main>

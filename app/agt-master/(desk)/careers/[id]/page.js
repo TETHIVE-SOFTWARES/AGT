@@ -3,11 +3,13 @@ import AdminNav from "@/components/admin/AdminNav";
 import PosterForm from "@/components/admin/PosterForm";
 
 export const metadata = {
-  title: "Add career — Ambika Global Traders",
-  description: "Add a careers poster to the public page.",
+  title: "Edit career — Ambika Global Traders",
+  description: "Edit a careers poster on the public page.",
 };
 
-export default function NewPosterPage() {
+export default function EditCareerPage({ params }) {
+  const jobId = decodeURIComponent(params.id || "");
+
   return (
     <main>
       <PageHero
@@ -16,15 +18,15 @@ export default function NewPosterPage() {
         fullImage
         aspect="1024/372"
         eyebrow="02 — Careers"
-        title="Add"
+        title="Edit"
         accent="career."
-        intro="An open poster saved here shows on the public careers page."
-        crumb="Add"
-        parent={{ href: "/admin/careers", label: "Careers" }}
+        intro="Changes saved here show on the public careers page."
+        crumb="Edit"
+        parent={{ href: "/agt-master/careers", label: "Careers" }}
       />
       <div className="mx-auto max-w-[1680px] px-5 pb-16 pt-12 md:px-10 md:pb-24 md:pt-16">
-        <AdminNav current="/admin/careers" />
-        <PosterForm />
+        <AdminNav current="/agt-master/careers" />
+        <PosterForm jobId={jobId} />
       </div>
     </main>
   );

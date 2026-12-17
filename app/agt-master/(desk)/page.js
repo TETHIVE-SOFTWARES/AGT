@@ -22,7 +22,7 @@ export default function AdminHome() {
       />
       <section className="mx-auto max-w-[1680px] px-5 pb-16 pt-16 md:px-10 md:pb-24 md:pt-20">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          <Link href="/admin/events" className="group relative border border-bone/10 bg-ink-800 p-8">
+          <Link href="/agt-master/events" className="group relative border border-bone/10 bg-ink-800 p-8">
             <p className="eyebrow mb-4">01</p>
             <h2 className="display text-3xl text-bone">Events</h2>
             <p className="mt-3 text-sm leading-relaxed text-bone-600">
@@ -30,7 +30,7 @@ export default function AdminHome() {
             </p>
             <span className="absolute inset-x-0 bottom-0 block h-px w-0 bg-steel transition-all duration-700 group-hover:w-full" />
           </Link>
-          <Link href="/admin/careers" className="group relative border border-bone/10 bg-ink-800 p-8">
+          <Link href="/agt-master/careers" className="group relative border border-bone/10 bg-ink-800 p-8">
             <p className="eyebrow mb-4">02</p>
             <h2 className="display text-3xl text-bone">Careers</h2>
             <p className="mt-3 text-sm leading-relaxed text-bone-600">
@@ -38,7 +38,7 @@ export default function AdminHome() {
             </p>
             <span className="absolute inset-x-0 bottom-0 block h-px w-0 bg-steel transition-all duration-700 group-hover:w-full" />
           </Link>
-          <Link href="/admin/products" className="group relative border border-bone/10 bg-ink-800 p-8">
+          <Link href="/agt-master/products" className="group relative border border-bone/10 bg-ink-800 p-8">
             <p className="eyebrow mb-4">03</p>
             <h2 className="display text-3xl text-bone">Products & Enquiry</h2>
             <p className="mt-3 text-sm leading-relaxed text-bone-600">
@@ -46,7 +46,7 @@ export default function AdminHome() {
             </p>
             <span className="absolute inset-x-0 bottom-0 block h-px w-0 bg-steel transition-all duration-700 group-hover:w-full" />
           </Link>
-          <Link href="/admin/home-products" className="group relative border border-bone/10 bg-ink-800 p-8">
+          <Link href="/agt-master/home-products" className="group relative border border-bone/10 bg-ink-800 p-8">
             <p className="eyebrow mb-4">04</p>
             <h2 className="display text-3xl text-bone">Home Products</h2>
             <p className="mt-3 text-sm leading-relaxed text-bone-600">

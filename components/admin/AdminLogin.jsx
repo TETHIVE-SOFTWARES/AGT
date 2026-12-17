@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useFormState, useFormStatus } from "react-dom";
-import { loginAdmin } from "@/app/admin/actions";
+import { loginAdmin } from "@/app/agt-master/actions";
 
 function Submit() {
   const { pending } = useFormStatus();
@@ -62,6 +63,9 @@ export default function AdminLogin() {
       </label>
       {state?.error ? <p className="mt-4 text-[16px] font-medium text-sand">{state.error}</p> : null}
       <Submit />
+      <Link href="/agt-master/forgot" className="mt-6 block text-[15px] font-medium text-bone-600 underline">
+        Forgot the password?
+      </Link>
     </form>
   );
 }

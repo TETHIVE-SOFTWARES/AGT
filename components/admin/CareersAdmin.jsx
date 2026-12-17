@@ -39,10 +39,10 @@ export default function CareersAdmin() {
 
   return (
     <div className="mx-auto max-w-[1680px] px-5 pb-16 pt-12 md:px-10 md:pb-24 md:pt-16">
-      <AdminNav current="/admin/careers" />
+      <AdminNav current="/agt-master/careers" />
 
       <div className="mb-8">
-        <Link href="/admin/careers/new" className="btn btn-solid">
+        <Link href="/agt-master/careers/new" className="btn btn-solid">
           Add career
         </Link>
       </div>
@@ -71,7 +71,7 @@ export default function CareersAdmin() {
               </div>
             </div>
             <div className="flex flex-wrap gap-3">
-              <Link href={`/admin/careers/${job.id}`} className="btn btn-ghost !px-5 !py-3">
+              <Link href={`/agt-master/careers/${job.id}`} className="btn btn-ghost !px-5 !py-3">
                 Edit
               </Link>
               <button type="button" onClick={() => setPending(job)} className="btn btn-ghost !px-5 !py-3">

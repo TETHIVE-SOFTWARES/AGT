@@ -19,7 +19,7 @@ export default function AdminProductsPage() {
         accent="enquiry."
         intro="Add a product with its photo, or edit the materials, dropdowns and quantity fields on the contact enquiry form."
         crumb="Products"
-        parent={{ href: "/admin", label: "Desk" }}
+        parent={{ href: "/agt-master", label: "Desk" }}
       />
       <ProductsEnquiryAdmin />
     </main>

@@ -3,13 +3,11 @@ import AdminNav from "@/components/admin/AdminNav";
 import EventForm from "@/components/admin/EventForm";
 
 export const metadata = {
-  title: "Edit event — Ambika Global Traders",
-  description: "Edit an event on the public record.",
+  title: "Add event — Ambika Global Traders",
+  description: "Add an event to the public record.",
 };
 
-export default function EditEventPage({ params }) {
-  const eventId = decodeURIComponent(params.id || "");
-
+export default function NewEventPage() {
   return (
     <main>
       <PageHero
@@ -18,15 +16,15 @@ export default function EditEventPage({ params }) {
         fullImage
         aspect="1024/344"
         eyebrow="01 — Events"
-        title="Edit"
+        title="Add"
         accent="event."
-        intro="Changes saved here show on the public events page."
-        crumb="Edit"
-        parent={{ href: "/admin/events", label: "Events" }}
+        intro="A saved event shows on the public events page."
+        crumb="Add"
+        parent={{ href: "/agt-master/events", label: "Events" }}
       />
       <div className="mx-auto max-w-[1680px] px-5 pb-16 pt-12 md:px-10 md:pb-24 md:pt-16">
-        <AdminNav current="/admin/events" />
-        <EventForm eventId={eventId} />
+        <AdminNav current="/agt-master/events" />
+        <EventForm />
       </div>
     </main>
   );

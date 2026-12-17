@@ -10,7 +10,7 @@ import {
   tmtRingRatePerKg,
 } from "@/data/catalog";
 import { getCatalogueItems, getProductCategories, saveCatalogueItem, uploadImage } from "@/lib/api";
-import { defaultGroupForTitle } from "@/lib/build-product-cards";
+import { defaultGroupForTitle, expandChildMeta } from "@/lib/build-product-cards";
 
 const TITLE_FIELD =
   "mt-2 w-full border-b-2 border-bone/25 bg-ink px-4 py-4 font-display text-3xl uppercase leading-[0.95] tracking-[-0.02em] text-bone outline-none focus:border-steel";
@@ -144,7 +144,7 @@ function shot(file) {
   return { key: preview, url: "", file, preview };
 }
 
-function fromItem(item) {
+function fromItem(item, brand) {
   const title = item.title || "";
   const seed = defaultProductRate(title);
   const isSteelChart = item.kind === "tmt-bars" || item.kind === "tmt-rings" || title === "TMT Bars" || title === "TMT Rings";
@@ -158,7 +158,13 @@ function fromItem(item) {
     brands: item.brands || "",
     desc: item.desc || "",
     group: item.group || defaultGroupForTitle(title),
-    img: item.img ? { key: item.img, url: item.img, file: null, preview: item.img } : null,
+    brand: brand || "",
+    baseImg: item.img || "",
+    brandImgs: item.brandImgs || {},
+    img: (() => {
+      const src = brand ? expandChildMeta(item, brand).img : item.img;
+      return src ? { key: src, url: src, file: null, preview: src } : null;
+    })(),
     order: String(item.order ?? ""),
     quantity: item.quantity !== false,
     kind: item.kind || "fields",
@@ -219,7 +225,7 @@ export default function CatalogueItemForm({ itemId = "" }) {
             (entry) => entry.id === itemId || entry.productId === itemId || entry.enquiryId === itemId
           );
           if (!item) setMissing(true);
-          else setForm(fromItem(item));
+          else setForm(fromItem(item, new URLSearchParams(window.location.search).get("brand") || ""));
         } else if (cats[0]?.id) {
           setForm((current) => ({
             ...current,
@@ -275,6 +281,9 @@ export default function CatalogueItemForm({ itemId = "" }) {
     }
 
     const title = form.title.trim();
+    // Editing one brand card: the photo belongs to that brand only.
+    const brandImgs = form.brand ? { ...form.brandImgs, [form.brand]: img } : null;
+    if (form.brand) img = form.baseImg;
     const hasProduct = Boolean(form.productId || img);
     const price = parseMoney(form.price);
     const unit = form.unit.trim();
@@ -295,6 +304,7 @@ export default function CatalogueItemForm({ itemId = "" }) {
             order: form.order.trim() ? Number(form.order) : undefined,
             price,
             unit,
+            ...(brandImgs ? { brandImgs } : {}),
             brandRates: isCement ? textToBrandRates(form.brandRatesText) : null,
             ratePerKg: isSteelChart ? price : null,
           }
@@ -320,7 +330,13 @@ export default function CatalogueItemForm({ itemId = "" }) {
         ...current,
         productId: saved.productId,
         enquiryId: saved.enquiryId,
-        img: img ? { key: img, url: img, file: null, preview: img } : null,
+        ...(form.brand
+          ? { brandImgs, baseImg: img }
+          : {}),
+        img: (() => {
+          const shown = form.brand ? brandImgs[form.brand] : img;
+          return shown ? { key: shown, url: shown, file: null, preview: shown } : null;
+        })(),
       }));
     }
   };
@@ -333,7 +349,7 @@ export default function CatalogueItemForm({ itemId = "" }) {
     return (
       <div>
         <p className="text-[18px] leading-relaxed text-bone-600">This item is not on the desk.</p>
-        <Link href="/admin/products" className="btn btn-ghost mt-8">
+        <Link href="/agt-master/products" className="btn btn-ghost mt-8">
           Back to products
         </Link>
       </div>
@@ -353,7 +369,7 @@ export default function CatalogueItemForm({ itemId = "" }) {
         <h2 className="font-display text-4xl uppercase leading-[0.9] tracking-[-0.02em] text-bone sm:text-5xl md:text-6xl">
           {editing ? "Edit item" : "Add item"}
         </h2>
-        <Link href="/admin/products" className={`${GHOST} !px-5 !py-3`}>
+        <Link href="/agt-master/products" className={`${GHOST} !px-5 !py-3`}>
           Back to products
         </Link>
       </div>
@@ -479,7 +495,7 @@ export default function CatalogueItemForm({ itemId = "" }) {
         </div>
 
         <div className="flex flex-col lg:col-span-6">
-          <p className={LABEL}>Photo — homepage & /products</p>
+          <p className={LABEL}>{form.brand ? `Photo — ${form.brand} card only` : "Photo — homepage & /products"}</p>
           <p className="mt-2 text-sm leading-relaxed text-bone-600">
             With a photo, the item appears on the homepage strip and the /products catalogue. Dropdowns below drive contact and product options.
           </p>
@@ -676,7 +692,7 @@ export default function CatalogueItemForm({ itemId = "" }) {
         <button type="submit" className="btn btn-solid !px-8 !py-4" disabled={saving}>
           {saving ? "Saving" : editing ? "Save item" : "Add item"}
         </button>
-        <Link href="/admin/products" className="btn btn-ghost !px-8 !py-4">
+        <Link href="/agt-master/products" className="btn btn-ghost !px-8 !py-4">
           Cancel
         </Link>
       </div>

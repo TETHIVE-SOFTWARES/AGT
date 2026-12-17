@@ -7,8 +7,8 @@ export const metadata = {
   description: "Sign in to the yard desk.",
 };
 
-export default async function AdminLoginPage() {
-  if (await deskAuthed()) redirect("/admin");
+export default async function AdminLoginPage({ searchParams }) {
+  if (await deskAuthed()) redirect("/agt-master");
 
   return (
     <main className="mx-auto max-w-[1680px] px-5 pb-16 pt-32 md:px-10 md:pb-24">
@@ -20,6 +20,9 @@ export default async function AdminLoginPage() {
       <p className="mt-6 max-w-[46ch] text-[18px] leading-relaxed text-bone-600">
         Events and posters edited here show on the public pages.
       </p>
+      {searchParams?.reset ? (
+        <p className="mt-6 text-[16px] font-medium text-bone">Password changed. Sign in with the new one.</p>
+      ) : null}
       <AdminLogin />
     </main>
   );

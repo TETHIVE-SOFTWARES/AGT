@@ -1,6 +1,6 @@
 /**
  * Seed for contact enquiry materials.
- * Editable from /admin/products — saved in the database. These are the first-run values; the
+ * Editable from /agt-master/products — saved in the database. These are the first-run values; the
  * database copy is refreshed from this file for any item not edited in the desk.
  *
  * Schema:

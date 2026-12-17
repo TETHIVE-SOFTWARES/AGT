@@ -19,7 +19,7 @@ export default function AdminCareersPage() {
         accent="openings."
         intro="Upload a poster, replace it, or take it off the careers page."
         crumb="Careers"
-        parent={{ href: "/admin", label: "Desk" }}
+        parent={{ href: "/agt-master", label: "Desk" }}
       />
       <CareersAdmin />
     </main>

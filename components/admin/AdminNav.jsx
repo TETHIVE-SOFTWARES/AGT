@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { logoutAdmin } from "@/app/admin/actions";
+import { logoutAdmin } from "@/app/agt-master/actions";
 
 export default function AdminNav({ current }) {
   const item = (href, label) => (
@@ -16,11 +16,11 @@ export default function AdminNav({ current }) {
 
   return (
     <div className="mb-10 flex flex-wrap items-center gap-6 border-b border-bone/10 pb-6">
-      {item("/admin", "Desk")}
-      {item("/admin/events", "Events")}
-      {item("/admin/careers", "Careers")}
-      {item("/admin/home-products", "Home Products")}
-      {item("/admin/products", "Products & Enquiry")}
+      {item("/agt-master", "Desk")}
+      {item("/agt-master/events", "Events")}
+      {item("/agt-master/careers", "Careers")}
+      {item("/agt-master/home-products", "Home Products")}
+      {item("/agt-master/products", "Products & Enquiry")}
       <form action={logoutAdmin} className="ml-auto">
         <button type="submit" className="link-sweep font-mono text-[14px] uppercase tracking-[0.18em] text-bone-600">
           Log out

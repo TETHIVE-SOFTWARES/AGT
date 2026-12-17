@@ -17,7 +17,7 @@
  */
 
 /**
- * Open roles. Edit this list, or add one in /admin/careers — a poster saved there
+ * Open roles. Edit this list, or add one in /agt-master/careers — a poster saved there
  * shows on /careers through getJobs().
  */
 export const jobs = [

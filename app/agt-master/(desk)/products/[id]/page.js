@@ -22,10 +22,10 @@ export default function EditProductPage({ params }) {
         accent="item."
         intro="Changes saved here update the catalogue and the contact form."
         crumb="Edit"
-        parent={{ href: "/admin/products", label: "Products" }}
+        parent={{ href: "/agt-master/products", label: "Products" }}
       />
       <div className="mx-auto max-w-[1680px] px-5 pb-16 pt-12 md:px-10 md:pb-24 md:pt-16">
-        <AdminNav current="/admin/products" />
+        <AdminNav current="/agt-master/products" />
         <CatalogueItemForm itemId={itemId} />
       </div>
     </main>

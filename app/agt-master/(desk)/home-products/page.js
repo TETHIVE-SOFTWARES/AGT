@@ -19,7 +19,7 @@ export default function AdminHomeProductsPage() {
         accent="products."
         intro="The photo cards in the scrolling strip on the home page. Add one, swap a photo, rename, remove or change the order."
         crumb="Home products"
-        parent={{ href: "/admin", label: "Desk" }}
+        parent={{ href: "/agt-master", label: "Desk" }}
       />
       <HomeProductsAdmin />
     </main>

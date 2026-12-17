@@ -6,9 +6,9 @@
 export const DEFAULT_PRODUCT_CATEGORIES = [
   { id: "steel", label: "Steel & TMT" },
   { id: "cement", label: "Cement" },
-  { id: "sand", label: "Sand" },
+  { id: "sand", label: "Jalli & Sand" },
   { id: "masonry", label: "Bricks & blocks" },
-  { id: "waterproof", label: "Waterproofing" },
+  { id: "waterproof", label: "Water Proofing Compounds" },
   { id: "tile", label: "Tile adhesives & grout" },
   { id: "product-categories", label: "Product categories" },
 ];
