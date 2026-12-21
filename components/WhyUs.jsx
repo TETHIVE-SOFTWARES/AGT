@@ -117,7 +117,7 @@ export default function WhyUs() {
 
       {/* Stacked panels */}
       {whyPanels.map((p, i) => (
-        <div key={p.n} className="why-panel w-full bg-ink md:sticky md:top-[7.5vh] md:h-[85vh]">
+        <div key={p.n} className="why-panel w-full bg-ink md:sticky md:top-[max(100px,25vh)] md:h-[50vh] md:min-h-[400px]">
           <div className="why-inner relative grid h-auto w-full grid-rows-[minmax(200px,36vh)_auto] overflow-hidden bg-ink md:h-full md:origin-center md:grid-cols-2 md:grid-rows-1">
             <div
               className="why-veil pointer-events-none absolute inset-0 z-20 bg-ink opacity-0"
@@ -125,24 +125,24 @@ export default function WhyUs() {
             />
             {/* ---------- Text, on its own surface ---------- */}
             <div
-              className={`relative z-10 order-2 flex h-full min-h-0 items-stretch px-5 py-8 md:overflow-y-auto md:overscroll-contain md:px-12 md:py-12 lg:px-16 ${
+              className={`relative z-10 order-2 flex h-full min-h-0 items-stretch px-5 py-8 md:overflow-y-auto md:overscroll-contain md:px-10 md:py-3 lg:px-12 ${
                 i % 2 === 1 ? "md:order-2" : "md:order-1"
               }`}
             >
-              <div className="flex w-full max-w-[56ch] flex-col justify-center gap-1 md:min-h-full md:justify-between md:py-2">
+              <div className="flex w-full max-w-[56ch] flex-col justify-center gap-1 md:min-h-full md:justify-between md:py-0">
                 <div>
-                  <p className="why-rise display pt-1 text-[min(15vw,11vh)] leading-[0.9] text-bone/10 md:pt-2 md:text-[min(6.8vw,12vh)]">
+                  <p className="why-rise display pt-1 text-[min(15vw,11vh)] leading-[0.9] text-bone/10 md:pt-0 md:text-[min(3.4vw,6vh)]">
                     {p.n}
                   </p>
-                  <h3 className="why-rise display -mt-[0.12em] flex min-w-0 flex-wrap items-center gap-3 text-[clamp(2.35rem,9vw,3.6rem)] leading-[1.05] text-bone md:gap-4 md:text-[min(4.4vw,7.4vh)]">
+                  <h3 className="why-rise display -mt-[0.12em] flex min-w-0 flex-wrap items-center gap-3 text-[clamp(2.35rem,9vw,3.6rem)] leading-[1.05] text-bone md:gap-4 md:text-[min(2.9vw,5vh)]">
                     <span className="min-w-0">{p.title}</span>
                     <span className="why-icon icon-draw inline-flex shrink-0 text-steel-300">
-                      <Icon name={p.icon} size={52} />
+                      <Icon name={p.icon} size={40} />
                     </span>
                   </h3>
                 </div>
 
-                <p className="why-rise mt-5 text-[20px] leading-relaxed text-bone-600 md:mt-0 md:text-[23px] md:leading-[1.55]">
+                <p className="why-rise mt-5 text-[20px] leading-relaxed text-bone-600 md:mt-0 md:text-[16px] md:leading-[1.5]">
                   {p.desc}
                 </p>
 
@@ -150,10 +150,10 @@ export default function WhyUs() {
                   {p.points.map((pt) => (
                     <li
                       key={pt}
-                      className="flex items-center gap-4 border-b border-bone/10 py-4 md:py-5"
+                      className="flex items-center gap-4 border-b border-bone/10 py-4 md:py-2.5"
                     >
                       <span className="h-2 w-2 shrink-0 rotate-45 bg-steel" />
-                      <span className="min-w-0 font-mono text-[16px] uppercase leading-snug tracking-[0.06em] text-bone sm:text-[17px] sm:tracking-[0.14em]">
+                      <span className="min-w-0 font-mono text-[16px] uppercase leading-snug tracking-[0.06em] text-bone sm:text-[17px] sm:tracking-[0.14em] md:text-[13px]">
                         {pt}
                       </span>
                     </li>
@@ -164,7 +164,7 @@ export default function WhyUs() {
 
             {/* ---------- Image, slightly inset so it reads smaller ---------- */}
             <div
-              className={`relative order-1 overflow-hidden md:p-6 lg:p-8 ${
+              className={`relative order-1 overflow-hidden md:p-4 lg:p-5 ${
                 i % 2 === 1 ? "md:order-1" : "md:order-2"
               }`}
             >

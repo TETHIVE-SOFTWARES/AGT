@@ -5,6 +5,7 @@ import Image from "next/image";
 import { initGsap } from "@/lib/anim";
 import { blurFor } from "@/lib/blur";
 import { company, heroSlides } from "@/lib/data";
+import Ticker from "@/components/Ticker";
 
 export default function Hero({ ready }) {
   const root = useRef(null);
@@ -187,7 +188,7 @@ export default function Hero({ ready }) {
       <div className="letterbox letterbox-b h-0" />
 
       {/* ---------- Headline stack ---------- */}
-      <div className="photo-type relative z-10 mx-auto flex h-full max-w-[1680px] flex-col justify-end px-5 pb-28 md:px-10 md:pb-28">
+      <div className="photo-type relative z-10 mx-auto flex h-full max-w-[1680px] flex-col justify-end px-5 pb-28 md:px-10 md:pb-44">
         <div className="relative isolate">
           {heroSlides.map((s, i) => (
             <div
@@ -228,6 +229,11 @@ export default function Hero({ ready }) {
             Get a quote
           </a>
         </div>
+      </div>
+
+      {/* The ticker strip sits on the first screen, not after the pinned sequence. */}
+      <div className="absolute inset-x-0 bottom-0 z-20">
+        <Ticker />
       </div>
     </section>
   );

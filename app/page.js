@@ -1,7 +1,6 @@
 "use client";
 
 import Hero from "@/components/Hero";
-import Ticker from "@/components/Ticker";
 import About from "@/components/About";
 import Dealers from "@/components/Dealers";
 import Products from "@/components/Products";
@@ -14,7 +13,6 @@ export default function Home() {
   return (
     <main>
       <Hero ready />
-      <Ticker />
 
       <Cut n="01" label="Origin" note="Erachakulam · Nagercoil" />
       <About />

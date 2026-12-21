@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { waitUntil } from "@vercel/functions";
 import { query } from "@/lib/server/db";
 import { ensureSchema } from "@/lib/server/schema";
-import { notifyList, renderEmail, sendMail, whatsappLink } from "@/lib/server/mail";
+import { renderEmail, sendMail, whatsappLink } from "@/lib/server/mail";
 import { fail, requireDesk } from "@/lib/server/guard";
 import { rateLimited, text, validEmail, validPhone } from "@/lib/server/validate";
 
@@ -41,6 +41,14 @@ export async function GET(request) {
 }
 
 /** POST — public, multipart/form-data with an optional "resume" file. */
+/** Job applications go to their own inbox, separate from the sales enquiries (MAIL_TO). */
+const CAREERS_MAIL = "info.agtcareers@gmail.com";
+const careersInbox = () =>
+  String(process.env.APPLICATION_NOTIFY_TO || CAREERS_MAIL)
+    .split(",")
+    .map((item) => item.trim())
+    .filter(Boolean);
+
 export async function POST(request) {
   if (await rateLimited(request, "application")) {
     return NextResponse.json({ error: "Too many applications from this connection." }, { status: 429 });
@@ -91,7 +99,7 @@ export async function POST(request) {
 
     // Reply once saved; the emails finish in the background.
     const notifyYard = sendMail({
-      to: notifyList("APPLICATION_NOTIFY_TO"),
+      to: careersInbox(),
       subject: `New application: ${position} — ${name}`,
       replyTo: email,
       attachments: resume ? [{ filename: resume.name, content: resume.data, contentType: resume.type }] : undefined,
@@ -133,6 +141,7 @@ export async function POST(request) {
 
     const receipt = sendMail({
       to: email,
+      replyTo: careersInbox()[0],
       subject: "We received your application — Ambika Global Traders",
       ...renderEmail({
         preheader: `We have your application for ${position}.`,
