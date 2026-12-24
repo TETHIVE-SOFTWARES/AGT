@@ -136,6 +136,8 @@ function blank() {
     title: "",
     brands: "",
     brandName: "",
+    baseBrandName: "",
+    brandNames: {},
     desc: "",
     group: "product-categories",
     img: null,
@@ -171,7 +173,9 @@ function fromItem(item, brand) {
     enquiryId: item.enquiryId || null,
     title,
     brands: item.brands || "",
-    brandName: item.brandName || "",
+    brandName: brand ? expandChildMeta(item, brand).brandName : item.brandName || "",
+    baseBrandName: item.brandName || "",
+    brandNames: item.brandNames || {},
     desc: item.desc || "",
     group: item.group || defaultGroupForTitle(title),
     brand: brand || "",
@@ -335,6 +339,8 @@ export default function CatalogueItemForm({ itemId = "" }) {
     // The logo follows the photo: one brand card keeps its own logo.
     const brandLogos = form.brand ? { ...form.brandLogos, [form.brand]: logoUrl } : null;
     if (form.brand) logoUrl = form.baseLogo;
+    const brandNames = form.brand ? { ...form.brandNames, [form.brand]: form.brandName.trim() } : null;
+    const productBrandName = form.brand ? form.baseBrandName : form.brandName.trim();
     const hasProduct = Boolean(form.productId || img);
     const price = parseMoney(form.price);
     const unit = form.unit.trim();
@@ -348,7 +354,8 @@ export default function CatalogueItemForm({ itemId = "" }) {
         ? {
             title,
             brands: form.brands.trim(),
-            brandName: form.brandName.trim(),
+            brandName: productBrandName,
+            ...(brandNames ? { brandNames } : {}),
             desc: form.desc.trim(),
             img,
             icon: "hardware",
@@ -386,7 +393,7 @@ export default function CatalogueItemForm({ itemId = "" }) {
         productId: saved.productId,
         enquiryId: saved.enquiryId,
         ...(form.brand
-          ? { brandImgs, baseImg: img, brandLogos, baseLogo: logoUrl }
+          ? { brandImgs, baseImg: img, brandLogos, baseLogo: logoUrl, brandNames }
           : {}),
         img: (() => {
           const shown = form.brand ? brandImgs[form.brand] : img;
@@ -452,17 +459,19 @@ export default function CatalogueItemForm({ itemId = "" }) {
             />
           </label>
 
-          {form.brand ? null : (
-            <label className="relative z-[1] mb-8 block">
-              <span className={LABEL}>Brand name — small line above the title on /products</span>
-              <input
-                className={FIELD}
-                placeholder="e.g. Asian Paints, Ultratech, Tata"
-                value={form.brandName}
-                onChange={(e) => setForm({ ...form, brandName: e.target.value })}
-              />
-            </label>
-          )}
+          <label className="relative z-[1] mb-8 block">
+            <span className={LABEL}>
+              {form.brand
+                ? `Brand name — ${form.brand} card only, small line above the title`
+                : "Brand name — small line above the title on /products"}
+            </span>
+            <input
+              className={FIELD}
+              placeholder="e.g. Asian Paints, Ultratech, Tata"
+              value={form.brandName}
+              onChange={(e) => setForm({ ...form, brandName: e.target.value })}
+            />
+          </label>
 
           <label className="relative z-[1] mb-8 block">
             <span className={LABEL}>Short note — homepage & catalogue</span>
