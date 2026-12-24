@@ -10,7 +10,14 @@ import {
   defaultProductRate,
   tmtRingRatePerKg,
 } from "@/data/catalog";
-import { getCatalogueItems, getProductCategories, saveCatalogueItem, uploadImage } from "@/lib/api";
+import {
+  getCardOrders,
+  getCatalogueItems,
+  getProductCategories,
+  saveCardOrder,
+  saveCatalogueItem,
+  uploadImage,
+} from "@/lib/api";
 import { defaultGroupForTitle, expandChildMeta } from "@/lib/build-product-cards";
 import TmtChartEditor from "@/components/admin/TmtChartEditor";
 import {
@@ -93,14 +100,15 @@ function parseMoney(value) {
   return Number.isFinite(n) ? n : null;
 }
 
-function brandRatesToText(brandRates) {
+function brandRatesToText(brandRates, names = cementBrands) {
   const source =
     brandRates && typeof brandRates === "object" && Object.keys(brandRates).length
       ? brandRates
       : Object.fromEntries(
           cementBrands.map((brand) => [brand, cementRates[brand] || { price: null }])
         );
-  return cementBrands
+  const list = [...names, ...Object.keys(source).filter((name) => !names.includes(name))];
+  return list
     .map((brand) => {
       const price = source[brand]?.price;
       return price != null && price !== "" ? `${brand} = ${price}` : `${brand} =`;
@@ -108,7 +116,7 @@ function brandRatesToText(brandRates) {
     .join("\n");
 }
 
-function textToBrandRates(text) {
+function textToBrandRates(text, seedNames = {}) {
   const rates = {};
   String(text || "")
     .split("\n")
@@ -120,7 +128,7 @@ function textToBrandRates(text) {
       const brand = line.slice(0, eq).trim();
       const price = parseMoney(line.slice(eq + 1));
       if (!brand || price == null) return;
-      const seed = cementRates[brand];
+      const seed = cementRates[seedNames[brand] || brand];
       rates[brand] = {
         price,
         mrp: seed?.mrp != null ? Math.round(price * 1.08) : null,
@@ -159,6 +167,11 @@ function shot(file) {
   return { key: preview, url: "", file, preview };
 }
 
+function brandNamesOf(item) {
+  const field = (item.selects || []).find((f) => f.id === "brand" || /brand/i.test(f.label || ""));
+  return field?.options?.length ? [...field.options] : cementBrands;
+}
+
 function fromItem(item, brand) {
   const title = item.title || "";
   const seed = defaultProductRate(title);
@@ -174,7 +187,8 @@ function fromItem(item, brand) {
     desc: item.desc || "",
     group: item.group || defaultGroupForTitle(title),
     brand: brand || "",
-    cardTitle: brand ? expandChildMeta(item, brand).title : "",
+    brandEdit: brand || "",
+    brandOrder: Array.isArray(item.brandOrder) ? item.brandOrder : null,
     baseImg: item.img || "",
     brandImgs: item.brandImgs || {},
     baseLogo: item.logo || "",
@@ -199,7 +213,7 @@ function fromItem(item, brand) {
     })),
     price: moneyText(seedPrice),
     unit: item.unit || seed?.unit || (isSteelChart ? "per kg" : ""),
-    brandRatesText: brandRatesToText(item.brandRates),
+    brandRatesText: brandRatesToText(item.brandRates, brandNamesOf(item)),
     tmtBarBlocks: barBlocksFromChart(barChartFor(item), item.ratePerKg ?? item.price ?? null),
     tmtRingBlocks: ringBlocksFromChart(ringChartFor(item)),
   };
@@ -308,10 +322,55 @@ export default function CatalogueItemForm({ itemId = "" }) {
         return;
       }
     }
+    // Renaming one brand card: every place that stores the brand by name moves with it.
+    const oldBrand = form.brand;
+    const newBrand = oldBrand ? form.brandEdit.trim() : "";
+    if (oldBrand && !newBrand) {
+      setNoticeBad(true);
+      setNotice("A card name is required.");
+      return;
+    }
+    const renaming = Boolean(oldBrand && newBrand !== oldBrand);
+    const cementItem = form.title.trim() === "Cement" || form.kind === "cement";
+    const swap = (name) => (name === oldBrand ? newBrand : name);
+    const brandField = form.selects.find((f) => f.id === "brand" || /brand/i.test(f.label || ""));
+    if (renaming) {
+      const siblings =
+        form.kind === "tmt-bars"
+          ? form.tmtBarBlocks.map((b) => b.brand)
+          : form.kind === "tmt-rings"
+            ? form.tmtRingBlocks.map((b) => b.brand)
+            : cementItem && brandField
+              ? brandField.optionsText.split("\n").map((l) => l.trim())
+              : [];
+      if (siblings.some((name) => name !== oldBrand && name.trim().toLowerCase() === newBrand.toLowerCase())) {
+        setNoticeBad(true);
+        setNotice(`There is already a card called "${newBrand}". Choose a different name.`);
+        return;
+      }
+    }
+    const barBlocks = renaming ? form.tmtBarBlocks.map((b) => ({ ...b, brand: swap(b.brand) })) : form.tmtBarBlocks;
+    const ringBlocks = renaming ? form.tmtRingBlocks.map((b) => ({ ...b, brand: swap(b.brand) })) : form.tmtRingBlocks;
+    const selectsRenamed =
+      renaming && cementItem && brandField
+        ? form.selects.map((f) =>
+            f.id === brandField.id
+              ? { ...f, optionsText: f.optionsText.split("\n").map((l) => (l.trim() === oldBrand ? newBrand : l)).join("\n") }
+              : f
+          )
+        : form.selects;
+    const ratesTextRenamed = renaming
+      ? form.brandRatesText
+          .split("\n")
+          .map((line) => (line.split("=")[0].trim() === oldBrand ? `${newBrand} =${line.slice(line.indexOf("=") + 1)}` : line))
+          .join("\n")
+      : form.brandRatesText;
+    const activeBrand = renaming ? newBrand : oldBrand;
+
     let tmtChart = null;
     if (form.kind === "tmt-bars" || form.kind === "tmt-rings") {
       const result =
-        form.kind === "tmt-bars" ? barChartFromBlocks(form.tmtBarBlocks) : ringChartFromBlocks(form.tmtRingBlocks);
+        form.kind === "tmt-bars" ? barChartFromBlocks(barBlocks) : ringChartFromBlocks(ringBlocks);
       if (result.error) {
         setNoticeBad(true);
         setNotice(result.error);
@@ -348,10 +407,16 @@ export default function CatalogueItemForm({ itemId = "" }) {
 
     const title = form.title.trim();
     // Editing one brand card: the photo belongs to that brand only.
-    const brandImgs = form.brand ? { ...form.brandImgs, [form.brand]: img } : null;
+    const imgBase = { ...form.brandImgs };
+    const logoBase = { ...form.brandLogos };
+    if (renaming) {
+      delete imgBase[oldBrand];
+      delete logoBase[oldBrand];
+    }
+    const brandImgs = form.brand ? { ...imgBase, [activeBrand]: img } : null;
     if (form.brand) img = form.baseImg;
     // The logo follows the photo: one brand card keeps its own logo.
-    const brandLogos = form.brand ? { ...form.brandLogos, [form.brand]: logoUrl } : null;
+    const brandLogos = form.brand ? { ...logoBase, [activeBrand]: logoUrl } : null;
     if (form.brand) logoUrl = form.baseLogo;
     const hasProduct = Boolean(form.productId || img);
     const price = parseMoney(form.price);
@@ -376,7 +441,8 @@ export default function CatalogueItemForm({ itemId = "" }) {
             ...(brandImgs ? { brandImgs } : {}),
             logo: logoUrl,
             ...(brandLogos ? { brandLogos } : {}),
-            brandRates: isCement ? textToBrandRates(form.brandRatesText) : null,
+            brandRates: isCement ? textToBrandRates(ratesTextRenamed, renaming ? { [newBrand]: oldBrand } : {}) : null,
+            ...(renaming && Array.isArray(form.brandOrder) ? { brandOrder: form.brandOrder.map(swap) } : {}),
             ratePerKg: isSteelChart ? price : null,
             tmtChart,
           }
@@ -386,7 +452,7 @@ export default function CatalogueItemForm({ itemId = "" }) {
         order: form.order.trim() ? Number(form.order) : undefined,
         quantity: Boolean(form.quantity),
         kind: form.kind,
-        selects: toSelects(form),
+        selects: toSelects({ ...form, selects: selectsRenamed }),
       },
     });
 
@@ -405,20 +471,46 @@ export default function CatalogueItemForm({ itemId = "" }) {
         return;
       }
     }
+    if (saved?.persisted && renaming) {
+      // Keep the card's saved position under its new name.
+      const kindKey = form.kind === "tmt-bars" ? "tmt-bar" : form.kind === "tmt-rings" ? "tmt-ring" : "cement";
+      try {
+        const orders = await getCardOrders();
+        for (const [scope, keys] of Object.entries(orders || {})) {
+          if (!Array.isArray(keys) || !keys.includes(`${kindKey}-${oldBrand}`)) continue;
+          await saveCardOrder(scope, keys.map((key) => (key === `${kindKey}-${oldBrand}` ? `${kindKey}-${newBrand}` : key)));
+        }
+      } catch (error) {
+        console.error(error);
+      }
+      window.history.replaceState(null, "", `?brand=${encodeURIComponent(newBrand)}`);
+    }
     if (saved?.persisted) {
       setForm((current) => ({
         ...current,
         productId: saved.productId,
         enquiryId: saved.enquiryId,
         ...(form.brand
-          ? { brandImgs, baseImg: img, brandLogos, baseLogo: logoUrl }
+          ? {
+              brand: activeBrand,
+              brandEdit: activeBrand,
+              brandImgs,
+              baseImg: img,
+              brandLogos,
+              baseLogo: logoUrl,
+              tmtBarBlocks: barBlocks,
+              tmtRingBlocks: ringBlocks,
+              selects: selectsRenamed,
+              brandRatesText: ratesTextRenamed,
+              brandOrder: renaming && Array.isArray(current.brandOrder) ? current.brandOrder.map(swap) : current.brandOrder,
+            }
           : {}),
         img: (() => {
-          const shown = form.brand ? brandImgs[form.brand] : img;
+          const shown = form.brand ? brandImgs[activeBrand] : img;
           return shown ? { key: shown, url: shown, file: null, preview: shown } : null;
         })(),
         logo: (() => {
-          const shown = form.brand ? brandLogos[form.brand] : logoUrl;
+          const shown = form.brand ? brandLogos[activeBrand] : logoUrl;
           return shown ? { key: shown, url: shown, file: null, preview: shown } : null;
         })(),
       }));
@@ -469,18 +561,23 @@ export default function CatalogueItemForm({ itemId = "" }) {
 
           {form.brand ? (
             <div className="relative z-[1] mb-8 block">
-              <span className={LABEL}>Card name</span>
-              <p className="mt-2 border-b border-bone/20 pb-3 font-display text-3xl uppercase tracking-wide text-bone">
-                {form.cardTitle || form.brand}
-              </p>
+              <label>
+                <span className={LABEL}>Title — this card</span>
+                <input
+                  className={TITLE_FIELD}
+                  value={form.brandEdit}
+                  onChange={(e) => setForm({ ...form, brandEdit: e.target.value })}
+                  placeholder="Card name"
+                />
+              </label>
               <p className="mt-3 max-w-[56ch] text-sm leading-relaxed text-bone-600">
-                This card is one brand inside the <strong>{form.title}</strong> product, so it has no title of its own.
-                Here you change this card&apos;s photo, logo and chart rows.{" "}
+                {form.kind === "tmt-rings" ? `Shown on /products as “${form.brandEdit.trim() || form.brand} Rings”. ` : ""}
+                Renaming changes this card everywhere: /products, the contact form and the chart or dropdown it belongs to. This card is one brand inside the <strong>{form.title}</strong> product.{" "}
                 {/* Plain link on purpose: a full page load drops the ?brand= scope. */}
                 <a href={`/agt-master/products/${encodeURIComponent(itemId)}`} className="underline underline-offset-4">
                   Edit the whole {form.title} product
                 </a>{" "}
-                to rename a brand, add a brand or change the product title.
+                to add a brand or change the product title.
               </p>
             </div>
           ) : (
