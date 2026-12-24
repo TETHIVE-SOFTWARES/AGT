@@ -174,6 +174,7 @@ function fromItem(item, brand) {
     desc: item.desc || "",
     group: item.group || defaultGroupForTitle(title),
     brand: brand || "",
+    cardTitle: brand ? expandChildMeta(item, brand).title : "",
     baseImg: item.img || "",
     brandImgs: item.brandImgs || {},
     baseLogo: item.logo || "",
@@ -466,15 +467,33 @@ export default function CatalogueItemForm({ itemId = "" }) {
             Stock
           </p>
 
-          <label className="relative z-[1] mb-8 block">
-            <span className={LABEL}>Title</span>
-            <input
-              className={TITLE_FIELD}
-              value={form.title}
-              onChange={(e) => setForm({ ...form, title: e.target.value })}
-              placeholder="e.g. Cement"
-            />
-          </label>
+          {form.brand ? (
+            <div className="relative z-[1] mb-8 block">
+              <span className={LABEL}>Card name</span>
+              <p className="mt-2 border-b border-bone/20 pb-3 font-display text-3xl uppercase tracking-wide text-bone">
+                {form.cardTitle || form.brand}
+              </p>
+              <p className="mt-3 max-w-[56ch] text-sm leading-relaxed text-bone-600">
+                This card is one brand inside the <strong>{form.title}</strong> product, so it has no title of its own.
+                Here you change this card&apos;s photo, logo and chart rows.{" "}
+                {/* Plain link on purpose: a full page load drops the ?brand= scope. */}
+                <a href={`/agt-master/products/${encodeURIComponent(itemId)}`} className="underline underline-offset-4">
+                  Edit the whole {form.title} product
+                </a>{" "}
+                to rename a brand, add a brand or change the product title.
+              </p>
+            </div>
+          ) : (
+            <label className="relative z-[1] mb-8 block">
+              <span className={LABEL}>Title</span>
+              <input
+                className={TITLE_FIELD}
+                value={form.title}
+                onChange={(e) => setForm({ ...form, title: e.target.value })}
+                placeholder="e.g. Cement"
+              />
+            </label>
+          )}
 
           <label className="relative z-[1] mb-8 block">
             <span className={LABEL}>Brands line — homepage & catalogue</span>
