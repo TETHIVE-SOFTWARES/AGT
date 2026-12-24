@@ -138,6 +138,24 @@ function textToBrandRates(text, seedNames = {}) {
   return Object.keys(rates).length ? rates : null;
 }
 
+/** The price typed on one brand's line of the "Brand = price" list. */
+function rateOfBrand(text, brand) {
+  const line = String(text || "")
+    .split("\n")
+    .find((entry) => entry.split("=")[0].trim() === brand);
+  return line && line.includes("=") ? line.slice(line.indexOf("=") + 1).trim() : "";
+}
+
+/** Rewrite only that brand's line (adding it if missing); every other brand's line stays as it is. */
+function withBrandRate(text, brand, value) {
+  const lines = String(text || "").split("\n");
+  const at = lines.findIndex((entry) => entry.split("=")[0].trim() === brand);
+  const next = `${brand} = ${value}`;
+  if (at >= 0) lines[at] = next;
+  else lines.push(next);
+  return lines.join("\n");
+}
+
 function blank() {
   return {
     productId: null,
@@ -659,7 +677,23 @@ export default function CatalogueItemForm({ itemId = "" }) {
             </p>
           </div>
 
-          {form.title.trim() === "Cement" ? (
+          {form.title.trim() === "Cement" && form.brand ? (
+            <label className="relative z-[1] mb-8 block max-w-[320px]">
+              <span className={LABEL}>Rate — {form.brand} (₹ per bag)</span>
+              <input
+                className={FIELD}
+                inputMode="decimal"
+                placeholder="e.g. 380"
+                value={rateOfBrand(form.brandRatesText, form.brand)}
+                onChange={(e) =>
+                  setForm({ ...form, brandRatesText: withBrandRate(form.brandRatesText, form.brand, e.target.value) })
+                }
+              />
+              <span className="mt-2 block text-sm leading-relaxed text-bone-600">
+                Only this brand&apos;s rate. The other cement brands keep their own rates; change them on their cards.
+              </span>
+            </label>
+          ) : form.title.trim() === "Cement" ? (
             <label className="relative z-[1] mb-8 block">
               <span className={LABEL}>Brand rates (₹ per bag)</span>
               <textarea
