@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import Cover from "@/components/Cover";
 import {
   cementBrands,
@@ -234,6 +235,8 @@ function toSelects(form) {
 
 export default function CatalogueItemForm({ itemId = "" }) {
   const editing = Boolean(itemId);
+  const router = useRouter();
+  const [existingTitles, setExistingTitles] = useState([]);
   const [form, setForm] = useState(blank);
   const [categories, setCategories] = useState([]);
   const [ready, setReady] = useState(false);
@@ -244,16 +247,24 @@ export default function CatalogueItemForm({ itemId = "" }) {
 
   useEffect(() => {
     let live = true;
-    Promise.all([getProductCategories(), editing ? getCatalogueItems() : Promise.resolve(null)]).then(
+    Promise.all([getProductCategories(), getCatalogueItems()]).then(
       ([cats, list]) => {
         if (!live) return;
         setCategories(cats);
+        setExistingTitles((list || []).map((entry) => String(entry.title || "").trim().toLowerCase()));
         if (editing) {
           const item = (list || []).find(
             (entry) => entry.id === itemId || entry.productId === itemId || entry.enquiryId === itemId
           );
           if (!item) setMissing(true);
-          else setForm(fromItem(item, new URLSearchParams(window.location.search).get("brand") || ""));
+          else {
+            const query = new URLSearchParams(window.location.search);
+            setForm(fromItem(item, query.get("brand") || ""));
+            if (query.get("added")) {
+              setNoticeBad(false);
+              setNotice("Added. You are now editing this item — use Save item for any changes, so it is not added twice.");
+            }
+          }
         } else if (cats[0]?.id) {
           setForm((current) => ({
             ...current,
@@ -293,6 +304,14 @@ export default function CatalogueItemForm({ itemId = "" }) {
       setNoticeBad(true);
       setNotice("A title is required.");
       return;
+    }
+    if (!editing && !form.productId && !form.enquiryId) {
+      const key = form.title.trim().toLowerCase();
+      if (existingTitles.includes(key)) {
+        setNoticeBad(true);
+        setNotice(`An item called "${form.title.trim()}" already exists. Open it from the Products list and use Edit, or give this one a different title.`);
+        return;
+      }
     }
     let tmtChart = null;
     if (form.kind === "tmt-bars" || form.kind === "tmt-rings") {
@@ -384,9 +403,17 @@ export default function CatalogueItemForm({ itemId = "" }) {
     setNoticeBad(!saved?.persisted);
     setNotice(
       saved?.persisted
-        ? "Saved. Updates the homepage strip, /products catalogue, and contact enquiry form."
+        ? "Saved. Updates the /products catalogue and the contact enquiry form."
         : "Could not save. Your desk session may have expired — log in again and retry."
     );
+    if (saved?.persisted && !editing) {
+      // Move to the item's own Edit page so a second click cannot add it again.
+      const newId = saved.productId || saved.enquiryId;
+      if (newId) {
+        router.replace(`/agt-master/products/${encodeURIComponent(newId)}?added=1`);
+        return;
+      }
+    }
     if (saved?.persisted) {
       setForm((current) => ({
         ...current,
@@ -569,7 +596,7 @@ export default function CatalogueItemForm({ itemId = "" }) {
         <div className="flex flex-col lg:col-span-6">
           <p className={LABEL}>{form.brand ? `Photo — ${form.brand} card only` : "Photo — homepage & /products"}</p>
           <p className="mt-2 text-sm leading-relaxed text-bone-600">
-            With a photo, the item appears on the homepage strip and the /products catalogue. Dropdowns below drive contact and product options.
+            With a photo, the item appears on the /products catalogue (the homepage strip is edited separately under Home Products). Dropdowns below drive contact and product options.
           </p>
           <div
             className={
