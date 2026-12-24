@@ -74,7 +74,7 @@ function AddQuoteButton({ onClick, disabled }) {
   );
 }
 
-function CardShell({ img, logo, title, desc, children }) {
+function CardShell({ img, logo, brandName, title, desc, children }) {
   return (
     <article className="flex h-full flex-col overflow-hidden rounded-xl border border-bone/10 bg-ink transition-[border-color,box-shadow] duration-300 hover:border-steel/55 hover:shadow-[0_0_0_1px_rgb(var(--c-steel)/0.35),0_0_28px_rgb(var(--c-steel)/0.22)]">
       <div className="relative aspect-[5/3] overflow-hidden border-b border-bone/10 bg-ink-700">
@@ -100,6 +100,9 @@ function CardShell({ img, logo, title, desc, children }) {
         ) : null}
       </div>
       <div className="flex flex-1 flex-col p-4 sm:p-5">
+        {brandName ? (
+          <p className="mb-1 font-mono text-[11px] uppercase tracking-[0.16em] text-steel">{brandName}</p>
+        ) : null}
         <h3 className="font-display text-[20px] leading-tight text-bone sm:text-[22px]">{title}</h3>
         {desc ? <p className="mt-1 text-[13px] leading-relaxed text-bone-500">{desc}</p> : null}
         <div className="mt-4 flex flex-1 flex-col sm:mt-5">{children}</div>
@@ -118,7 +121,7 @@ function TmtBarCard({ item, onAdd }) {
   const price = formatInr(barRatePerKg(row, item.ratePerKg, brand, size));
 
   return (
-    <CardShell img={item.img} logo={item.logo} title={item.title} desc={item.desc}>
+    <CardShell img={item.img} logo={item.logo} brandName={item.brandName} title={item.title} desc={item.desc}>
       <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
         <label className="block min-w-0">
           <FieldLabel>Size (mm)</FieldLabel>
@@ -193,7 +196,7 @@ function TmtRingCard({ item, onAdd }) {
   const price = formatInr(piecePrice);
 
   return (
-    <CardShell img={item.img} logo={item.logo} title={item.title} desc={item.desc}>
+    <CardShell img={item.img} logo={item.logo} brandName={item.brandName} title={item.title} desc={item.desc}>
       <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
         {barSizes.length <= 1 ? (
           <div className="min-w-0">
@@ -269,7 +272,7 @@ function CementCard({ item, onAdd }) {
   const price = formatInr(rate.price);
 
   return (
-    <CardShell img={item.img} logo={item.logo} title={item.title} desc={item.desc}>
+    <CardShell img={item.img} logo={item.logo} brandName={item.brandName} title={item.title} desc={item.desc}>
       <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
         <div className="min-w-0">
           <FieldLabel>Rate / Bag</FieldLabel>
@@ -314,7 +317,7 @@ function SimpleCard({ item, onAdd }) {
   const price = formatInr(rate.price);
 
   return (
-    <CardShell img={item.img} logo={item.logo} title={item.title} desc={item.desc}>
+    <CardShell img={item.img} logo={item.logo} brandName={item.brandName} title={item.title} desc={item.desc}>
       <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
         {options.length ? (
           <label className="col-span-2 block min-w-0">

@@ -135,6 +135,7 @@ function blank() {
     enquiryId: null,
     title: "",
     brands: "",
+    brandName: "",
     desc: "",
     group: "product-categories",
     img: null,
@@ -170,6 +171,7 @@ function fromItem(item, brand) {
     enquiryId: item.enquiryId || null,
     title,
     brands: item.brands || "",
+    brandName: item.brandName || "",
     desc: item.desc || "",
     group: item.group || defaultGroupForTitle(title),
     brand: brand || "",
@@ -346,6 +348,7 @@ export default function CatalogueItemForm({ itemId = "" }) {
         ? {
             title,
             brands: form.brands.trim(),
+            brandName: form.brandName.trim(),
             desc: form.desc.trim(),
             img,
             icon: "hardware",
@@ -449,15 +452,17 @@ export default function CatalogueItemForm({ itemId = "" }) {
             />
           </label>
 
-          <label className="relative z-[1] mb-8 block">
-            <span className={LABEL}>Brands line — homepage & catalogue</span>
-            <input
-              className={FIELD}
-              placeholder="Ramco · UltraTech · Dalmia"
-              value={form.brands}
-              onChange={(e) => setForm({ ...form, brands: e.target.value })}
-            />
-          </label>
+          {form.brand ? null : (
+            <label className="relative z-[1] mb-8 block">
+              <span className={LABEL}>Brand name — small line above the title on /products</span>
+              <input
+                className={FIELD}
+                placeholder="e.g. Asian Paints, Ultratech, Tata"
+                value={form.brandName}
+                onChange={(e) => setForm({ ...form, brandName: e.target.value })}
+              />
+            </label>
+          )}
 
           <label className="relative z-[1] mb-8 block">
             <span className={LABEL}>Short note — homepage & catalogue</span>
