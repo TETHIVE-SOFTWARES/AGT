@@ -11,6 +11,15 @@ import {
 } from "@/data/catalog";
 import { getCatalogueItems, getProductCategories, saveCatalogueItem, uploadImage } from "@/lib/api";
 import { defaultGroupForTitle, expandChildMeta } from "@/lib/build-product-cards";
+import TmtChartEditor from "@/components/admin/TmtChartEditor";
+import {
+  barBlocksFromChart,
+  barChartFor,
+  barChartFromBlocks,
+  ringBlocksFromChart,
+  ringChartFor,
+  ringChartFromBlocks,
+} from "@/lib/tmt-chart";
 
 const TITLE_FIELD =
   "mt-2 w-full border-b-2 border-bone/25 bg-ink px-4 py-4 font-display text-3xl uppercase leading-[0.95] tracking-[-0.02em] text-bone outline-none focus:border-steel";
@@ -136,6 +145,8 @@ function blank() {
     price: "",
     unit: "",
     brandRatesText: brandRatesToText(null),
+    tmtBarBlocks: [],
+    tmtRingBlocks: [],
   };
 }
 
@@ -178,6 +189,8 @@ function fromItem(item, brand) {
     price: moneyText(seedPrice),
     unit: item.unit || seed?.unit || (isSteelChart ? "per kg" : ""),
     brandRatesText: brandRatesToText(item.brandRates),
+    tmtBarBlocks: barBlocksFromChart(barChartFor(item), item.ratePerKg ?? item.price ?? null),
+    tmtRingBlocks: ringBlocksFromChart(ringChartFor(item)),
   };
 }
 
@@ -266,6 +279,17 @@ export default function CatalogueItemForm({ itemId = "" }) {
       setNotice("A title is required.");
       return;
     }
+    let tmtChart = null;
+    if (form.kind === "tmt-bars" || form.kind === "tmt-rings") {
+      const result =
+        form.kind === "tmt-bars" ? barChartFromBlocks(form.tmtBarBlocks) : ringChartFromBlocks(form.tmtRingBlocks);
+      if (result.error) {
+        setNoticeBad(true);
+        setNotice(result.error);
+        return;
+      }
+      tmtChart = result.chart;
+    }
     setSaving(true);
     let img = form.img?.url || "";
     try {
@@ -307,6 +331,7 @@ export default function CatalogueItemForm({ itemId = "" }) {
             ...(brandImgs ? { brandImgs } : {}),
             brandRates: isCement ? textToBrandRates(form.brandRatesText) : null,
             ratePerKg: isSteelChart ? price : null,
+            tmtChart,
           }
         : null,
       enquiry: {
@@ -453,7 +478,9 @@ export default function CatalogueItemForm({ itemId = "" }) {
                     form.kind === "tmt-rings" ||
                     form.title.trim() === "TMT Bars" ||
                     form.title.trim() === "TMT Rings"
-                  ? "Selling rate per kg. Rings convert this to a per-piece rate from weight."
+                  ? form.kind === "tmt-rings" || form.title.trim() === "TMT Rings"
+                    ? "Selling rate per kg. Rings convert this to a per-piece rate from weight."
+                    : "Default selling rate per kg. Used for any size that has no rate of its own in the chart below."
                   : "Selling price shown on the product card. Leave blank to use the seed default."}
             </p>
           </div>
@@ -596,7 +623,7 @@ export default function CatalogueItemForm({ itemId = "" }) {
           </div>
           {form.kind !== "fields" ? (
             <p className="mt-4 max-w-[56ch] text-sm leading-relaxed text-bone-600">
-              Uses the yard TMT size and weight charts on the contact form. Custom dropdowns below are ignored for this type.
+              The size and weight chart for this product is edited below. It drives the /products card and the contact form.
             </p>
           ) : null}
         </fieldset>
@@ -679,7 +706,19 @@ export default function CatalogueItemForm({ itemId = "" }) {
               </ul>
             )}
           </div>
-        ) : null}
+        ) : (
+          <TmtChartEditor
+            kind={form.kind}
+            blocks={form.kind === "tmt-bars" ? form.tmtBarBlocks : form.tmtRingBlocks}
+            onChange={(next) =>
+              setForm((current) =>
+                form.kind === "tmt-bars" ? { ...current, tmtBarBlocks: next } : { ...current, tmtRingBlocks: next }
+              )
+            }
+            scopeBrand={form.brand}
+            ringRate={form.price}
+          />
+        )}
       </div>
 
       {notice ? (

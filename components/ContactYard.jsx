@@ -5,14 +5,8 @@ import Media from "@/components/Media";
 import PageHero from "@/components/PageHero";
 import { initGsap } from "@/lib/anim";
 import { getCatalogueItems, openWhatsApp, submitEnquiry } from "@/lib/api";
-import {
-  tmtBarDetailLabel,
-  tmtBarOptions,
-  tmtBrands,
-  tmtRingBrands,
-  tmtRingDetailLabel,
-  tmtRingOptions,
-} from "@/data/catalog";
+import { tmtBarDetailLabel, tmtRingDetailLabel } from "@/data/catalog";
+import { barChartFor, ringChartFor } from "@/lib/tmt-chart";
 import { areas, company } from "@/lib/data";
 
 const REPLIES = ["Call", "WhatsApp"];
@@ -103,7 +97,7 @@ function hydrateFromQuote(items, catalogue) {
     if (material.kind === "tmt-bars") {
       const sizeMm = parseBarMm(item.size);
       tmt = {
-        brand: tmtBrands.includes(item.brand) ? item.brand : tmt?.brand,
+        brand: Object.keys(barChartFor(material)).includes(item.brand) ? item.brand : tmt?.brand,
         size: sizeMm || tmt?.size,
         qty: item.qty ? String(item.qty) : tmt?.qty,
       };
@@ -117,7 +111,7 @@ function hydrateFromQuote(items, catalogue) {
         .filter(Boolean);
       const dia = parseBarMm(parts[0] || "");
       ring = {
-        brand: tmtRingBrands.includes(item.brand) ? item.brand : ring?.brand,
+        brand: Object.keys(ringChartFor(material)).includes(item.brand) ? item.brand : ring?.brand,
         dia: dia || ring?.dia,
         size: parts[1] || ring?.size,
         qty: item.qty ? String(item.qty) : ring?.qty,
@@ -213,18 +207,12 @@ export default function ContactYard() {
   const [selectedIds, setSelectedIds] = useState([]);
   const [fieldValues, setFieldValues] = useState({});
   const [packValues, setPackValues] = useState({});
-  const [tmtBrand, setTmtBrand] = useState(tmtBrands[0]);
-  const [tmtSize, setTmtSize] = useState(Object.keys(tmtBarOptions[tmtBrands[0]] || {})[0] || "8");
+  const [tmtBrandPick, setTmtBrand] = useState("");
+  const [tmtSizePick, setTmtSize] = useState("");
   const [tmtQty, setTmtQty] = useState("");
-  const [ringBrand, setRingBrand] = useState(tmtRingBrands[0]);
-  const [ringDia, setRingDia] = useState(
-    () => Object.keys(tmtRingOptions[tmtRingBrands[0]] || {})[0] || "6"
-  );
-  const [ringSize, setRingSize] = useState(() => {
-    const brand = tmtRingBrands[0];
-    const dia = Object.keys(tmtRingOptions[brand] || {})[0];
-    return Object.keys(tmtRingOptions[brand]?.[dia] || {})[0] || "";
-  });
+  const [ringBrandPick, setRingBrand] = useState("");
+  const [ringDiaPick, setRingDia] = useState("");
+  const [ringSizePick, setRingSize] = useState("");
   const [ringQty, setRingQty] = useState("");
   const [materialQtys, setMaterialQtys] = useState({});
   const [errors, setErrors] = useState({});
@@ -240,26 +228,23 @@ export default function ContactYard() {
 
   const wantsTmt = selectedMaterials.some((item) => item.kind === "tmt-bars");
   const wantsRings = selectedMaterials.some((item) => item.kind === "tmt-rings");
-  const tmtShowsBundle = tmtBrand !== "TIRUMALA TMT";
+  // Charts come from the TMT products saved in the desk (built-in charts until one is edited).
+  const barChart = barChartFor(catalogue.find((item) => item.kind === "tmt-bars"));
+  const barBrands = Object.keys(barChart);
+  const tmtBrand = barBrands.includes(tmtBrandPick) ? tmtBrandPick : barBrands[0] || "";
+  const tmtSizes = Object.keys(barChart[tmtBrand] || {});
+  const tmtSize = tmtSizes.includes(tmtSizePick) ? tmtSizePick : tmtSizes[0] || "";
+  const tmtRow = barChart[tmtBrand]?.[tmtSize] || null;
+  const tmtShowsBundle = tmtRow?.pcs != null || tmtRow?.bundle != null;
 
-  const tmtSizes = Object.keys(tmtBarOptions[tmtBrand] || {});
-  const tmtRow = tmtBarOptions[tmtBrand]?.[tmtSize] || null;
-  const ringDias = Object.keys(tmtRingOptions[ringBrand] || {});
-  const ringSizes = Object.keys(tmtRingOptions[ringBrand]?.[ringDia] || {});
-  const ringRow = tmtRingOptions[ringBrand]?.[ringDia]?.[ringSize] || null;
-
-  useEffect(() => {
-    const next = Object.keys(tmtBarOptions[tmtBrand] || {});
-    if (!next.includes(tmtSize)) setTmtSize(next[0] || "");
-  }, [tmtBrand, tmtSize]);
-
-  useEffect(() => {
-    const nextDias = Object.keys(tmtRingOptions[ringBrand] || {});
-    const nextDia = nextDias.includes(ringDia) ? ringDia : nextDias[0] || "8";
-    if (nextDia !== ringDia) setRingDia(nextDia);
-    const nextSizes = Object.keys(tmtRingOptions[ringBrand]?.[nextDia] || {});
-    if (!nextSizes.includes(ringSize)) setRingSize(nextSizes[0] || "");
-  }, [ringBrand, ringDia, ringSize]);
+  const ringChart = ringChartFor(catalogue.find((item) => item.kind === "tmt-rings"));
+  const ringBrands = Object.keys(ringChart);
+  const ringBrand = ringBrands.includes(ringBrandPick) ? ringBrandPick : ringBrands[0] || "";
+  const ringDias = Object.keys(ringChart[ringBrand] || {});
+  const ringDia = ringDias.includes(ringDiaPick) ? ringDiaPick : ringDias[0] || "";
+  const ringSizes = Object.keys(ringChart[ringBrand]?.[ringDia] || {});
+  const ringSize = ringSizes.includes(ringSizePick) ? ringSizePick : ringSizes[0] || "";
+  const ringRow = ringChart[ringBrand]?.[ringDia]?.[ringSize] || null;
 
   useEffect(() => {
     getCatalogueItems().then(setCatalogue);
@@ -760,7 +745,7 @@ export default function ContactYard() {
                           onChange={(e) => setTmtBrand(e.target.value)}
                           className={SELECT}
                         >
-                          {tmtBrands.map((brand) => (
+                          {barBrands.map((brand) => (
                             <option key={brand} value={brand}>
                               {brand}
                             </option>
@@ -822,7 +807,7 @@ export default function ContactYard() {
                           onChange={(e) => setRingBrand(e.target.value)}
                           className={SELECT}
                         >
-                          {tmtRingBrands.map((brand) => (
+                          {ringBrands.map((brand) => (
                             <option key={brand} value={brand}>
                               {brand}
                             </option>

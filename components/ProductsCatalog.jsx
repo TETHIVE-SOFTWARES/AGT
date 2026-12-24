@@ -8,13 +8,13 @@ import {
   resolveCementRate,
   resolveProductRate,
   tmtBarOptions,
-  tmtRates,
   tmtRingOptions,
   tmtRingRatePerKg,
   tmtUnit,
 } from "@/data/catalog";
 import { getCardOrders, getCatalogueItems, getProductCategories } from "@/lib/api";
 import { buildProductCards, sortCardsByOrder } from "@/lib/build-product-cards";
+import { barRatePerKg } from "@/lib/tmt-chart";
 import { withAllFilter } from "@/data/product-categories";
 
 const QUOTE_KEY = "agt.quote.v1";
@@ -110,14 +110,12 @@ function CardShell({ img, logo, title, desc, children }) {
 
 function TmtBarCard({ item, onAdd }) {
   const brand = item.title;
-  const sizes = Object.keys(tmtBarOptions[brand] || {});
+  const chart = item.chart || tmtBarOptions[brand] || {};
+  const sizes = Object.keys(chart);
   const [size, setSize] = useState(sizes[0] || "8");
   const [qty, setQty] = useState("1");
-  const row = tmtBarOptions[brand]?.[size];
-  const overrideKg = item.ratePerKg != null ? Number(item.ratePerKg) : null;
-  const rate = tmtRates[brand]?.[size];
-  const perKg = Number.isFinite(overrideKg) ? overrideKg : rate?.price;
-  const price = formatInr(perKg);
+  const row = chart[size];
+  const price = formatInr(barRatePerKg(row, item.ratePerKg, brand, size));
 
   return (
     <CardShell img={item.img} logo={item.logo} title={item.title} desc={item.desc}>
@@ -175,17 +173,18 @@ function TmtBarCard({ item, onAdd }) {
 
 function TmtRingCard({ item, onAdd }) {
   const brand = item.ringKey;
-  const barSizes = Object.keys(tmtRingOptions[brand] || {});
+  const ringChart = useMemo(() => item.ringChart || tmtRingOptions[brand] || {}, [item.ringChart, brand]);
+  const barSizes = Object.keys(ringChart);
   const [barMm, setBarMm] = useState(barSizes[0] || "8");
-  const sizeMap = tmtRingOptions[brand]?.[barMm] || {};
+  const sizeMap = ringChart[barMm] || {};
   const sizes = Object.keys(sizeMap);
   const [size, setSize] = useState(sizes[0] || "");
   const [qty, setQty] = useState("1");
 
   useEffect(() => {
-    const next = Object.keys(tmtRingOptions[brand]?.[barMm] || {});
+    const next = Object.keys(ringChart[barMm] || {});
     if (!next.includes(size)) setSize(next[0] || "");
-  }, [brand, barMm, size]);
+  }, [ringChart, barMm, size]);
 
   const weight = sizeMap[size]?.weight;
   const overrideKg = item.ratePerKg != null ? Number(item.ratePerKg) : null;
