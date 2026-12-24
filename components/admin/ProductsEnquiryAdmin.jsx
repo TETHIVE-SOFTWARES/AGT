@@ -550,7 +550,7 @@ export default function ProductsEnquiryAdmin() {
           title={pending.title}
           body={
             pending.hasProduct
-              ? "This will remove the product from the homepage, /products catalogue, and contact enquiry form."
+              ? "This will remove the product from the /products catalogue and the contact enquiry form. The homepage strip is a separate list under Home Products."
               : "This will remove it from the contact enquiry form."
           }
           onConfirm={onDelete}

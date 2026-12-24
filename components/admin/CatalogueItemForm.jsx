@@ -645,21 +645,23 @@ export default function CatalogueItemForm({ itemId = "" }) {
             </span>
           </label>
 
-          <label className="relative z-[1] mb-8 block">
-            <span className={LABEL}>Catalogue order</span>
-            <input
-              className={FIELD}
-              type="number"
-              min="1"
-              step="1"
-              value={form.order}
-              onChange={set("order")}
-              placeholder="Auto"
-            />
-            <span className="mt-2 block text-sm text-bone-600">
-              Lower numbers appear first. You can also drag order with ↑ ↓ on the products list.
-            </span>
-          </label>
+          {form.brand ? null : (
+            <label className="relative z-[1] mb-8 block">
+              <span className={LABEL}>Catalogue order</span>
+              <input
+                className={FIELD}
+                type="number"
+                min="1"
+                step="1"
+                value={form.order}
+                onChange={set("order")}
+                placeholder="Auto"
+              />
+              <span className="mt-2 block text-sm text-bone-600">
+                Lower numbers appear first. You can also drag order with ↑ ↓ on the products list.
+              </span>
+            </label>
+          )}
 
           <div className="relative z-[1] mb-2">
             <p className={LABEL}>Rate — /products catalogue</p>
