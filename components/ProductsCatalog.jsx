@@ -314,7 +314,7 @@ function SimpleCard({ item, onAdd }) {
   const price = formatInr(rate.price);
 
   return (
-    <CardShell img={item.img} title={item.title} desc={item.desc}>
+    <CardShell img={item.img} logo={item.logo} title={item.title} desc={item.desc}>
       <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
         {options.length ? (
           <label className="col-span-2 block min-w-0">

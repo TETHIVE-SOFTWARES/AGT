@@ -138,6 +138,9 @@ function blank() {
     desc: "",
     group: "product-categories",
     img: null,
+    logo: null,
+    baseLogo: "",
+    brandLogos: {},
     order: "",
     quantity: true,
     kind: "fields",
@@ -172,6 +175,12 @@ function fromItem(item, brand) {
     brand: brand || "",
     baseImg: item.img || "",
     brandImgs: item.brandImgs || {},
+    baseLogo: item.logo || "",
+    brandLogos: item.brandLogos || {},
+    logo: (() => {
+      const src = brand ? expandChildMeta(item, brand).logo : item.logo;
+      return src ? { key: src, url: src, file: null, preview: src } : null;
+    })(),
     img: (() => {
       const src = brand ? expandChildMeta(item, brand).img : item.img;
       return src ? { key: src, url: src, file: null, preview: src } : null;
@@ -304,10 +313,26 @@ export default function CatalogueItemForm({ itemId = "" }) {
       return;
     }
 
+    let logoUrl = form.logo?.url || "";
+    try {
+      if (form.logo?.file) {
+        const uploaded = await uploadImage(form.logo.file);
+        logoUrl = uploaded.url;
+      }
+    } catch (error) {
+      setSaving(false);
+      setNoticeBad(true);
+      setNotice(error.message || "Could not upload the logo. Try a smaller image.");
+      return;
+    }
+
     const title = form.title.trim();
     // Editing one brand card: the photo belongs to that brand only.
     const brandImgs = form.brand ? { ...form.brandImgs, [form.brand]: img } : null;
     if (form.brand) img = form.baseImg;
+    // The logo follows the photo: one brand card keeps its own logo.
+    const brandLogos = form.brand ? { ...form.brandLogos, [form.brand]: logoUrl } : null;
+    if (form.brand) logoUrl = form.baseLogo;
     const hasProduct = Boolean(form.productId || img);
     const price = parseMoney(form.price);
     const unit = form.unit.trim();
@@ -329,6 +354,8 @@ export default function CatalogueItemForm({ itemId = "" }) {
             price,
             unit,
             ...(brandImgs ? { brandImgs } : {}),
+            logo: logoUrl,
+            ...(brandLogos ? { brandLogos } : {}),
             brandRates: isCement ? textToBrandRates(form.brandRatesText) : null,
             ratePerKg: isSteelChart ? price : null,
             tmtChart,
@@ -356,10 +383,14 @@ export default function CatalogueItemForm({ itemId = "" }) {
         productId: saved.productId,
         enquiryId: saved.enquiryId,
         ...(form.brand
-          ? { brandImgs, baseImg: img }
+          ? { brandImgs, baseImg: img, brandLogos, baseLogo: logoUrl }
           : {}),
         img: (() => {
           const shown = form.brand ? brandImgs[form.brand] : img;
+          return shown ? { key: shown, url: shown, file: null, preview: shown } : null;
+        })(),
+        logo: (() => {
+          const shown = form.brand ? brandLogos[form.brand] : logoUrl;
           return shown ? { key: shown, url: shown, file: null, preview: shown } : null;
         })(),
       }));
@@ -573,6 +604,62 @@ export default function CatalogueItemForm({ itemId = "" }) {
                   URL.revokeObjectURL(form.img.preview);
                 }
                 setForm((current) => ({ ...current, img: shot(file) }));
+              }}
+            />
+          </label>
+
+          <p className={`${LABEL} mt-8`}>{form.brand ? `Logo — ${form.brand} card only` : "Logo — small badge on the card"}</p>
+          <p className="mt-2 text-sm leading-relaxed text-bone-600">
+            Optional. Shows as a small badge in the top-left corner of the photo on /products. A PNG with a transparent or white background works best.
+          </p>
+          <div
+            className={
+              form.logo
+                ? `${WELL_FULL} aspect-[3/1] max-h-[160px] w-full max-w-[420px] bg-white`
+                : `${WELL_EMPTY} aspect-[3/1] max-h-[160px] w-full max-w-[420px]`
+            }
+          >
+            {form.logo ? (
+              <>
+                <Cover
+                  src={form.logo.preview}
+                  alt=""
+                  sizes="420px"
+                  fit="contain"
+                  className="absolute inset-0 p-2"
+                />
+                <button
+                  type="button"
+                  className={`${GHOST} !absolute !right-2 !top-2 z-10 !px-3 !py-1.5`}
+                  onClick={() => {
+                    if (form.logo?.file && form.logo.preview?.startsWith("blob:")) {
+                      URL.revokeObjectURL(form.logo.preview);
+                    }
+                    setForm((current) => ({ ...current, logo: null }));
+                  }}
+                >
+                  Remove
+                </button>
+              </>
+            ) : (
+              <p className={WELL_COPY}>Logo appears here</p>
+            )}
+          </div>
+          <label className="mt-3 inline-flex cursor-pointer">
+            <span className={`${GHOST} !px-5 !py-2.5`}>Choose logo file</span>
+            <input
+              type="file"
+              accept="image/*"
+              className="sr-only"
+              aria-label="Logo file"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                e.target.value = "";
+                if (!file) return;
+                if (form.logo?.file && form.logo.preview?.startsWith("blob:")) {
+                  URL.revokeObjectURL(form.logo.preview);
+                }
+                setForm((current) => ({ ...current, logo: shot(file) }));
               }}
             />
           </label>
