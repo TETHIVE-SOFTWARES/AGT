@@ -189,7 +189,13 @@ function TmtRingCard({ item, onAdd }) {
   const weight = sizeMap[size]?.weight;
   const overrideKg = item.ratePerKg != null ? Number(item.ratePerKg) : null;
   const perKg = Number.isFinite(overrideKg) ? overrideKg : tmtRingRatePerKg;
-  const piecePrice = weight != null ? Number((weight * perKg).toFixed(2)) : null;
+  const ownPrice = sizeMap[size]?.price;
+  const piecePrice =
+    ownPrice != null && Number.isFinite(Number(ownPrice))
+      ? Number(ownPrice)
+      : weight != null
+        ? Number((weight * perKg).toFixed(2))
+        : null;
   const price = formatInr(piecePrice);
 
   return (
@@ -311,7 +317,8 @@ function SimpleCard({ item, onAdd }) {
   const [option, setOption] = useState(options[0] || "");
   const [qty, setQty] = useState("1");
   const rate = resolveProductRate(item);
-  const price = formatInr(rate.price);
+  const optionPrice = item.optionPrices?.[option];
+  const price = formatInr(optionPrice != null && Number.isFinite(Number(optionPrice)) ? Number(optionPrice) : rate.price);
 
   return (
     <CardShell img={item.img} logo={item.logo} title={item.title} desc={item.desc}>

@@ -57,6 +57,7 @@ function blankSelect() {
     optionsText: "",
     usePacks: false,
     packsText: "",
+    prices: {},
   };
 }
 
@@ -228,6 +229,7 @@ function fromItem(item, brand) {
       optionsText: (field.options || []).join("\n"),
       usePacks: Boolean(field.packs && Object.keys(field.packs).length),
       packsText: packsToText(field.packs),
+      prices: Object.fromEntries(Object.entries(field.prices || {}).map(([k, v]) => [k, String(v)])),
     })),
     price: moneyText(seedPrice),
     unit: item.unit || seed?.unit || (isSteelChart ? "per kg" : ""),
@@ -235,6 +237,10 @@ function fromItem(item, brand) {
     tmtBarBlocks: barBlocksFromChart(barChartFor(item), item.ratePerKg ?? item.price ?? null),
     tmtRingBlocks: ringBlocksFromChart(ringChartFor(item)),
   };
+}
+
+function optionList(field) {
+  return [...new Set(String(field.optionsText || "").split("\n").map((o) => o.trim()).filter(Boolean))];
 }
 
 function toSelects(form) {
@@ -251,6 +257,12 @@ function toSelects(form) {
         label: field.label.trim() || "Option",
         options,
       };
+      const prices = {};
+      for (const option of options) {
+        const raw = String(field.prices?.[option] ?? "").replace(/,/g, "").trim();
+        if (raw && Number.isFinite(Number(raw)) && Number(raw) >= 0) prices[option] = Number(raw);
+      }
+      if (Object.keys(prices).length) next.prices = prices;
       if (field.usePacks) {
         const packs = textToPacks(field.packsText);
         if (Object.keys(packs).length) next.packs = packs;
@@ -944,6 +956,32 @@ export default function CatalogueItemForm({ itemId = "" }) {
                         placeholder={"Ultratech PPC\nDalmia PPC\nRamco PPC"}
                       />
                     </label>
+
+                    {optionList(field).length ? (
+                      <div className="mt-6">
+                        <span className={LABEL}>Price for each option (₹) — optional</span>
+                        <p className="mt-1 text-sm text-bone-600">
+                          Leave blank to use the product rate. Fill it where sizes cost differently.
+                        </p>
+                        <ul className="mt-3 max-w-md divide-y divide-bone/10 border border-bone/10">
+                          {optionList(field).map((option) => (
+                            <li key={option} className="flex items-center gap-4 px-4 py-3">
+                              <span className="min-w-0 flex-1 truncate text-[16px] text-bone">{option}</span>
+                              <input
+                                className="w-28 shrink-0 border-b border-bone/25 bg-transparent px-0 py-2 text-[16px] text-bone outline-none placeholder:text-bone-600 focus:border-steel"
+                                inputMode="decimal"
+                                value={field.prices?.[option] ?? ""}
+                                onChange={(e) =>
+                                  updateSelect(field.id, { prices: { ...(field.prices || {}), [option]: e.target.value } })
+                                }
+                                placeholder="₹"
+                                aria-label={`Price for ${option}`}
+                              />
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ) : null}
 
                     <label className="mt-6 flex items-center gap-3">
                       <input

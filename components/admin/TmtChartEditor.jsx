@@ -229,7 +229,7 @@ export default function TmtChartEditor({ kind, blocks, onChange, scopeBrand = ""
                             <tr>
                               <th className={HEAD}>Ring size</th>
                               <th className={HEAD}>Weight / piece (kg)</th>
-                              <th className={HEAD}>Price / piece</th>
+                              <th className={HEAD}>Price / piece (₹)</th>
                               <th />
                             </tr>
                           </thead>
@@ -255,9 +255,14 @@ export default function TmtChartEditor({ kind, blocks, onChange, scopeBrand = ""
                                   />
                                 </td>
                                 <td className="pr-3 align-bottom">
-                                  <p className="border-b border-transparent py-2 text-[16px] text-bone-600">
-                                    {money(row.weight, ringRate)}
-                                  </p>
+                                  <input
+                                    className={CELL}
+                                    inputMode="decimal"
+                                    value={row.price || ""}
+                                    onChange={(e) => patchRingRow(block.id, dia.id, row.id, { price: e.target.value })}
+                                    placeholder={money(row.weight, ringRate).replace("₹ ", "") }
+                                    aria-label="Price per piece"
+                                  />
                                 </td>
                                 <td className="align-bottom">
                                   <button
