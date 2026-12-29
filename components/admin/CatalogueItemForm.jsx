@@ -25,6 +25,8 @@ import {
   barChartFor,
   barChartFromBlocks,
   ringBlocksFromChart,
+  convertRingPrices,
+  isPerKgUnit,
   ringChartFor,
   ringChartFromBlocks,
 } from "@/lib/tmt-chart";
@@ -235,7 +237,7 @@ function fromItem(item, brand) {
     unit: item.unit || seed?.unit || (isSteelChart ? "per kg" : ""),
     brandRatesText: brandRatesToText(item.brandRates, brandNamesOf(item)),
     tmtBarBlocks: barBlocksFromChart(barChartFor(item), item.ratePerKg ?? item.price ?? null),
-    tmtRingBlocks: ringBlocksFromChart(ringChartFor(item)),
+    tmtRingBlocks: ringBlocksFromChart(ringChartFor(item), isPerKgUnit(item.unit || seed?.unit || (isSteelChart ? "per kg" : ""))),
   };
 }
 
@@ -400,7 +402,7 @@ export default function CatalogueItemForm({ itemId = "" }) {
     let tmtChart = null;
     if (form.kind === "tmt-bars" || form.kind === "tmt-rings") {
       const result =
-        form.kind === "tmt-bars" ? barChartFromBlocks(barBlocks) : ringChartFromBlocks(ringBlocks);
+        form.kind === "tmt-bars" ? barChartFromBlocks(barBlocks) : ringChartFromBlocks(ringBlocks, isPerKgUnit(form.unit));
       if (result.error) {
         setNoticeBad(true);
         setNotice(result.error);
@@ -685,7 +687,7 @@ export default function CatalogueItemForm({ itemId = "" }) {
                     form.title.trim() === "TMT Bars" ||
                     form.title.trim() === "TMT Rings"
                   ? form.kind === "tmt-rings" || form.title.trim() === "TMT Rings"
-                    ? "Selling rate per kg. Rings convert this to a per-piece rate from weight."
+                    ? "Selling rate per kg. The Unit decides what the card shows: type \"per kg\" to show the rate per kg, or \"per piece\" (or anything else) to show the price of one ring, worked out from its weight."
                     : "Default selling rate per kg. Used for any size that has no rate of its own in the chart below."
                   : "Selling price shown on the product card. Leave blank to use the seed default."}
             </p>
@@ -736,7 +738,17 @@ export default function CatalogueItemForm({ itemId = "" }) {
                   className={FIELD}
                   placeholder="per piece / per kg / per bag…"
                   value={form.unit}
-                  onChange={(e) => setForm({ ...form, unit: e.target.value })}
+                  onChange={(e) => {
+                    const unit = e.target.value;
+                    setForm((current) => {
+                      const flips = isPerKgUnit(current.unit) !== isPerKgUnit(unit);
+                      return {
+                        ...current,
+                        unit,
+                        tmtRingBlocks: flips ? convertRingPrices(current.tmtRingBlocks, isPerKgUnit(unit)) : current.tmtRingBlocks,
+                      };
+                    });
+                  }}
                 />
               </label>
             </div>
@@ -1021,6 +1033,7 @@ export default function CatalogueItemForm({ itemId = "" }) {
             }
             scopeBrand={form.brand}
             ringRate={form.price}
+            ringUnit={form.unit}
           />
         )}
       </div>

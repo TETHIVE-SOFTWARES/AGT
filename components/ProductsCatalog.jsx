@@ -61,6 +61,12 @@ function RateValue({ price, unit }) {
   );
 }
 
+/** "per kg" -> "kg" for a quote line such as "Qty 5 kg". */
+function quoteUnit(unit) {
+  const text = String(unit || "").replace(/^\s*per\s+/i, "").trim();
+  return text || "units";
+}
+
 function AddQuoteButton({ onClick, disabled }) {
   return (
     <button
@@ -196,7 +202,17 @@ function TmtRingCard({ item, onAdd }) {
       : weight != null
         ? Number((weight * perKg).toFixed(2))
         : null;
-  const price = formatInr(piecePrice);
+  // The unit the desk typed decides what the Rate box shows: "per kg" -> the rate per kg, anything else
+  // (per piece, per ring, ...) -> the price of one ring, labelled with the desk's own words.
+  const adminUnit = String(item.unit || "").trim();
+  const perKgUnit = /kg|kilo/i.test(adminUnit);
+  // A ring size with its own piece price still follows the unit: per kg = that price divided by the weight.
+  const kgRate =
+    ownPrice != null && Number.isFinite(Number(ownPrice)) && weight > 0
+      ? Number((Number(ownPrice) / weight).toFixed(2))
+      : perKg;
+  const price = formatInr(perKgUnit && Number.isFinite(kgRate) && kgRate > 0 ? kgRate : piecePrice);
+  const rateUnit = perKgUnit ? adminUnit : adminUnit || "per piece";
 
   return (
     <CardShell img={item.img} logo={item.logo} title={item.title} desc={item.desc}>
@@ -236,7 +252,7 @@ function TmtRingCard({ item, onAdd }) {
         </div>
         <div className="min-w-0">
           <FieldLabel>Rate</FieldLabel>
-          <RateValue price={price} unit="per piece" />
+          <RateValue price={price} unit={rateUnit} />
         </div>
         <label className="col-span-2 block min-w-0">
           <FieldLabel>Quantity</FieldLabel>
@@ -361,7 +377,7 @@ function SimpleCard({ item, onAdd }) {
               size: "",
               weight: "",
               qty: String(qty),
-              unit: rate.unit || "units",
+              unit: quoteUnit(rate.unit),
             })
           }
         />

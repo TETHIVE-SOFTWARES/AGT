@@ -22,7 +22,7 @@ const FIELD =
   "mt-2 w-full border-b border-bone/25 bg-transparent py-3 text-[18px] text-bone outline-none focus:border-steel";
 const LABEL = "font-mono text-[12px] font-semibold uppercase tracking-[0.14em] text-bone-600";
 
-const empty = { id: null, title: "", icon: "hardware", img: "", file: null, preview: "" };
+const empty = { id: null, title: "", icon: "hardware", img: "", file: null, preview: "", position: "" };
 
 export default function HomeProductsAdmin() {
   const [slides, setSlides] = useState([]);
@@ -55,6 +55,20 @@ export default function HomeProductsAdmin() {
     [next[index], next[target]] = [next[target], next[index]];
     setSlides(next.map((s, i) => ({ ...s, n: String(i + 1).padStart(2, "0") })));
     setDirty(true);
+  };
+
+  /** Type a position number: the card jumps there and the others shift. */
+  const moveTo = (index, value) => {
+    const wanted = Math.round(Number(value));
+    if (!Number.isFinite(wanted) || wanted < 1) return false;
+    const target = Math.min(wanted, slides.length) - 1;
+    if (target === index) return false;
+    const next = [...slides];
+    const [card] = next.splice(index, 1);
+    next.splice(target, 0, card);
+    setSlides(next.map((s, i) => ({ ...s, n: String(i + 1).padStart(2, "0") })));
+    setDirty(true);
+    return true;
   };
 
   const saveOrder = async () => {
@@ -93,15 +107,26 @@ export default function HomeProductsAdmin() {
         return flash("Photo upload failed. Try a smaller image.", true);
       }
     }
+    // Position: the card lands there and the others shift. A half step sorts it just before / after its neighbour.
+    const total = form.id ? slides.length : slides.length + 1;
+    const wanted = Math.min(Math.max(Math.round(Number(form.position)) || total, 1), total);
+    const currentIndex = form.id ? slides.findIndex((s) => s.id === form.id) : -1;
+    const order = currentIndex >= 0 && wanted > currentIndex + 1 ? wanted + 0.5 : wanted - 0.5;
     const result = form.id
-      ? await updateHomeSlide(form.id, { title, icon: form.icon, img })
-      : await createHomeSlide({ title, icon: form.icon, img, order: Math.max(0, ...slides.map((s) => Number(s.order) || 0)) + 1 });
-    setBusy(false);
+      ? await updateHomeSlide(form.id, { title, icon: form.icon, img, order })
+      : await createHomeSlide({ title, icon: form.icon, img, order });
     if (!result?.persisted) {
+      setBusy(false);
       return flash("Could not save. Your desk session may have expired — log in again and retry.", true);
     }
+    // Tidy the numbers back to 1, 2, 3 ...
+    const fresh = [...((await getHomeSlides()) || [])].sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0));
+    for (const [index, slide] of fresh.entries()) {
+      if (Number(slide.order) !== index + 1) await updateHomeSlide(slide.id, { order: index + 1 });
+    }
+    setBusy(false);
     setForm(null);
-    flash(form.id ? "Card updated." : "Card added at the end of the strip.");
+    flash(form.id ? "Card updated." : `Card added at position ${wanted}.`);
     await load();
   };
 
@@ -119,7 +144,7 @@ export default function HomeProductsAdmin() {
       <AdminNav current="/agt-master/home-products" />
 
       <div className="mb-8 flex flex-wrap gap-3">
-        <button type="button" className="btn btn-solid" disabled={busy} onClick={() => setForm({ ...empty })}>
+        <button type="button" className="btn btn-solid" disabled={busy} onClick={() => setForm({ ...empty, position: String(slides.length + 1) })}>
           Add card
         </button>
       </div>
@@ -170,6 +195,17 @@ export default function HomeProductsAdmin() {
                 />
               </label>
               <label className="block">
+                <span className={LABEL}>Position on the home page (1 = first)</span>
+                <input
+                  type="number"
+                  min="1"
+                  inputMode="numeric"
+                  value={form.position}
+                  onChange={(e) => setForm({ ...form, position: e.target.value })}
+                  className={FIELD}
+                />
+              </label>
+              <label className="block">
                 <span className={LABEL}>Icon</span>
                 <select
                   value={form.icon}
@@ -201,7 +237,7 @@ export default function HomeProductsAdmin() {
           Home page strip
         </h2>
         <p className="mt-2 max-w-[60ch] text-sm leading-relaxed text-bone-600">
-          Use ↑ ↓ to change the order, then click Save order. These cards are separate from the /products catalogue.
+          Type a position number or use ↑ ↓ to change the order, then click Save order. These cards are separate from the /products catalogue.
         </p>
 
         <ul className="mt-6 border-t border-bone/10">
@@ -221,7 +257,29 @@ export default function HomeProductsAdmin() {
                   <p className="truncate font-display text-lg uppercase tracking-wide text-bone">{slide.title}</p>
                 </div>
               </div>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <label className="mr-2 flex items-center gap-2">
+                  <span className={LABEL}>Position</span>
+                  <input
+                    key={`${slide.id}-${index}`}
+                    type="number"
+                    min="1"
+                    max={slides.length}
+                    defaultValue={index + 1}
+                    disabled={busy}
+                    aria-label={`Position of ${slide.title}`}
+                    className="w-16 border-b border-bone/25 bg-transparent py-2 text-center text-[16px] text-bone outline-none focus:border-steel"
+                    onBlur={(e) => {
+                      if (!moveTo(index, e.target.value)) e.target.value = String(index + 1);
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        e.currentTarget.blur();
+                      }
+                    }}
+                  />
+                </label>
                 <button type="button" className="btn btn-ghost !px-4 !py-3" disabled={busy || index === 0} onClick={() => move(index, -1)}>
                   ↑
                 </button>
@@ -238,7 +296,7 @@ export default function HomeProductsAdmin() {
                   className="btn btn-ghost !px-5 !py-3"
                   disabled={busy}
                   onClick={() => {
-                    setForm({ id: slide.id, title: slide.title, icon: slide.icon || "hardware", img: slide.img || "", file: null, preview: "" });
+                    setForm({ id: slide.id, title: slide.title, icon: slide.icon || "hardware", img: slide.img || "", file: null, preview: "", position: String(index + 1) });
                     window.scrollTo({ top: 0, behavior: "smooth" });
                   }}
                 >

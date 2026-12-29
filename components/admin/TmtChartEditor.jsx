@@ -6,6 +6,7 @@ import {
   blankRingBlock,
   blankRingDia,
   blankRingRow,
+  isPerKgUnit,
 } from "@/lib/tmt-chart";
 
 const LABEL = "text-[14px] font-semibold uppercase tracking-[0.16em] text-bone-600";
@@ -26,8 +27,9 @@ function money(weight, perKg) {
  * `blocks` is the editable copy kept by CatalogueItemForm. With `scopeBrand` (editing one brand's
  * card) only that brand is shown; the other brands are kept as they are and saved with it.
  */
-export default function TmtChartEditor({ kind, blocks, onChange, scopeBrand = "", ringRate = "" }) {
+export default function TmtChartEditor({ kind, blocks, onChange, scopeBrand = "", ringRate = "", ringUnit = "" }) {
   const bars = kind === "tmt-bars";
+  const perKgMode = isPerKgUnit(ringUnit);
   const shown = scopeBrand ? blocks.filter((block) => block.brand === scopeBrand) : blocks;
 
   const patchBlock = (id, change) =>
@@ -229,7 +231,7 @@ export default function TmtChartEditor({ kind, blocks, onChange, scopeBrand = ""
                             <tr>
                               <th className={HEAD}>Ring size</th>
                               <th className={HEAD}>Weight / piece (kg)</th>
-                              <th className={HEAD}>Price / piece (₹)</th>
+                              <th className={HEAD}>{perKgMode ? "Price / kg (₹)" : "Price / piece (₹)"}</th>
                               <th />
                             </tr>
                           </thead>
@@ -260,8 +262,8 @@ export default function TmtChartEditor({ kind, blocks, onChange, scopeBrand = ""
                                     inputMode="decimal"
                                     value={row.price || ""}
                                     onChange={(e) => patchRingRow(block.id, dia.id, row.id, { price: e.target.value })}
-                                    placeholder={money(row.weight, ringRate).replace("₹ ", "") }
-                                    aria-label="Price per piece"
+                                    placeholder={perKgMode ? String(ringRate || "") : money(row.weight, ringRate).replace("₹ ", "")}
+                                    aria-label={perKgMode ? "Price per kg" : "Price per piece"}
                                   />
                                 </td>
                                 <td className="align-bottom">
